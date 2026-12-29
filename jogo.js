@@ -1,8 +1,13 @@
 // Página de um jogo: jogo.html?id=3
-// Consoles que já têm modelo 3D, pelo nome cadastrado no banco.
+// Modelo 3D de cada console, pelo nome cadastrado no banco.
 const OFICINAS = {
   "Atari 2600": "./oficinas/atari.js",
+  "Nintendo (NES)": "./oficinas/nes.js",
+  "Mega Drive": "./oficinas/mega.js",
   "Super Nintendo": "./oficinas/snes.js",
+  "PlayStation": "./oficinas/ps1.js",
+  "Nintendo 64": "./oficinas/n64.js",
+  "PlayStation 2": "./oficinas/ps2.js",
 };
 
 const pegar = (id) => document.getElementById(id);

@@ -6,6 +6,19 @@ import {
 } from "./lib/three.js";
 export { Group, CylinderGeometry, ExtrudeGeometry, Shape };
 
+// ---------- Formas vistas de cima: x para a direita, z para a frente ----------
+
+export function redondo(w, d, r, x = 0, z = 0) {
+  const s = new Shape(), a = x - w / 2, b = -z - d / 2, c = a + w, e = b + d;
+  s.moveTo(a + r, b); s.lineTo(c - r, b); s.quadraticCurveTo(c, b, c, b + r); s.lineTo(c, e - r); s.quadraticCurveTo(c, e, c - r, e);
+  s.lineTo(a + r, e); s.quadraticCurveTo(a, e, a, e - r); s.lineTo(a, b + r); s.quadraticCurveTo(a, b, a + r, b);
+  return s;
+}
+export function circulo(r, x = 0, z = 0) { const s = new Shape(); s.absarc(x, -z, r, 0, Math.PI * 2); return s; }
+export function comFuros(forma, ...furos) { forma.holes.push(...furos); return forma; }
+
+// ---------- Texturas ----------
+
 export function textura(w, h, desenhar) {
   const c = document.createElement("canvas");
   c.width = w; c.height = h;
@@ -86,13 +99,46 @@ export function criarModelo(canvas, montar, { aoTocar }) {
     por(placa, new CylinderGeometry(r * .92, r * .92, .02, 24), mat("#c9ced6", { metalness: .6, roughness: .3 }), x, .05 + h, z, peca);
   };
 
-  const medidas = montar({ camada, por, caixa, mat, chip, capacitor });
+  // Nas peças abaixo, y é a base e não o meio.
+  const metal = () => mat("#b4bac3", { metalness: .55, roughness: .4 });
+  const ouro = () => mat("#d9b44a", { metalness: .8, roughness: .3 });
+  const bloco = (pai, w, h, d, m, x, y, z, peca) => caixa(pai, w, h, d, m, x, y + h / 2, z, peca);
+  const tubo = (pai, r, h, m, x, y, z, peca, r2 = r) => por(pai, new CylinderGeometry(r, r2, h, 40), m, x, y + h / 2, z, peca);
+  // Forma vista de cima com altura h. A quina arredonda as bordas.
+  const laje = (pai, forma, h, m, x, y, z, peca, quina = 0) => {
+    const geo = new ExtrudeGeometry(forma, { depth: h - quina * 2, bevelEnabled: quina > 0, bevelSize: quina, bevelThickness: quina, bevelOffset: -quina, bevelSegments: 2, curveSegments: 24 });
+    geo.translate(0, 0, quina); geo.rotateX(-Math.PI / 2);
+    return por(pai, geo, m, x, y, z, peca);
+  };
+  // Base do console: fundo e paredes, aberta em cima.
+  const bandeja = (pai, w, d, r, h, m, z = 0) => {
+    laje(pai, redondo(w, d, r), .14, m, 0, 0, z);
+    laje(pai, comFuros(redondo(w, d, r), redondo(w - .32, d - .32, Math.max(.02, r - .16))), h - .14, m, 0, .14, z);
+  };
+  const placaVerde = (pai, w, d, x, z) => caixa(pai, w, .08, d, mat("#ffffff", { map: trilhas(), roughness: .5 }), x, 0, z);
+  // Caixa de metal contra interferência, com janelas e furinhos de ventilação.
+  const blindagem = (pai, w, d, alto, ...janelas) => {
+    laje(pai, comFuros(redondo(w, d, .15), ...janelas), .06, metal(), 0, alto, 0);
+    laje(pai, comFuros(redondo(w, d, .15), redondo(w - .12, d - .12, .1)), alto, metal(), 0, 0, 0);
+  };
+  const furinhos = (pai, n, x, y, z, passo = .8) => { for (let i = 0; i < n; i++) tubo(pai, .09, .02, mat("#5b616b"), x + i * passo, y, z); };
+  // Encaixe do cartucho, com os contatos dourados.
+  const encaixe = (placa, w, x, z, peca = "encaixe") => {
+    bloco(placa, w, .75, .7, mat("#3b3d45"), x, .04, z, peca);
+    bloco(placa, w - .3, .02, .26, mat("#0b0b0d"), x, .79, z, peca);
+    const n = Math.floor((w - .4) / .2);
+    for (let i = 0; i < n; i++) bloco(placa, .09, .03, .2, ouro(), x + (i - (n - 1) / 2) * .2, .8, z, peca);
+  };
+  const adesivo = (pai, w, h, d, mapa, x, y, z, peca) => bloco(pai, w, h, d, mat("#ffffff", { map: mapa }), x, y, z, peca);
+
+  const medidas = montar({ camada, por, caixa, mat, chip, capacitor, metal, ouro, bloco, tubo, laje, bandeja, placaVerde, blindagem, furinhos, encaixe, adesivo });
 
   // ---------- Movimento ----------
   let giro = -.5, abertura = 0, meta = 0, destaque = null, sujo = true, arrasto = null;
   let brilho = 0;
   // Voo da câmera: 0 mostra o console inteiro, 1 está perto da peça escolhida.
   let voo = 0;
+  const LARANJA = mat("#ff9d00").color;
   const foco = new Vector3(), caixaPeca = new Box3();
   const parado = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -136,9 +182,10 @@ export function criarModelo(canvas, montar, { aoTocar }) {
       m.material.opacity = peca && !dela ? .13 : 1;
       m.material.depthWrite = !peca || dela;
       // tinta muda a cor da peça (plástico amarelado); sem ela, a peça brilha em laranja.
-      m.userData.cor ??= m.material.color.getHex();
-      m.material.color.set(peca && dela && tinta ? tinta : m.userData.cor);
-      m.material.emissive.set(peca && dela && !tinta ? "#ff9d00" : "#000000");
+      m.userData.cor ??= m.material.color.clone();
+      m.material.color.copy(m.userData.cor);
+      if (peca && dela) tinta ? m.material.color.set(tinta) : m.material.color.lerp(LARANJA, .45);
+      m.material.emissive.set(peca && dela && !tinta ? LARANJA : "#000000");
       m.material.needsUpdate = true;
     });
     sujo = true;

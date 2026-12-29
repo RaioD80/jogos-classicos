@@ -73,7 +73,7 @@ export function abrirOficina(oficina, nomeConsole, cena) {
   botaoMontar.addEventListener("click", () => { atual = null; montado = !montado; atualizar(); });
 
   const desenharDefeito = criarTela(el("tela-defeito"), cena);
-  telas.push((t) => { if (atual || montado) desenharDefeito(t, atual?.tela); });
+  telas.push((t) => { if (atual || montado) desenharDefeito(t, atual?.tela, atual?.aviso); });
 
   function rolar() {
     // Voltou para o começo: o botão de montar perde o efeito e a rolagem manda de novo.
@@ -88,8 +88,10 @@ export function abrirOficina(oficina, nomeConsole, cena) {
   try {
     modelo = criarModelo(canvas, oficina.montar, {
       aoTocar: (peca) => {
-        escolher(oficina.defeitos.find((d) => d.peca === peca));
-        mostrar(itens.find(({ d }) => d === atual).botao);
+        const item = itens.find(({ d }) => d.peca === peca);
+        if (!item) return;
+        escolher(item.d);
+        mostrar(item.botao);
       },
     });
     rolar();

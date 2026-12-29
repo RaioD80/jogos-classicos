@@ -1,85 +1,42 @@
-// Cenas animadas da TV, inspiradas em cada jogo, e a aparência de cada defeito.
-const L = 160, A = 120, PAINEL = 20, TRECHO = 30;
-const sorte = (n) => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
+// Lápis de pixels da TV e a aparência de cada defeito. As cenas ficam em cenas.js.
+import { CENAS, sorte } from "./cenas.js";
 
-const AVIAO = ["...y...", "...y...", "..yyy..", "yyyyyyy", "yy.y.yy", "..yyy.."];
-const BARCO = ["....k.....", "...kkk....", "rrrrrrrrrr", ".rrrrrrrr."];
+const L = 160, A = 120;
 const CORES = { y: "#f3d03e", k: "#161616", r: "#c8402f", w: "#fffdf0", s: "#dcd4bd", b: "#7a4a1c" };
 
-// Um ovo com pernas, em dois passos.
-const OVO = ["....kkkk....", "...kwwwwk...", "..kwwrrwwk..", "..kwwrrwwwk.", ".kwwwwwkwkwk", ".krrwwwkwkwk", ".krrwwwwwwwk", ".kwwwwrrwwsk", ".kwwwwrrwssk", "..kwwwwwssk.", "...kkkkkkk.."];
-const PERNAS = [["...bb..bb...", "...bbb.bbb.."], ["..bb....bb..", ".bbb....bbb."]];
+// Letras de 3 x 5 pixels: cada algarismo é uma linha, de 0 (vazia) a 7 (cheia).
+const LETRAS = {
+  A: "25755", B: "65656", C: "34443", D: "65556", E: "74647", F: "74644", G: "34553", H: "55755", I: "72227", J: "11152", K: "55655", L: "44447", M: "57755",
+  N: "65555", O: "25552", P: "65644", Q: "25563", R: "65655", S: "34216", T: "72222", U: "55557", V: "55552", W: "55775", X: "55255", Y: "55222", Z: "71247",
+  0: "75557", 1: "26227", 2: "71747", 3: "71717", 4: "55711", 5: "74717", 6: "74757", 7: "71122", 8: "75757", 9: "75717", ":": "02020", "/": "11244",
+};
 
-function trecho(n) {
-  const meia = 26 + Math.round(sorte(n) * 5) * 7;
-  return { meia, ilha: meia > 46 && sorte(n + 50) > .4 ? 12 : 0, lado: sorte(n + 9) > .5 ? 1 : -1, posto: n % 3 === 0 };
-}
-
-export function criarTela(canvas, cena = "rio") {
-  const g = canvas.getContext("2d");
-  let x = 80;
-
+function criarLapis(g) {
   const ret = (cor, a, b, w, h) => { g.fillStyle = cor; g.fillRect(Math.round(a), Math.round(b), w, h); };
+  const poli = (cor, ...p) => { g.fillStyle = cor; g.beginPath(); for (let i = 0; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.fill(); };
+  const bola = (cor, a, b, rx, ry) => { g.fillStyle = cor; g.beginPath(); g.ellipse(Math.round(a), b, rx, ry, 0, 0, 7); g.fill(); };
   const figura = (linhas, a, b, w, h = 2) => linhas.forEach((l, j) => [...l].forEach((ch, i) => {
     if (CORES[ch]) ret(CORES[ch], a + i * w, b + j * h, w, h);
   }));
+  const escrever = (texto, a, b, cor, n = 1) => [...texto].forEach((ch, i) => [...(LETRAS[ch] ?? "")].forEach((linha, j) => [4, 2, 1].forEach((bit, k) => {
+    if (linha & bit) ret(cor, a + (i * 4 + k) * n, b + j * n, n, n);
+  })));
+  const misturar = (c1, c2, v) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(c1.slice(i, i + 2), 16) * (1 - v) + parseInt(c2.slice(i, i + 2), 16) * v).toString(16).padStart(2, "0")).join("");
+  const palmeira = (a, b, h, tronco = "#8a4a1c", folha = "#23803a", luz = "#6cc84e") => {
+    for (let i = 0; i < h; i += 2) ret(tronco, a + Math.sin(i / h * 2) * 4, b - i - 2, 3, 2);
+    const x = a + 5, y = b - h;
+    g.lineWidth = 3; g.lineCap = "round";
+    [[-15, 5], [-12, -5], [0, -10], [12, -5], [15, 5]].forEach(([c, d], i) => { g.strokeStyle = i % 2 ? luz : folha; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + c * .5, y + d - 7, x + c, y + d); g.stroke(); });
+  };
+  return { g, ret, poli, bola, figura, escrever, misturar, palmeira };
+}
 
-  // Mundo colorido: morros ao fundo, tocos para pular e moedas.
-  function ovo(t, _, semPersonagem) {
-    ["#3f9be8", "#58b0f0", "#74c4f6", "#96d8fa", "#b8e8fc"].forEach((c, i) => ret(c, 0, i * 18, L, 18));
-    ret("#c8f0fc", 0, 90, L, 20);
-    const bola = (c, a, b, rx, ry) => { g.fillStyle = c; g.beginPath(); g.ellipse(Math.round(a), b, rx, ry, 0, 0, 7); g.fill(); };
-    const ciclo = (v, n) => ((v % n) + n) % n;
-    for (let i = 0; i < 4; i++) { const a = ciclo(i * 62 - t * 6, 248) - 40, b = 16 + (i % 2) * 14; bola("#ffffff", a, b, 12, 5); bola("#ffffff", a + 6, b - 4, 7, 5); }
-    for (let i = 0; i < 4; i++) { const a = ciclo(i * 75 - t * 12, 300) - 60; bola("#2b8f43", a, 104, 38, 30 + (i % 2) * 14); bola("#5fc956", a - 6, 98 - (i % 2) * 10, 20, 16); }
-    const x0 = t * 40;
-    for (let i = -1; i < 11; i++) { const a = i * 16 - ciclo(x0, 16); ret("#b06a34", a, 100, 16, 20); ret("#8a4a1c", a + 4, 109, 4, 3); ret("#8a4a1c", a + 11, 114, 3, 3); ret("#3fb54a", a, 98, 16, 6); ret("#3fb54a", a + 3, 103, 9, 3); ret("#a6f06a", a, 98, 16, 1); }
-    // Um toco a cada 128 pixels; o ovo está em x = 44 e pula quando ele chega.
-    const passo = ciclo(x0, 128);
-    for (let k = -1; k < 3; k++) {
-      const a = 100 + k * 128 - passo;
-      ret("#5b3114", a, 82, 18, 16); ret("#a9683a", a + 1, 83, 16, 15); ret("#e8bd84", a - 1, 80, 20, 5); ret("#5b3114", a + 5, 88, 2, 8); ret("#5b3114", a + 11, 86, 2, 9);
-      [[-14, 58], [4, 48], [22, 58]].forEach(([d, y]) => { const m = a + d; if (m < 54 && m > -40) return; const w = [6, 4, 2, 4][Math.floor(t * 6) % 4]; ret("#b97410", m + 3 - w / 2 - 1, y - 1, w + 2, 11); ret("#ffd23f", m + 3 - w / 2, y, w, 9); });
-    }
-    const salto = (passo - 20) / 76, alto = salto > 0 && salto < 1 ? Math.sin(salto * Math.PI) * 40 : 0;
-    if (semPersonagem) return;
-    figura(OVO, 32, 73 - alto, 2, 2); figura(PERNAS[alto ? 1 : Math.floor(t * 8) % 2], 32, 95 - alto, 2, 2);
-  }
-
-  function rio(t, comControle) {
-    const avanco = t * 26;
-    for (let y = 0; y < A - PAINEL; y += 2) {
-      const s = trecho(Math.floor((avanco + A - y) / TRECHO));
-      ret("#2f7d32", 0, y, L, 2);
-      ret("#2c4fc9", 80 - s.meia, y, s.meia * 2, 2);
-      if (s.ilha) ret("#2f7d32", 80 - s.ilha, y, s.ilha * 2, 2);
-    }
-    const canal = (s) => (s.ilha ? s.lado * (s.meia + s.ilha) / 2 : 0);
-    const base = Math.floor(avanco / TRECHO);
-    for (let n = base; n < base + 6; n++) {
-      const s = trecho(n), y = avanco + A - (n + .5) * TRECHO - 6;
-      if (y > A - PAINEL) continue;
-      if (s.posto) {
-        const px = 80 + canal(s) - 5;
-        [0, 1, 2, 3].forEach((i) => ret(i % 2 ? "#e6e6e6" : "#c8402f", px, y - 4 + i * 5, 10, 5));
-      } else {
-        const px = s.ilha ? 80 - canal(s) - 10 : 80 + s.lado * (s.meia - 13) - 10;
-        figura(BARCO, px, y, 2);
-      }
-    }
-    const s = trecho(Math.floor((avanco + 40) / TRECHO));
-    if (comControle) x += (80 + canal(s) - x) * .07; else x = 80;
-    figura(AVIAO, x - 7, 82, 2);
-
-    ret("#8b8f98", 0, A - PAINEL, L, PAINEL);
-    ret("#161616", 0, A - PAINEL, L, 1);
-    ret("#161616", 50, 105, 60, 10); ret("#8b8f98", 52, 107, 56, 6);
-    [55, 79, 104].forEach((m) => ret("#161616", m, 107, 1, 3));
-    ret("#f3d03e", 54 + 50 * (1 - ((avanco + 13) / (TRECHO * 3)) % 1 * .85), 105, 3, 10);
-  }
+export function criarTela(canvas, nomeCena = "rio") {
+  const g = canvas.getContext("2d"), lapis = criarLapis(g), { ret } = lapis;
+  const cena = CENAS[nomeCena](lapis);
 
   // Os efeitos mudam devagar de propósito, para não piscar.
-  return function desenhar(t, defeito) {
+  return function desenhar(t, defeito, aviso) {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.filter = "none";
     if (defeito === "apagado") { ret("#08090c", 0, 0, L, A); return; }
@@ -92,7 +49,16 @@ export function criarTela(canvas, cena = "rio") {
       }
       return;
     }
-    (cena === "ovo" ? ovo : rio)(defeito === "parado" ? 3 : t, defeito !== "controle", defeito === "riscado");
+    if (defeito === "aviso") {
+      ret("#101430", 0, 0, L, A); ret("#2a3270", 0, 0, L, 1); ret("#2a3270", 0, A - 1, L, 1);
+      aviso.forEach((linha, i) => lapis.escrever(linha, Math.round((L - linha.length * 8 + 2) / 2), Math.round(A / 2 - aviso.length * 8 + i * 16 + 3), "#e8ecff", 2));
+      return;
+    }
+    // O vídeo que engasga para e depois salta um pedaço.
+    const instante = defeito === "parado" ? 3 : defeito === "pulando" ? Math.floor(t / 1.2) * 1.9 : t;
+    cena(instante, { controle: defeito !== "controle", personagem: defeito !== "riscado" });
+    if (defeito === "pulando") for (let i = 0; i < 9; i++) { const v = i + Math.floor(t / 1.2) * 11; g.drawImage(canvas, sorte(v) * 120, sorte(v + 5) * 90, 32, 8, Math.floor(sorte(v + 2) * 8) * 16, Math.floor(sorte(v + 3) * 13) * 8, 32, 8); }
+    if (defeito === "piscando") { g.globalAlpha = .5 + Math.sin(t * 3.2) * .5; ret("#6f7278", 0, 0, L, A); g.globalAlpha = 1; }
     if (defeito === "riscado") {
       for (let x = 0; x < L; x += 8) if (sorte(x) > .45) ret(["#1a1838", "#e0503c", "#1a1838", "#3fb54a"][(x / 8) % 4], x, 0, 3, A);
       for (let i = 0; i < 16; i++) ret("#1a1838", Math.floor(sorte(i + 3) * 20) * 8, Math.floor(sorte(i + 60) * 15) * 8, 16, 8);
@@ -112,4 +78,14 @@ export function criarTela(canvas, cena = "rio") {
       for (let i = 0; i < 90; i++) ret("#ffffff66", sorte(i + Math.floor(t * 6)) * L, sorte(i * 7 + Math.floor(t * 6)) * A, 2, 1);
     }
   };
+}
+
+// Um instante da cena em tamanho grande, para etiquetas de cartucho e discos do modelo 3D.
+export function pintarCena(g, w, h, nomeCena, t) {
+  const c = document.createElement("canvas");
+  c.width = L; c.height = A;
+  criarTela(c, nomeCena)(t);
+  const e = Math.max(w / L, h / A);
+  g.imageSmoothingEnabled = false;
+  g.drawImage(c, (w - L * e) / 2, (h - A * e) / 2, L * e, A * e);
 }

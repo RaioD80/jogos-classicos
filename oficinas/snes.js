@@ -1,13 +1,10 @@
 // Super Nintendo simplificado, por dentro e por fora.
-import { Group, CylinderGeometry, ExtrudeGeometry, Shape, trilhas, escrito, textura } from "../modelo3d.js";
+import { Group, CylinderGeometry, ExtrudeGeometry, Shape, escrito, textura } from "../modelo3d.js";
 
 const LARG = 9.4, PROF = 7.8;
 
-function montar({ camada, por, caixa, mat, chip, capacitor }) {
+function montar({ camada, por, mat, chip, capacitor, metal, ouro, bloco, placaVerde, encaixe }) {
   const claro = () => mat("#aaa4b3"), medio = () => mat("#8b8399"), escuro = () => mat("#5b5468");
-  const metal = () => mat("#b4bac3", { metalness: .55, roughness: .4 });
-  // Aqui y é a base da peça.
-  const bloco = (pai, w, h, d, m, x, y, z, peca) => caixa(pai, w, h, d, m, x, y + h / 2, z, peca);
 
   // Base: bandeja aberta, com as entradas dos controles na frente
   const base = camada(0, -2.6);
@@ -15,12 +12,12 @@ function montar({ camada, por, caixa, mat, chip, capacitor }) {
   bloco(base, LARG, 1, .16, medio(), 0, .14, -PROF / 2 + .08);
   [-1, 1].forEach((l) => bloco(base, .16, 1, PROF - .32, medio(), l * (LARG / 2 - .08), .14, 0));
   bloco(base, LARG, 1, .16, medio(), 0, .14, PROF / 2 - .08);
-  [-1.9, 1.3].forEach((x) => { bloco(base, 1.9, .62, .08, escuro(), x, .3, PROF / 2 + .02); for (let i = 0; i < 7; i++) bloco(base, .1, .1, .1, mat("#d9b44a", { metalness: .8, roughness: .3 }), x + (i - 3) * .22, .56, PROF / 2 + .03); });
+  [-1.9, 1.3].forEach((x) => { bloco(base, 1.9, .62, .08, escuro(), x, .3, PROF / 2 + .02); for (let i = 0; i < 7; i++) bloco(base, .1, .1, .1, ouro(), x + (i - 3) * .22, .56, PROF / 2 + .03); });
   [[-4, -3.2], [4, -3.2], [-4, 3.2], [4, 3.2]].forEach(([x, z]) => por(base, new CylinderGeometry(.18, .22, .6, 16), escuro(), x, .44, z));
 
   // Placa
   const placa = camada(.62, -.5);
-  caixa(placa, 8.4, .08, 6.6, mat("#ffffff", { map: trilhas(), roughness: .5 }), 0, 0, 0);
+  placaVerde(placa, 8.4, 6.6, 0, 0);
   chip(placa, "CPU", 1.4, -2.6, .9, null, 1.2);
   chip(placa, "PPU 1", 1.3, -.7, .9, "ppu", 1.1);
   chip(placa, "PPU 2", 1.3, 1, .9, "ppu", 1.1);
@@ -29,10 +26,7 @@ function montar({ camada, por, caixa, mat, chip, capacitor }) {
   // Módulo de som: plaquinha blindada encaixada na placa
   bloco(placa, 1.9, .5, 2.4, metal(), 2.95, .05, 1.6, "som");
   bloco(placa, 1.5, .02, .7, mat("#ffffff", { map: escrito("SOM", "#e8ecef", "#26272b", 512, 240) }), 2.95, .55, 1.6, "som");
-  // Encaixe do cartucho
-  bloco(placa, 5.2, .75, .7, mat("#3b3d45"), 0, .04, -1.2, "encaixe");
-  bloco(placa, 4.9, .02, .26, mat("#0b0b0d"), 0, .79, -1.2, "encaixe");
-  for (let i = 0; i < 24; i++) bloco(placa, .09, .03, .2, mat("#d9b44a", { metalness: .8, roughness: .3 }), (i - 11.5) * .2, .8, -1.2, "encaixe");
+  encaixe(placa, 5.2, 0, -1.2);
   // Entrada de energia: fusível, regulador e capacitores
   bloco(placa, .6, .5, .7, mat("#1a1b1e"), -3.7, .04, -2.9);
   bloco(placa, .7, .22, .26, mat("#7d6f4e"), -2.6, .06, -2.75, "fusivel");
