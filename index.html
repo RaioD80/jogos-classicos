@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jogos que marcaram época</title>
+  <meta name="description" content="Os jogos que marcaram cada década e o console em que eles rodavam.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Work+Sans:wght@400;600&display=swap">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <header class="topo">
+    <h1>Jogos que marcaram época</h1>
+    <p>O jogo que todo mundo queria alugar e o console em que ele rodava.</p>
+  </header>
+
+  <main>
+    <nav id="filtros" class="filtros" aria-label="Filtrar por década"></nav>
+    <p id="aviso" class="aviso" role="status" hidden></p>
+    <section id="jogos" class="prateleira" aria-label="Lista de jogos"></section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
