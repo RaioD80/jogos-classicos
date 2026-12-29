@@ -93,3 +93,26 @@ main { max-width: 1152px; margin: 0 auto; padding: 24px 16px 64px; }
 }
 
 .console span { display: block; color: var(--tinta-suave); font-size: .875rem; font-weight: 400; }
+
+/* Jogo com capa ilustrada: a própria mídia (cartucho, CD, DVD) faz o papel do cartão. */
+.cartao-midia { position: relative; overflow: visible; background: none; border-radius: 0; }
+.cartao-midia .capa { display: block; aspect-ratio: 300 / 270; background: none; }
+.cartao-midia .capa svg { display: block; width: 100%; height: 100%; }
+.cartao-midia .dados { flex: none; padding: 12px 8px 8px; }
+.cartao-midia .console { padding: 0 8px; border: 0; }
+
+.convite {
+  align-self: start;
+  margin: 14px 8px 0;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: var(--etiqueta);
+  color: var(--tinta);
+  font-weight: 600;
+  text-decoration: none;
+}
+.convite::after { content: ""; position: absolute; inset: 0; } /* o cartão inteiro vira link */
+.convite:hover { text-decoration: underline; }
+.convite:focus-visible { outline: 3px solid #2a62d9; outline-offset: 2px; }
+
+.rodape { max-width: 1152px; margin: 0 auto; padding: 0 16px 40px; color: var(--tinta-suave); font-size: .9rem; }

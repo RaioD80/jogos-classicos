@@ -47,14 +47,21 @@ function avisar(texto) {
 
 function criarCartao(jogo) {
   const cartao = criar("article", "cartao");
+  // A imagem cadastrada no banco vale mais que a capa ilustrada de capas.js.
+  const ilustrada = jogo.imagem_url ? null : CAPAS.get(jogo.nome);
 
-  // Sem imagem, a capa mostra o ano na cor do console.
+  // Sem imagem nem ilustração, a capa mostra o ano na cor do console.
   const capa = criar("div", "capa");
   const cor = jogo.consoles?.cor;
   if (cor) capa.style.setProperty("--cor", cor);
-  const anoCapa = criar("span", "", jogo.ano);
-  anoCapa.setAttribute("aria-hidden", "true");
-  capa.append(anoCapa);
+  if (ilustrada) {
+    cartao.classList.add("cartao-midia");
+    capa.innerHTML = ilustrada.svg; // desenho fixo do capas.js, nunca texto do banco
+  } else {
+    const anoCapa = criar("span", "", jogo.ano);
+    anoCapa.setAttribute("aria-hidden", "true");
+    capa.append(anoCapa);
+  }
   if (jogo.imagem_url) {
     const img = criar("img");
     img.alt = `Imagem de ${jogo.nome}`;
@@ -75,6 +82,11 @@ function criarCartao(jogo) {
   console.append(criar("span", "", "Rodava no"), jogo.consoles?.nome ?? "Console não informado");
 
   cartao.append(capa, dados, console);
+  if (ilustrada?.pagina) {
+    const link = criar("a", "convite", ilustrada.convite);
+    link.href = ilustrada.pagina;
+    cartao.append(link);
+  }
   return cartao;
 }
 
