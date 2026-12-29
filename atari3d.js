@@ -42,7 +42,7 @@ const escrito = (texto, fundo, cor, w = 512, h = 128) => textura(w, h, (g) => {
   g.fillStyle = fundo; g.fillRect(0, 0, w, h);
   g.fillStyle = cor; g.textAlign = "center"; g.textBaseline = "middle";
   let corpo = h * .6;
-  do { g.font = `600 ${corpo}px "Work Sans", sans-serif`; corpo -= 4; } while (g.measureText(texto).width > w * .84);
+  do { g.font = `600 ${corpo}px Gabarito, sans-serif`; corpo -= 4; } while (g.measureText(texto).width > w * .84);
   g.fillText(texto, w / 2, h / 2);
 });
 

@@ -1,118 +1,183 @@
 :root {
-  --fundo: #e8ecef;
-  --papel: #ffffff;
-  --tinta: #1b1f3b;
-  --tinta-suave: #50556f;
-  --etiqueta: #ffd23f;
-  --titulo: "Bowlby One", Impact, sans-serif;
-  --texto: "Work Sans", system-ui, sans-serif;
+  --noite: #0f0c46;
+  --tinta: #14113d;
+  --tinta-suave: #5a5273;
+  --creme: #f8ecd6;
+  --creme-claro: #fff8e9;
+  --linha: #dccbaa;
+  --amarelo: #ffca08;
+  --foco: #2a5bd9;
+  --titulo: "Bagel Fat One", "Arial Rounded MT Bold", Impact, sans-serif;
+  --texto: "Gabarito", system-ui, sans-serif;
+  --margem: max(16px, calc((100% - 1240px) / 2));
 }
 
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  background: var(--fundo);
+  background: var(--creme);
   color: var(--tinta);
-  font-family: var(--texto);
-  line-height: 1.5;
+  font: 500 1.0625rem/1.5 var(--texto);
 }
+
+.icone { flex: none; fill: currentColor; }
+:focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; }
+
+/* ---------- Topo ---------- */
 
 .topo {
-  background: var(--tinta);
-  color: #fff;
-  padding: 48px max(16px, calc((100% - 1120px) / 2)) 40px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: clamp(400px, 37vw, 600px);
+  padding: 32px var(--margem);
+  overflow: hidden;
+  background: var(--noite);
+  color: var(--creme-claro);
 }
-
+.topo-cena {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 100% 60%;
+}
+.topo::after { /* escurece a parede atrás do título */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--noite) 4%, #0f0c46b3 26%, #0f0c4600 50%);
+}
+.topo-texto { position: relative; z-index: 1; }
 .topo h1 {
   margin: 0;
-  max-width: 14ch;
-  font: 400 clamp(2rem, 7vw, 4rem)/1.05 var(--titulo);
-  text-wrap: balance;
+  max-width: 6.2em;
+  font: 400 clamp(3rem, 6.9vw, 6.4rem)/.98 var(--titulo);
+  -webkit-text-stroke: .016em currentColor; /* engrossa a letra */
+  text-shadow: 0 5px 0 #0a0833;
 }
+.destaque { display: block; width: max-content; color: var(--amarelo); }
+.icone-estrela { width: .38em; height: .38em; margin-left: .14em; color: #ff9a2e; vertical-align: .28em; }
+.topo p { max-width: 21em; margin: 20px 0 0; font-size: clamp(1.1rem, 1.6vw, 1.35rem); font-weight: 600; line-height: 1.35; }
 
-.topo p { margin: 16px 0 0; max-width: 45ch; font-size: 1.1rem; }
+/* ---------- Filtros ---------- */
 
-main { max-width: 1152px; margin: 0 auto; padding: 24px 16px 64px; }
+main { max-width: 1272px; margin: 0 auto; padding: 32px 16px 48px; }
 
-.filtros { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
-
+.barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 32px; }
+.filtros { display: flex; flex-wrap: wrap; gap: 12px; }
 .filtros button {
-  min-height: 44px;
-  padding: 8px 18px;
-  border: 2px solid var(--tinta);
-  border-radius: 6px;
-  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 8px 24px;
+  border: 3px solid var(--tinta);
+  border-radius: 10px;
+  background: var(--creme-claro);
   color: var(--tinta);
-  font: 600 1rem var(--texto);
+  font: 800 1.2rem var(--texto);
   cursor: pointer;
 }
+.filtros button:hover { background: #ffeeb8; }
+.filtros button[aria-pressed="true"] { background: var(--amarelo); }
+.icone-robo { width: 30px; height: 25px; }
+.total { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 1.2rem; }
+.icone-grade { width: 24px; height: 24px; }
 
-.filtros button:hover { background: #fff; }
-.filtros button[aria-pressed="true"] { background: var(--etiqueta); }
-.filtros button:focus-visible { outline: 3px solid #2a62d9; outline-offset: 2px; }
+.aviso { margin: 0 0 24px; padding: 14px 18px; border: 3px solid var(--tinta); border-radius: 10px; background: var(--creme-claro); }
 
-.aviso { margin: 0 0 24px; padding: 12px 16px; background: #fff; border-radius: 6px; }
+/* ---------- Cartões ---------- */
 
-.prateleira {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
-  gap: 24px;
-}
+.prateleira { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 262px), 1fr)); gap: 26px 22px; }
 
 .cartao {
+  position: relative;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  background: var(--papel);
-  border-radius: 8px;
+  border: 3px solid var(--tinta);
+  border-radius: 14px;
+  background: var(--creme-claro);
+  box-shadow: 5px 6px 0 var(--tinta);
+  transition: transform .12s, box-shadow .12s;
 }
+.cartao:hover { transform: translate(-2px, -3px); box-shadow: 7px 9px 0 var(--tinta); }
 
-.capa {
+.arte {
   position: relative;
   display: grid;
   place-items: center;
-  aspect-ratio: 4 / 3;
-  background: var(--cor, #50556f);
-  color: #fff;
-  font: 400 4rem/1 var(--titulo);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 10px 10px 0 0;
+  background: var(--cor, #cfc4e6);
 }
+.arte::before { /* retícula de revista antiga */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, #14113d38 1.3px, #0000 1.7px) 0 0 / 8px 8px, radial-gradient(circle, #14113d38 1.3px, #0000 1.7px) 4px 4px / 8px 8px;
+  -webkit-mask: linear-gradient(215deg, #000, #0000 62%);
+  mask: linear-gradient(215deg, #000, #0000 62%);
+}
+.arte img { position: relative; display: block; width: 100%; height: 100%; object-fit: cover; }
+.arte .icone-controle { position: relative; width: 45%; height: 45%; opacity: .55; }
 
-.capa img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-
-.dados { flex: 1; padding: 16px; }
-.dados h2 { margin: 0; font-size: 1.25rem; line-height: 1.25; }
-.dados .ano { margin: 2px 0 10px; color: var(--tinta-suave); }
-.dados .descricao { margin: 0; }
-
-.console {
+.ano {
+  width: max-content;
   margin: 0;
-  padding: 12px 16px;
-  border-top: 2px dashed #c5cad3;
-  font-weight: 600;
+  padding: 1px 12px;
+  border: 2.5px solid var(--tinta);
+  border-radius: 10px;
+  background: var(--creme-claro);
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+.arte .ano { position: absolute; top: 12px; left: 12px; }
+
+.dados { position: relative; display: flex; flex: 1; flex-direction: column; justify-content: space-between; gap: 8px; padding: 14px 16px 16px; }
+.dados h2 { margin: 0; font-size: 1.5rem; font-weight: 800; line-height: 1.1; letter-spacing: -.01em; }
+.dados h2 a { color: inherit; text-decoration: none; }
+.dados h2 a::after { content: ""; position: absolute; inset: 0; }
+.cartao { isolation: isolate; }
+.dados { position: static; }
+.console { display: flex; align-items: center; gap: 10px; margin: 0; padding-right: 32px; font-size: 1.1rem; }
+.console .icone-controle { width: 27px; height: 18px; }
+.icone-seta { position: absolute; right: 16px; bottom: 18px; width: 19px; height: 19px; }
+.cartao:has(a:focus-visible) { outline: 3px solid var(--foco); outline-offset: 4px; }
+.cartao a:focus-visible { outline: none; }
+
+/* ---------- Página de um jogo ---------- */
+
+.voltar { display: inline-block; margin-bottom: 16px; padding: 10px 0; color: inherit; font-weight: 600; }
+.ficha { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); overflow: hidden; border: 3px solid var(--tinta); border-radius: 14px; background: var(--creme-claro); box-shadow: 5px 6px 0 var(--tinta); }
+.ficha .arte { border-radius: 0; }
+.ficha .aviso { grid-column: 1 / -1; margin: 0; border: 0; }
+.ficha-texto { align-self: center; padding: clamp(24px, 4vw, 56px); }
+.ficha h1 { margin: 18px 0 0; font: 400 clamp(2rem, 4.6vw, 3.8rem)/1.02 var(--titulo); text-wrap: balance; }
+.ficha .descricao { max-width: 32em; margin: 18px 0 24px; font-size: 1.25rem; }
+
+/* ---------- Rodapé ---------- */
+
+.rodape { max-width: 1240px; margin: 0 auto; padding: 18px 0 40px; border-top: 2px solid var(--tinta); color: var(--tinta-suave); font-size: .95rem; }
+.rodape p { margin: 0; }
+.rodape .rodape-frase { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; color: var(--tinta); font-size: 1.15rem; font-weight: 600; }
+.icone-coracao { width: 32px; height: 28px; color: #f5b800; }
+
+@media (max-width: 1272px) { .rodape { margin: 0 16px; } }
+
+@media (max-width: 760px) {
+  .topo { flex-direction: column; align-items: stretch; min-height: 0; padding: 32px 16px 0; }
+  .topo::after { display: none; }
+  .topo-cena { position: static; order: 2; width: calc(100% + 32px); height: 250px; margin: 8px -16px 0; object-position: 93% 50%; }
+  .filtros { gap: 8px; }
+  .filtros button { min-height: 46px; padding: 6px 14px; font-size: 1.05rem; }
+  .prateleira { grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+  .ficha { grid-template-columns: minmax(0, 1fr); }
 }
 
-.console span { display: block; color: var(--tinta-suave); font-size: .875rem; font-weight: 400; }
-
-/* Jogo com capa ilustrada: a própria mídia (cartucho, CD, DVD) faz o papel do cartão. */
-.cartao-midia { position: relative; overflow: visible; background: none; border-radius: 0; }
-.cartao-midia .capa { display: block; aspect-ratio: 300 / 270; background: none; }
-.cartao-midia .capa svg { display: block; width: 100%; height: 100%; }
-.cartao-midia .dados { flex: none; padding: 12px 8px 8px; }
-.cartao-midia .console { padding: 0 8px; border: 0; }
-
-.convite {
-  align-self: start;
-  margin: 14px 8px 0;
-  padding: 10px 14px;
-  border-radius: 6px;
-  background: var(--etiqueta);
-  color: var(--tinta);
-  font-weight: 600;
-  text-decoration: none;
+@media (prefers-reduced-motion: reduce) {
+  .cartao { transition: none; }
 }
-.convite::after { content: ""; position: absolute; inset: 0; } /* o cartão inteiro vira link */
-.convite:hover { text-decoration: underline; }
-.convite:focus-visible { outline: 3px solid #2a62d9; outline-offset: 2px; }
-
-.rodape { max-width: 1152px; margin: 0 auto; padding: 0 16px 40px; color: var(--tinta-suave); font-size: .9rem; }

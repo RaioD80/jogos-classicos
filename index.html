@@ -5,28 +5,39 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Jogos que marcaram época</title>
   <meta name="description" content="Os jogos que marcaram cada década e o console em que eles rodavam.">
+  <meta name="theme-color" content="#0f0c46">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Work+Sans:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gabarito:wght@500;600;800&display=swap">
   <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
   <header class="topo">
-    <h1>Jogos que marcaram época</h1>
-    <p>O jogo que todo mundo queria alugar e o console em que ele rodava.</p>
+    <img class="topo-cena" src="imagens/topo.webp" width="1920" height="640" alt="" fetchpriority="high">
+    <div class="topo-texto">
+      <h1>Jogos que marcaram <span class="destaque">época<svg class="icone icone-estrela" aria-hidden="true"><use href="icones.svg#estrela"/></svg></span></h1>
+      <p>O jogo que todo mundo queria alugar e o console em que ele rodava.</p>
+    </div>
   </header>
 
   <main>
-    <nav id="filtros" class="filtros" aria-label="Filtrar por década"></nav>
+    <div class="barra">
+      <nav id="filtros" class="filtros" aria-label="Filtrar por década"></nav>
+      <p id="total" class="total" role="status"></p>
+    </div>
     <p id="aviso" class="aviso" role="status" hidden></p>
     <section id="jogos" class="prateleira" aria-label="Lista de jogos"></section>
   </main>
 
-  <footer class="rodape">Site de fã. As ilustrações são próprias, e os nomes dos jogos e consoles pertencem aos seus donos.</footer>
+  <footer class="rodape">
+    <p class="rodape-frase"><svg class="icone icone-coracao" aria-hidden="true"><use href="icones.svg#coracao"/></svg>Feito para quem viveu a era das locadoras.</p>
+    <p>Site de fã. As ilustrações são próprias, e os nomes dos jogos e consoles pertencem aos seus donos.</p>
+  </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <script src="capas.js"></script>
+  <script src="comum.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
