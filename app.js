@@ -14,25 +14,14 @@ function avisar(texto) {
   elAviso.hidden = !texto;
 }
 
-function criarCartao(jogo) {
-  const cartao = criar("article", "cartao");
-
-  const arte = criarArte(jogo);
-  const ano = criar("p", "ano", jogo.ano);
-  arte.append(ano);
-
-  const titulo = criar("h2");
-  const link = criar("a", "", jogo.nome);
-  link.href = CAPAS.get(jogo.nome)?.pagina ?? `jogo.html?id=${encodeURIComponent(jogo.id)}`;
-  titulo.append(link);
-
-  const console = criar("p", "console");
-  console.append(icone("controle"), consoleDe(jogo));
-
-  const dados = criar("div", "dados");
-  dados.append(titulo, console, icone("seta"));
-  cartao.append(arte, dados);
-  return cartao;
+// Um cartão por console: o jogo principal ou, sem ele, o mais antigo. Os outros aparecem na página dele.
+function agrupar(lista) {
+  const porConsole = new Map();
+  lista.forEach((j) => porConsole.set(consoleDe(j), [...(porConsole.get(consoleDe(j)) ?? []), j]));
+  return [...porConsole.values()].map((grupo) => {
+    const principal = grupo.find((j) => CAPAS.get(j.nome)?.principal) ?? grupo[0];
+    return { principal, outros: grupo.length - 1 };
+  }).sort((x, y) => x.principal.ano - y.principal.ano);
 }
 
 function desenhar() {
@@ -48,9 +37,9 @@ function desenhar() {
     return botao;
   }));
 
-  const visiveis = jogos.filter((j) => decadaAtiva === null || decadaDe(j.ano) === decadaAtiva);
-  elTotal.replaceChildren(icone("grade"), visiveis.length === 1 ? "1 jogo" : `${visiveis.length} jogos`);
-  elJogos.replaceChildren(...visiveis.map(criarCartao));
+  const grupos = agrupar(jogos.filter((j) => decadaAtiva === null || decadaDe(j.ano) === decadaAtiva));
+  elTotal.replaceChildren(icone("grade"), grupos.length === 1 ? "1 console" : `${grupos.length} consoles`);
+  elJogos.replaceChildren(...grupos.map(({ principal, outros }) => criarCartao(principal, outros)));
 }
 
 elFiltros.addEventListener("click", (evento) => {

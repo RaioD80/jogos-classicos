@@ -3,21 +3,71 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Jogo</title>
+  <title>Jogos que marcaram época</title>
   <meta name="theme-color" content="#0f0c46">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gabarito:wght@500;600;800&display=swap">
   <link rel="stylesheet" href="estilo.css">
+  <link rel="stylesheet" href="jogo.css">
 </head>
 <body>
-  <main>
-    <a class="voltar" href="./">Voltar para todos os jogos</a>
+  <!-- Jogo com cena animada -->
+  <header id="abertura" class="abertura" hidden>
+    <a class="voltar" href="./">Voltar para todos os consoles</a>
+    <div>
+      <h1 id="abertura-nome"></h1>
+      <p id="abertura-descricao"></p>
+      <p id="abertura-curiosidade"></p>
+      <p><a id="ir-outros" class="ir-outros" href="#outros" hidden></a></p>
+    </div>
+    <div class="tv">
+      <canvas id="tela-jogo" width="160" height="120" role="img" aria-label="Animação inspirada no jogo"></canvas>
+    </div>
+  </header>
+
+  <!-- Jogo sem cena: imagem e texto. Também mostra os avisos. -->
+  <div id="pagina" class="pagina">
+    <a class="voltar" href="./">Voltar para todos os consoles</a>
     <article id="ficha" class="ficha" aria-live="polite"></article>
-  </main>
+  </div>
+
+  <!-- Console em 3D -->
+  <section id="oficina" class="oficina" hidden>
+    <div class="palco">
+      <canvas id="console3d" tabindex="0" role="img"></canvas>
+      <p id="sem3d" class="sem3d" hidden>Seu navegador não conseguiu abrir o modelo 3D. Os defeitos continuam disponíveis na lista.</p>
+      <div class="tv tv-defeito" id="tv-defeito" hidden>
+        <canvas id="tela-defeito" width="160" height="120" role="img" aria-label="Como o defeito aparece na TV"></canvas>
+      </div>
+    </div>
+    <div class="roteiro">
+      <section>
+        <h2 id="oficina-nome"></h2>
+        <p id="oficina-sobre"></p>
+      </section>
+      <section id="aberto">
+        <h2>O que tem dentro</h2>
+      </section>
+      <section>
+        <h2>E se der defeito?</h2>
+        <p>Escolha um problema, ou toque em uma peça, para ver onde ele nasce e como aparece na TV.</p>
+        <div id="defeitos" class="defeitos"></div>
+        <button type="button" id="montar" class="montar">Montar e ligar o console</button>
+        <p>Vai abrir um de verdade? Tire a fonte da tomada antes.</p>
+      </section>
+    </div>
+  </section>
+
+  <section id="outros" class="outros" hidden>
+    <div class="outros-dentro">
+      <h2 id="outros-titulo"></h2>
+      <div id="outros-jogos" class="prateleira"></div>
+    </div>
+  </section>
 
   <footer class="rodape">
-    <p>Site de fã. As ilustrações são próprias, e os nomes dos jogos e consoles pertencem aos seus donos.</p>
+    <p>Site de fã. As ilustrações e os modelos 3D são próprios e simplificados. Os nomes dos jogos e consoles pertencem aos seus donos.</p>
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

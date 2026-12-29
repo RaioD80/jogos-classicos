@@ -72,3 +72,25 @@ function criarArte(jogo) {
 }
 
 const consoleDe = (jogo) => jogo.consoles?.nome ?? "Console não informado";
+
+// outros: quantos jogos do mesmo console estão dentro da página deste.
+function criarCartao(jogo, outros = 0) {
+  const cartao = criar("article", "cartao");
+
+  const arte = criarArte(jogo);
+  arte.append(criar("p", "ano", jogo.ano));
+  if (outros) arte.append(criar("p", "ano mais", outros === 1 ? "+1 jogo" : `+${outros} jogos`));
+
+  const titulo = criar("h2");
+  const link = criar("a", "", jogo.nome);
+  link.href = `jogo.html?id=${encodeURIComponent(jogo.id)}`;
+  titulo.append(link);
+
+  const console = criar("p", "console");
+  console.append(icone("controle"), consoleDe(jogo));
+
+  const dados = criar("div", "dados");
+  dados.append(titulo, console, icone("seta"));
+  cartao.append(arte, dados);
+  return cartao;
+}
