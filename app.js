@@ -1,30 +1,7 @@
-// Exemplos usados enquanto o Supabase não está configurado.
-const CONSOLES_EXEMPLO = {
-  atari: { nome: "Atari 2600", cor: "#8a4b20" },
-  nes: { nome: "Nintendo (NES)", cor: "#b3202c" },
-  mega: { nome: "Mega Drive", cor: "#1f4fa3" },
-  snes: { nome: "Super Nintendo", cor: "#5b3f99" },
-  ps1: { nome: "PlayStation", cor: "#4a5160" },
-  n64: { nome: "Nintendo 64", cor: "#1c6e3d" },
-  ps2: { nome: "PlayStation 2", cor: "#16307a" },
-};
-
-const JOGOS_EXEMPLO = [
-  ["River Raid", 1982, "atari", "Um avião, um rio e o combustível sempre acabando."],
-  ["Super Mario Bros.", 1985, "nes", "Virou a referência de jogo de plataforma."],
-  ["Super Mario World", 1990, "snes", "Apresentou o Yoshi e um mapa cheio de saídas secretas."],
-  ["Sonic the Hedgehog", 1991, "mega", "Velocidade pura e o novo mascote da Sega."],
-  ["Top Gear", 1992, "snes", "Corrida em tela dividida com trilha sonora inesquecível."],
-  ["Final Fantasy VII", 1997, "ps1", "Levou o RPG japonês para o mundo inteiro."],
-  ["The Legend of Zelda: Ocarina of Time", 1998, "n64", "Mostrou como fazer aventura em 3D."],
-  ["GTA: San Andreas", 2004, "ps2", "Um estado inteiro para explorar do seu jeito."],
-].map(([nome, ano, console, descricao]) => ({
-  nome, ano, descricao, imagem_url: null, consoles: CONSOLES_EXEMPLO[console],
-}));
-
 const elFiltros = document.getElementById("filtros");
 const elJogos = document.getElementById("jogos");
 const elAviso = document.getElementById("aviso");
+const elTotal = document.getElementById("total");
 
 let jogos = [];
 let decadaAtiva = null; // null = todas
@@ -32,50 +9,19 @@ let decadaAtiva = null; // null = todas
 const decadaDe = (ano) => Math.floor(ano / 10) * 10;
 const rotuloDecada = (d) => (d < 2000 ? `Anos ${d % 100}` : `Anos ${d}`);
 
-// textContent em vez de innerHTML: o que vem do banco nunca vira código na página.
-function criar(tag, classe, texto) {
-  const el = document.createElement(tag);
-  if (classe) el.className = classe;
-  if (texto != null) el.textContent = texto;
-  return el;
-}
-
 function avisar(texto) {
   elAviso.textContent = texto || "";
   elAviso.hidden = !texto;
 }
 
-function criarCartao(jogo) {
-  const cartao = criar("article", "cartao");
-
-  // Sem imagem, a capa mostra o ano na cor do console.
-  const capa = criar("div", "capa");
-  const cor = jogo.consoles?.cor;
-  if (cor) capa.style.setProperty("--cor", cor);
-  const anoCapa = criar("span", "", jogo.ano);
-  anoCapa.setAttribute("aria-hidden", "true");
-  capa.append(anoCapa);
-  if (jogo.imagem_url) {
-    const img = criar("img");
-    img.alt = `Imagem de ${jogo.nome}`;
-    img.loading = "lazy";
-    img.onerror = () => img.remove();
-    img.src = jogo.imagem_url;
-    capa.append(img);
-  }
-
-  const dados = criar("div", "dados");
-  dados.append(
-    criar("h2", "", jogo.nome),
-    criar("p", "ano", jogo.ano),
-    criar("p", "descricao", jogo.descricao),
-  );
-
-  const console = criar("p", "console");
-  console.append(criar("span", "", "Rodava no"), jogo.consoles?.nome ?? "Console não informado");
-
-  cartao.append(capa, dados, console);
-  return cartao;
+// Um cartão por console: o jogo principal ou, sem ele, o mais antigo. Os outros aparecem na página dele.
+function agrupar(lista) {
+  const porConsole = new Map();
+  lista.forEach((j) => porConsole.set(consoleDe(j), [...(porConsole.get(consoleDe(j)) ?? []), j]));
+  return [...porConsole.values()].map((grupo) => {
+    const principal = grupo.find((j) => CAPAS.get(j.nome)?.principal) ?? grupo[0];
+    return { principal, outros: grupo.filter((j) => j !== principal) };
+  }).sort((x, y) => x.principal.ano - y.principal.ano);
 }
 
 function desenhar() {
@@ -84,16 +30,59 @@ function desenhar() {
 
   elFiltros.replaceChildren(...[null, ...decadas].map((d) => {
     const botao = criar("button", "", d === null ? "Todos" : rotuloDecada(d));
+    if (d === null) botao.prepend(icone("robo"));
     botao.type = "button";
     botao.dataset.decada = d ?? "";
     botao.setAttribute("aria-pressed", String(d === decadaAtiva));
     return botao;
   }));
 
-  elJogos.replaceChildren(...jogos
-    .filter((j) => decadaAtiva === null || decadaDe(j.ano) === decadaAtiva)
-    .map(criarCartao));
+  const grupos = agrupar(jogos.filter((j) => decadaAtiva === null || decadaDe(j.ano) === decadaAtiva));
+  elTotal.replaceChildren(icone("grade"), grupos.length === 1 ? "1 console" : `${grupos.length} consoles`);
+  elJogos.replaceChildren(...grupos.map(({ principal, outros }) => criarCartao(principal, outros)));
 }
+
+// ---------- Por dentro do console ----------
+
+let consoleNaFoto = null;
+
+function mostrarPorDentro() {
+  const grupos = agrupar(jogos).filter(({ principal }) => POR_DENTRO.has(consoleDe(principal)));
+  document.getElementById("dentro").hidden = !grupos.length;
+  if (!grupos.length) return;
+  const lista = document.getElementById("dentro-lista"), foto = document.getElementById("dentro-imagem"), abrir = document.getElementById("dentro-abrir");
+  const escolher = (nome) => {
+    const { principal } = grupos.find((g) => consoleDe(g.principal) === nome), { foto: endereco, falha } = POR_DENTRO.get(nome);
+    consoleNaFoto = nome;
+    [...lista.children].forEach((b) => b.setAttribute("aria-pressed", String(b.textContent === nome)));
+    foto.src = endereco;
+    foto.alt = `${nome} aberto em cima da mesa, com as peças separadas em camadas.`;
+    document.getElementById("dentro-legenda").replaceChildren(criar("strong", "", "Defeito clássico: "), falha);
+    abrir.href = paginaDe(principal);
+    abrir.textContent = `Desmontar o ${nome}`;
+  };
+  lista.replaceChildren(...grupos.map(({ principal }) => {
+    const nome = consoleDe(principal), botao = criar("button", "", nome);
+    botao.type = "button";
+    botao.addEventListener("click", () => escolher(nome));
+    return botao;
+  }));
+  // A foto só carrega quando a faixa está perto de aparecer.
+  const nomes = grupos.map(({ principal }) => consoleDe(principal)), inicial = nomes.includes(consoleNaFoto) ? consoleNaFoto : nomes.includes("Super Nintendo") ? "Super Nintendo" : nomes[0];
+  foto.loading = "lazy";
+  escolher(inicial);
+}
+
+// ---------- Mouse nos cartões ----------
+
+// A paisagem do cartão acompanha o mouse, e a cena ganha profundidade.
+elJogos.addEventListener("pointermove", (evento) => {
+  const arte = evento.pointerType === "mouse" && evento.target.closest(".cartao")?.querySelector(".arte");
+  if (!arte) return;
+  const { left, top, width, height } = arte.getBoundingClientRect();
+  arte.style.setProperty("--px", ((evento.clientX - left) / width - .5).toFixed(2));
+  arte.style.setProperty("--py", ((evento.clientY - top) / height - .5).toFixed(2));
+});
 
 elFiltros.addEventListener("click", (evento) => {
   const botao = evento.target.closest("button");
@@ -105,33 +94,37 @@ elFiltros.addEventListener("click", (evento) => {
 });
 
 async function carregar(banco) {
-  const { data, error } = await banco
-    .from("jogos")
-    .select("id, nome, ano, descricao, imagem_url, consoles (nome, cor)")
-    .order("ano");
+  const { data, error } = await banco.from("jogos").select(CAMPOS_JOGO).order("ano");
 
   if (error) {
     console.error("Erro do Supabase:", error);
     avisar("Não foi possível carregar os jogos. Atualize a página para tentar de novo.");
     return;
   }
-  jogos = data;
+  receber(data);
   avisar(jogos.length ? "" : "Nenhum jogo cadastrado ainda.");
+}
+
+// A TV do topo já liga com os jogos conhecidos. Quando a lista chega, cada nome ganha a página dele.
+const tv = import("./tv.js").then(({ ligarTv }) => ligarTv()).catch((erro) => console.error("A TV do topo não ligou:", erro));
+
+function receber(lista) {
+  jogos = lista;
   desenhar();
+  mostrarPorDentro();
+  tv.then((ligada) => ligada?.listar(jogos));
 }
 
 function iniciar() {
-  if (!SUPABASE_URL || !SUPABASE_CHAVE_PUBLICA) {
-    jogos = JOGOS_EXEMPLO;
-    desenhar();
+  if (semSupabase) {
+    receber(JOGOS_EXEMPLO);
     return;
   }
-  if (!window.supabase) {
+  const banco = conectar();
+  if (!banco) {
     avisar("Não foi possível carregar os jogos. Confira sua internet e atualize a página.");
     return;
   }
-
-  const banco = window.supabase.createClient(SUPABASE_URL, SUPABASE_CHAVE_PUBLICA);
 
   // Várias mudanças seguidas viram uma única busca.
   let espera;

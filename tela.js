@@ -1,0 +1,119 @@
+// Lápis de pixels da TV e a aparência de cada defeito. As cenas ficam em cenas.js.
+import { CENAS, PLACARES, sorte } from "./cenas.js";
+
+const L = 160, A = 120;
+const CORES = { y: "#f3d03e", k: "#161616", r: "#c8402f", w: "#fffdf0", s: "#dcd4bd", b: "#7a4a1c" };
+
+// Letras de 3 x 5 pixels: cada algarismo é uma linha, de 0 (vazia) a 7 (cheia).
+const LETRAS = {
+  A: "25755", B: "65656", C: "34443", D: "65556", E: "74647", F: "74644", G: "34553", H: "55755", I: "72227", J: "11152", K: "55655", L: "44447", M: "57755",
+  N: "65555", O: "25552", P: "65644", Q: "25563", R: "65655", S: "34216", T: "72222", U: "55557", V: "55552", W: "55775", X: "55255", Y: "55222", Z: "71247",
+  0: "75557", 1: "26227", 2: "71747", 3: "71717", 4: "55711", 5: "74717", 6: "74757", 7: "71122", 8: "75757", 9: "75717", ":": "02020", "/": "11244", "-": "00700", $: "36236",
+};
+
+function criarLapis(g) {
+  const ret = (cor, a, b, w, h) => { g.fillStyle = cor; g.fillRect(Math.round(a), Math.round(b), w, h); };
+  const poli = (cor, ...p) => { g.fillStyle = cor; g.beginPath(); for (let i = 0; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.fill(); };
+  const bola = (cor, a, b, rx, ry) => { g.fillStyle = cor; g.beginPath(); g.ellipse(Math.round(a), b, rx, ry, 0, 0, 7); g.fill(); };
+  const figura = (linhas, a, b, w, h = 2) => linhas.forEach((l, j) => [...l].forEach((ch, i) => {
+    if (CORES[ch]) ret(CORES[ch], a + i * w, b + j * h, w, h);
+  }));
+  const escrever = (texto, a, b, cor, n = 1) => [...texto].forEach((ch, i) => [...(LETRAS[ch] ?? "")].forEach((linha, j) => [4, 2, 1].forEach((bit, k) => {
+    if (linha & bit) ret(cor, a + (i * 4 + k) * n, b + j * n, n, n);
+  })));
+  // Letra clara com a sombra escura dos placares.
+  const contorno = (texto, a, b, cor, n = 1) => { [[1, 0], [0, 1], [1, 1], [-1, 0], [0, -1]].forEach(([x, y]) => escrever(texto, a + x, b + y, "#14101a", n)); escrever(texto, a, b, cor, n); };
+  const misturar = (c1, c2, v) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(c1.slice(i, i + 2), 16) * (1 - v) + parseInt(c2.slice(i, i + 2), 16) * v).toString(16).padStart(2, "0")).join("");
+  const palmeira = (a, b, h, tronco = "#8a4a1c", folha = "#23803a", luz = "#6cc84e") => {
+    for (let i = 0; i < h; i += 2) ret(tronco, a + Math.sin(i / h * 2) * 4, b - i - 2, 3, 2);
+    const x = a + 5, y = b - h;
+    g.lineWidth = 3; g.lineCap = "round";
+    [[-15, 5], [-12, -5], [0, -10], [12, -5], [15, 5]].forEach(([c, d], i) => { g.strokeStyle = i % 2 ? luz : folha; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + c * .5, y + d - 7, x + c, y + d); g.stroke(); });
+  };
+  return { g, ret, poli, bola, figura, escrever, contorno, misturar, palmeira };
+}
+
+// Texto por cima da imagem, como o número do canal.
+export const escreverNa = (g, texto, x, y, cor, n) => criarLapis(g).contorno(texto, x, y, cor, n);
+
+/** Devolve uma função que calcula a cor média de uma imagem. É a cor da luz que a TV joga no quarto. */
+export function criarMedia() {
+  const miudo = Object.assign(document.createElement("canvas"), { width: 8, height: 6 }), g = miudo.getContext("2d", { willReadFrequently: true });
+  return (imagem) => {
+    g.drawImage(imagem, 0, 0, 8, 6);
+    const soma = [0, 0, 0];
+    g.getImageData(0, 0, 8, 6).data.forEach((valor, i) => { if (i % 4 < 3) soma[i % 4] += valor; });
+    return soma.map((s) => s / 48);
+  };
+}
+
+// placar: falso para desenhar só a cena, como nas etiquetas dos cartuchos.
+export function criarTela(canvas, nomeCena = "rio", placar = true) {
+  const g = canvas.getContext("2d"), lapis = criarLapis(g), { ret } = lapis;
+  const cena = CENAS[nomeCena](lapis);
+
+  // Os efeitos mudam devagar de propósito, para não piscar.
+  // ligando: 0 é a TV apagada e 1, a imagem inteira. No meio, um risco branco se abre, como nas TVs de tubo.
+  return function desenhar(t, defeito, aviso, ligando = 1) {
+    pintar(t, defeito, aviso);
+    if (ligando >= 1) return;
+    const largo = Math.min(1, ligando / .3) * L, abre = Math.max(0, (ligando - .3) / .7), alto = Math.max(ligando ? 2 : 0, abre * abre * A);
+    ret("#050508", 0, 0, L, (A - alto) / 2); ret("#050508", 0, (A + alto) / 2, L, A);
+    if (largo < L) { ret("#050508", 0, 0, (L - largo) / 2, A); ret("#050508", (L + largo) / 2, 0, L, A); }
+    g.globalAlpha = 1 - abre; ret("#ffffff", (L - largo) / 2, (A - alto) / 2, largo, alto); g.globalAlpha = 1;
+  };
+
+  function pintar(t, defeito, aviso) {
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.filter = "none";
+    if (defeito === "apagado") { ret("#08090c", 0, 0, L, A); return; }
+    if (defeito === "blocos") {
+      const passo = Math.floor(t / 1.5);
+      ret("#111318", 0, 0, L, A);
+      for (let i = 0; i < 150; i++) {
+        const v = sorte(i + passo * 3);
+        if (v > .45) ret(["#c8402f", "#2c4fc9", "#8b8f98", "#f3d03e", "#2f7d32"][i % 5], (i % 10) * 16, Math.floor(i / 10) * 8, v > .75 ? 16 : 8, v > .6 ? 8 : 4);
+      }
+      return;
+    }
+    if (defeito === "aviso") {
+      ret("#101430", 0, 0, L, A); ret("#2a3270", 0, 0, L, 1); ret("#2a3270", 0, A - 1, L, 1);
+      aviso.forEach((linha, i) => lapis.escrever(linha, Math.round((L - linha.length * 8 + 2) / 2), Math.round(A / 2 - aviso.length * 8 + i * 16 + 3), "#e8ecff", 2));
+      return;
+    }
+    // O vídeo que engasga para e depois salta um pedaço.
+    const instante = defeito === "parado" ? 3 : defeito === "pulando" ? Math.floor(t / 1.2) * 1.9 : t;
+    cena(instante, { controle: defeito !== "controle", personagem: defeito !== "riscado" });
+    if (placar) PLACARES[nomeCena]?.(lapis, instante);
+    if (defeito === "pulando") for (let i = 0; i < 9; i++) { const v = i + Math.floor(t / 1.2) * 11; g.drawImage(canvas, sorte(v) * 120, sorte(v + 5) * 90, 32, 8, Math.floor(sorte(v + 2) * 8) * 16, Math.floor(sorte(v + 3) * 13) * 8, 32, 8); }
+    if (defeito === "piscando") { g.globalAlpha = .5 + Math.sin(t * 3.2) * .5; ret("#6f7278", 0, 0, L, A); g.globalAlpha = 1; }
+    if (defeito === "riscado") {
+      for (let x = 0; x < L; x += 8) if (sorte(x) > .45) ret(["#1a1838", "#e0503c", "#1a1838", "#3fb54a"][(x / 8) % 4], x, 0, 3, A);
+      for (let i = 0; i < 16; i++) ret("#1a1838", Math.floor(sorte(i + 3) * 20) * 8, Math.floor(sorte(i + 60) * 15) * 8, 16, 8);
+    }
+    if (defeito === "mudo") {
+      ret("#1a1838", 6, 6, 26, 20); ret("#fffdf0", 9, 13, 4, 6); [0, 1, 2, 3].forEach((i) => ret("#fffdf0", 13 + i, 12 - i, 1, 8 + i * 2));
+      for (let i = 0; i < 7; i++) { ret("#ff5a48", 20 + i, 12 + i, 2, 2); ret("#ff5a48", 26 - i, 12 + i, 2, 2); }
+    }
+    if (defeito === "cores") {
+      g.globalCompositeOperation = "saturation"; ret("#808080", 0, 0, L, A);
+      g.globalCompositeOperation = "source-over";
+    }
+    if (defeito === "tremendo") {
+      for (let y = 0; y < A; y += 4) g.drawImage(canvas, 0, y, L, 4, Math.round(Math.sin(y * .13 + t * 3) * 7), y, L, 4);
+      const barra = (t * 22) % (A + 30) - 30;
+      g.globalAlpha = .45; ret("#000", 0, barra, L, 26); g.globalAlpha = 1;
+      for (let i = 0; i < 90; i++) ret("#ffffff66", sorte(i + Math.floor(t * 6)) * L, sorte(i * 7 + Math.floor(t * 6)) * A, 2, 1);
+    }
+  }
+}
+
+// Um instante da cena em tamanho grande, para etiquetas de cartucho e discos do modelo 3D.
+export function pintarCena(g, w, h, nomeCena, t) {
+  const c = document.createElement("canvas");
+  c.width = L; c.height = A;
+  criarTela(c, nomeCena, false)(t);
+  const e = Math.max(w / L, h / A);
+  g.imageSmoothingEnabled = false;
+  g.drawImage(c, (w - L * e) / 2, (h - A * e) / 2, L * e, A * e);
+}

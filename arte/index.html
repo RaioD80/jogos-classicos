@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <title>Gerador das imagens do site</title>
+  <!-- Desenha em 3D e converte em pixel art as imagens da pasta "imagens". O site não usa esta página. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Bungee&family=Cinzel:wght@700;900&family=Gabarito:wght@800;900&family=Luckiest+Guy&family=Permanent+Marker&family=Racing+Sans+One&display=block">
+  <style>body { margin: 16px; background: #9ce9ef; font-family: sans-serif; } canvas { image-rendering: pixelated; }</style>
+  <script type="importmap">{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/",
+    "../lib/three.js": "./tres.js"
+  } }</script>
+</head>
+<body>
+  <p id="estado">Desenhando…</p>
+  <script type="module">
+    import { cartao, NOMES } from "./cartoes.js";
+    import { topo } from "./topo.js";
+    const fontes = ["400 20px 'Bowlby One'", "400 20px Bungee", "700 20px Cinzel", "900 20px Cinzel", "800 20px Gabarito", "900 20px Gabarito", "400 20px 'Luckiest Guy'", "400 20px 'Permanent Marker'", "400 20px 'Racing Sans One'"];
+    await Promise.all(fontes.map((f) => document.fonts.load(f)));
+    const so = new URLSearchParams(location.search).get("so")?.split(",");
+    window.prontas = {};
+    for (const nome of NOMES) {
+      if (so && !so.includes(nome)) continue;
+      const [fundo, frente] = await cartao(nome);
+      Object.entries({ [nome]: frente, [nome + "-fundo"]: fundo }).forEach(([n, c]) => { document.body.append(c); window.prontas[n] = c.toDataURL(); });
+    }
+    if (!so || so.includes("topo")) {
+      const { frente, brilho, tv } = await topo();
+      Object.entries({ topo: frente, "topo-brilho": brilho }).forEach(([n, c]) => { document.body.append(c); window.prontas[n] = c.toDataURL(); });
+      console.log("Lugar da tela da TV no topo.webp, para o estilo.css:", window.tv = JSON.stringify(tv));
+    }
+    document.getElementById("estado").textContent = "Pronto. Salve cada imagem com o botão direito.";
+    window.fim = true;
+  </script>
+</body>
+</html>
