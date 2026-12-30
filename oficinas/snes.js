@@ -1,5 +1,6 @@
 // Super Nintendo (modelo americano, o mesmo vendido no Brasil), por dentro e por fora.
 import { Group, redondo, comFuros, rotulo } from "../pecas.js";
+import { COMODOS } from "../comodos.js";
 
 const LARG = 9.4, PROF = 9.6;
 
@@ -74,34 +75,36 @@ function montar({ camada, repetir, caixa, tubo, laje, perfil, letreiro, adesivo,
   caixa(cart, 3.6, .5, .06, medio, 0, .12, z + .37, null, .02);
   adesivo(cart, 3.5, 1.95, .02, rotulo(1050, 585, "ovo", 3.2, { titulo: "SUPER MARIO WORLD", fundo: "#c42a22", cor: "#ffd93b" }), 0, .78, z + .365);
 
-  return { piso: [LARG, PROF], largo: 13.6, alto: 8, abre: 10.5, centro: 1.7, sobe: 2.1 };
+  return { piso: [LARG, PROF], largo: 13.6, alto: 8, abre: 10.5, centro: 1.7, sobe: 2.1, saida: [1.2, .8, -PROF / 2], porta: [-1.75, .64, PROF / 2] };
 }
 
 export default {
   montar,
+  comodo: COMODOS.snes,
   cena: "ovo",
   sobre: "Lançado no Japão em 1990, chegou ao Brasil em 1993. Role a página para desmontar o console e arraste para girar.",
+  ficha: [["Lançamento", "1990"], ["Processador", "5A22, até 3,58 MHz"], ["Memória", "128 KB, mais 64 KB de vídeo"], ["Jogo", "Cartucho"], ["Vendidos", "49,1 milhões"]],
   dentro: [
     "De cima para baixo: o cartucho, a tampa com as chaves roxas, a blindagem de metal contra interferência, a placa e a base.",
     "A CPU comanda o jogo e as duas PPU montam a imagem. O módulo de som foi feito pela Sony, anos antes do PlayStation. A memória principal tem 128 KB, cerca de mil vezes a do Atari 2600.",
   ],
   defeitos: [
-    { titulo: "Aparecem blocos no lugar do jogo", peca: "encaixe", tela: "blocos",
+    { titulo: "Aparecem blocos no lugar do jogo", nome: "Encaixe do cartucho", falha: "Contatos sujos ou oxidados", peca: "encaixe", tela: "blocos",
       texto: "É o defeito mais comum. Os contatos do encaixe ou do cartucho estão sujos ou oxidados, e o console lê dados errados.",
       conserto: "Limpe os contatos dos dois com álcool isopropílico e espere secar. Se não resolver, o encaixe do Super Nintendo sai da placa sem solda e pode ser trocado." },
-    { titulo: "O console não liga", peca: "fusivel", tela: "apagado",
+    { titulo: "O console não liga", nome: "Fusível", falha: "Queimado", peca: "fusivel", tela: "apagado",
       texto: "Uma fonte errada costuma queimar o fusível. Ele se sacrifica para proteger os chips.",
       conserto: "Confira se a fonte é a certa antes de tudo. Depois troque o fusível por um do mesmo valor." },
-    { titulo: "Faltam pedaços da imagem", peca: "ppu", tela: "riscado",
+    { titulo: "Faltam pedaços da imagem", nome: "Chips de imagem (PPU)", falha: "Um dos dois falhou", peca: "ppu", tela: "riscado",
       texto: "As duas PPU desenham cenário e personagens. Se uma falha, aparecem riscos e partes do jogo somem.",
       conserto: "Limpe o encaixe primeiro, porque o sintoma é parecido. Se for a PPU, só trocando o chip por um de outra placa." },
-    { titulo: "O jogo fica sem som", peca: "som", tela: "mudo",
+    { titulo: "O jogo fica sem som", nome: "Módulo de som", falha: "Parou de funcionar", peca: "som", tela: "mudo",
       texto: "O módulo de som tem processador e memória próprios. Com defeito, o jogo fica mudo ou trava ao abrir.",
       conserto: "Teste outro cabo de vídeo. Nos primeiros modelos o módulo é encaixado, então vale tirar, limpar os contatos e encaixar de novo." },
-    { titulo: "Uma faixa escura passa pela imagem", peca: "capacitores", tela: "tremendo",
+    { titulo: "Uma faixa escura passa pela imagem", nome: "Capacitores", falha: "Secaram com o tempo", peca: "capacitores", tela: "tremendo",
       texto: "Com os anos, os capacitores secam e deixam de alisar a energia. A sujeira elétrica vai parar na imagem.",
       conserto: "Troque os capacitores por novos, com os mesmos valores." },
-    { titulo: "O plástico ficou amarelo", peca: "tampa", tela: null, tinta: "#a8925c",
+    { titulo: "O plástico ficou amarelo", nome: "Carcaça", falha: "Plástico amarelado", peca: "tampa", tela: null, tinta: "#a8925c",
       texto: "O plástico cinza amarela com o tempo, a luz e o calor. É só aparência: o console funciona igual.",
       conserto: "Água oxigenada em creme e luz ultravioleta clareiam a peça desmontada, mas ela pode amarelar de novo." },
   ],

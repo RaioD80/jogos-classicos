@@ -12,54 +12,62 @@
   <link rel="stylesheet" href="jogo.css">
 </head>
 <body>
-  <!-- Jogo com cena animada -->
-  <header id="abertura" class="abertura" hidden>
-    <a class="voltar" href="./">Voltar para todos os consoles</a>
-    <div>
-      <h1 id="abertura-nome"></h1>
-      <p id="abertura-descricao"></p>
-      <p id="abertura-curiosidade"></p>
-      <p><a id="ir-outros" class="ir-outros" href="#outros" hidden></a></p>
-    </div>
-    <div class="tv">
-      <canvas id="tela-jogo" width="160" height="120" role="img" aria-label="Animação inspirada no jogo"></canvas>
-    </div>
-  </header>
-
-  <!-- Jogo sem cena: imagem e texto. Também mostra os avisos. -->
+  <!-- Jogo de um console que ainda não tem modelo 3D. Também mostra os avisos. -->
   <div id="pagina" class="pagina">
     <a class="voltar" href="./">Voltar para todos os consoles</a>
     <article id="ficha" class="ficha" aria-live="polite"></article>
   </div>
 
-  <!-- Console em 3D -->
-  <section id="oficina" class="oficina" hidden>
-    <div class="palco">
-      <canvas id="console3d" tabindex="0" role="img"></canvas>
+  <!-- O cômodo em 3D fica parado e o texto passa por cima dele -->
+  <main id="oficina" class="oficina" hidden>
+    <div class="palco" id="palco">
+      <canvas id="console3d" tabindex="0" role="img" hidden></canvas>
+      <p id="espera" class="espera">Arrumando o cômodo e ligando a TV…</p>
       <ul id="etiquetas" class="etiquetas" aria-label="Partes do console"></ul>
-      <p id="perto" class="perto" hidden><strong id="perto-nome"></strong> <button type="button" id="perto-voltar">Ver o console inteiro</button></p>
-      <p id="sem3d" class="sem3d" hidden>Seu navegador não conseguiu abrir o modelo 3D. Os defeitos continuam disponíveis na lista.</p>
-      <div class="tv tv-defeito" id="tv-defeito" hidden>
-        <canvas id="tela-defeito" width="160" height="120" role="img" aria-label="Como o defeito aparece na TV"></canvas>
-      </div>
+      <!-- Letreiro que aponta para a peça com defeito -->
+      <div id="letreiro" class="letreiro" role="status"><strong id="letreiro-peca"></strong><span id="letreiro-falha"></span><small id="letreiro-sintoma"></small><i></i></div>
+      <figure id="tv" class="tv" hidden>
+        <canvas id="tela" width="160" height="120" role="img" aria-label="Imagem na TV"></canvas>
+        <figcaption>Na TV fica assim</figcaption>
+      </figure>
+      <button type="button" id="perto-voltar" class="perto-voltar" hidden>Ver o console inteiro</button>
     </div>
-    <div class="roteiro">
+
+    <div class="roteiro" id="roteiro">
       <section>
-        <h2 id="oficina-nome"></h2>
-        <p id="oficina-sobre"></p>
+        <div class="painel painel-jogo">
+          <a class="voltar" href="./">Voltar para todos os consoles</a>
+          <p id="jogo-ano" class="ano"></p>
+          <h1 id="jogo-nome"></h1>
+          <p id="jogo-descricao" class="descricao"></p>
+          <p id="jogo-curiosidade" class="curiosidade"></p>
+          <a id="ir-outros" class="ir-outros" href="#outros" hidden></a>
+        </div>
+      </section>
+      <section id="sobre">
+        <div class="painel">
+          <h2 id="oficina-nome"></h2>
+          <p id="oficina-sobre"></p>
+          <dl id="oficina-ficha" class="tecnica"></dl>
+        </div>
       </section>
       <section id="aberto">
-        <h2>O que tem dentro</h2>
+        <div class="painel">
+          <h2>O que tem dentro</h2>
+          <p class="dica">Toque no nome de uma parte para ver de perto.</p>
+        </div>
       </section>
       <section>
-        <h2>E se der defeito?</h2>
-        <p>Escolha um problema, ou toque em uma peça, para ver onde ele nasce e como aparece na TV.</p>
-        <div id="defeitos" class="defeitos"></div>
-        <button type="button" id="montar" class="montar">Montar e ligar o console</button>
-        <p>Vai abrir um de verdade? Tire a fonte da tomada antes.</p>
+        <div class="painel">
+          <h2>E se der defeito?</h2>
+          <p>Escolha um problema, ou toque em uma peça, para ver onde ele nasce e como aparece na TV.</p>
+          <div id="defeitos" class="defeitos"></div>
+          <button type="button" id="montar" class="montar">Montar e ligar o console</button>
+          <p>Vai abrir um de verdade? Tire a fonte da tomada antes.</p>
+        </div>
       </section>
     </div>
-  </section>
+  </main>
 
   <section id="outros" class="outros" hidden>
     <div class="outros-dentro">

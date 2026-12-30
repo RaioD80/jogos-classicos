@@ -1,6 +1,9 @@
 /* ---------- Página de um jogo ---------- */
 
+[hidden] { display: none !important; }
+
 .voltar { display: inline-block; padding: 10px 0; color: inherit; font-weight: 600; }
+.pagina { max-width: 1272px; margin: 0 auto; padding: 24px 16px 48px; }
 .ficha { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); overflow: hidden; border: 3px solid var(--tinta); border-radius: 14px; background: var(--creme-claro); box-shadow: 5px 6px 0 var(--tinta); }
 .ficha .arte { border-radius: 0; }
 .ficha .aviso { grid-column: 1 / -1; margin: 0; border: 0; }
@@ -8,106 +11,118 @@
 .ficha h1 { margin: 18px 0 0; font: 400 clamp(2rem, 4.6vw, 3.8rem)/1.02 var(--titulo); text-wrap: balance; }
 .ficha .descricao { max-width: 32em; margin: 18px 0 24px; font-size: 1.25rem; }
 
-.abertura {
-  display: grid;
-  grid-template-columns: 1fr minmax(0, 560px);
-  gap: 24px 56px;
-  align-items: center;
-  padding: 24px max(16px, calc((100% - 1120px) / 2)) 64px;
-  background: var(--noite);
-  color: var(--creme-claro);
-}
-.abertura .voltar { grid-column: 1 / -1; justify-self: start; color: var(--amarelo); }
-.abertura .voltar:focus-visible { outline-color: var(--amarelo); }
-.abertura h1 { margin: 0; font: 400 clamp(2.5rem, 7vw, 4.5rem)/1.05 var(--titulo); }
-.abertura p { max-width: 46ch; margin: 16px 0 0; font-size: 1.1rem; }
+/* ---------- Cômodo em 3D ---------- */
 
-[hidden] { display: none !important; }
-.pagina { max-width: 1272px; margin: 0 auto; padding: 24px 16px 48px; }
-.outros { padding: 56px 16px 64px; border-top: 3px solid var(--tinta); }
-.outros h2 { margin: 0 0 28px; font: 400 clamp(1.7rem, 3.2vw, 2.4rem)/1.1 var(--titulo); }
-.outros .cartao h2 { margin: 0; font: 800 1.5rem/1.1 var(--texto); }
-.pagina + .outros { border-top: 0; padding-top: 0; }
-
-/* TV de tubo: moldura de madeira e tela abaulada */
-.tv { padding: 5%; border-radius: 14px; background: #6b3f22; box-shadow: inset 0 0 0 6px #8a5430; }
-.tv canvas {
-  display: block;
-  width: 100%;
-  border-radius: 9% / 11%;
-  background: #000;
-  image-rendering: pixelated;
-  box-shadow: 0 0 0 8px #17181d;
-}
-
-.oficina { display: grid; grid-template-columns: 58fr 42fr; }
-.palco { position: sticky; top: 0; height: 100vh; height: 100svh; background: #ecdcbc; }
+.oficina { --livre: calc(100% - 40px - clamp(400px, 34vw, 480px)); display: grid; grid-template-columns: minmax(0, 1fr); max-width: none; margin: 0; padding: 0; background: #14102e; }
+.palco { position: sticky; top: 0; grid-area: 1 / 1; align-self: start; height: 100vh; height: 100svh; overflow: hidden; }
 #console3d { display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
 #console3d:active { cursor: grabbing; }
-#console3d:focus-visible { outline: 3px solid var(--foco); outline-offset: -3px; }
+#console3d:focus-visible { outline: 3px solid var(--amarelo); outline-offset: -3px; }
+.espera { position: absolute; top: 46%; left: 0; width: var(--livre); margin: 0; padding: 0 16px; color: var(--creme-claro); font-size: 1.2rem; font-weight: 600; text-align: center; }
+
 /* Nomes das partes, com um traço até cada uma */
 .etiquetas { position: absolute; inset: 0 auto auto 0; width: 100%; height: 0; margin: 0; padding: 0; list-style: none; opacity: 0; visibility: hidden; }
 .etiquetas li { position: absolute; top: -17px; left: 0; display: flex; align-items: center; height: 34px; pointer-events: none; }
-.etiquetas li::after { content: ""; flex: 1; min-width: 6px; height: 2px; background: var(--tinta); opacity: .55; }
+.etiquetas li::after { content: ""; flex: 1; min-width: 6px; height: 2px; background: var(--creme-claro); box-shadow: 0 0 0 1px #14113d99; }
 .etiquetas button { flex: none; margin-left: 14px; padding: 4px 10px; border: 2px solid var(--tinta); border-radius: 8px; background: var(--creme-claro); color: var(--tinta); font: 700 .95rem/1.1 var(--texto); cursor: pointer; pointer-events: auto; }
 .etiquetas button:hover { background: var(--amarelo); }
-.perto { position: absolute; top: 20px; left: 20px; right: 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 0; font-size: 1.5rem; }
-.perto strong { font: 400 clamp(1.5rem, 3vw, 2.2rem)/1 var(--titulo); }
-.perto button { min-height: 44px; padding: 8px 16px; border: 2px solid var(--tinta); border-radius: 8px; background: var(--creme-claro); color: var(--tinta); font: 700 1rem var(--texto); cursor: pointer; }
-.perto button:hover { background: var(--amarelo); }
-.sem3d { position: absolute; inset: 0; margin: auto; height: max-content; padding: 24px; text-align: center; }
-.tv-defeito { position: absolute; left: 20px; bottom: 20px; width: min(34%, 240px); padding: 14px; }
-.tv-defeito canvas { box-shadow: 0 0 0 4px #17181d; }
 
-.roteiro { padding: 0 max(24px, calc((100vw - 1120px) / 2)) 0 48px; }
-.roteiro section { display: flex; flex-direction: column; justify-content: center; min-height: 100vh; min-height: 100svh; padding: 48px 0; }
-.roteiro h2 { margin: 0; font: 400 clamp(1.7rem, 3.2vw, 2.4rem)/1.1 var(--titulo); }
-.roteiro p { max-width: 48ch; margin: 14px 0 0; font-size: 1.05rem; }
-
-.defeitos { margin-top: 20px; }
-.defeitos h3 { margin: 0; border-top: 2px solid var(--linha); font-size: 1rem; }
-.defeitos button {
-  width: 100%;
-  min-height: 48px;
-  padding: 10px 12px;
-  border: 0;
-  background: none;
-  color: var(--tinta);
-  font: 600 1.05rem var(--texto);
-  text-align: left;
-  cursor: pointer;
+/* Letreiro da peça com defeito. O traço e a posição vêm do modelo 3D. */
+.letreiro {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: max-content;
+  max-width: min(400px, var(--livre) - 32px);
+  padding: 12px 18px 14px;
+  border: 3px solid var(--tinta);
+  border-radius: 14px;
+  background: var(--creme-claro);
+  box-shadow: 4px 5px 0 var(--tinta);
+  line-height: 1.2;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
-.defeitos button:hover { background: var(--creme-claro); }
+.letreiro strong { margin: -26px 0 8px -4px; padding: 3px 12px; border: 3px solid var(--tinta); border-radius: 9px; background: var(--amarelo); font-size: 1.05rem; font-weight: 800; }
+.letreiro span { font: 400 clamp(1.3rem, 2.1vw, 1.75rem)/1.1 var(--titulo); }
+.letreiro small { margin-top: 6px; font-size: 1rem; font-weight: 600; }
+.letreiro i { position: absolute; top: 100%; width: 3px; background: var(--amarelo); box-shadow: 0 0 0 1.5px var(--tinta); }
+.letreiro i::after { content: ""; position: absolute; bottom: -8px; left: 50%; width: 14px; height: 14px; border: 3px solid var(--tinta); border-radius: 50%; background: var(--amarelo); transform: translateX(-50%); }
+.letreiro.simples { padding: 0; border: 0; background: none; box-shadow: none; } /* só o nome da camada */
+.letreiro.simples strong { margin: 0; padding: 6px 16px; font-size: 1.3rem; box-shadow: 3px 4px 0 var(--tinta); }
+
+.perto-voltar { position: absolute; right: calc(100% - var(--livre) + 8px); bottom: 20px; min-height: 48px; padding: 8px 18px; border: 3px solid var(--tinta); border-radius: 10px; background: var(--creme-claro); color: var(--tinta); font: 700 1.05rem var(--texto); box-shadow: 3px 4px 0 var(--tinta); cursor: pointer; }
+.perto-voltar:hover { background: var(--amarelo); }
+
+/* TV de tubo em miniatura: mostra o defeito. Sem 3D, ela cresce e ocupa o lugar do cômodo. */
+.tv { position: absolute; left: 20px; bottom: 20px; width: min(26%, 236px); margin: 0; padding: 13px 13px 8px; border: 3px solid var(--tinta); border-radius: 16px; background: #6b3f22; box-shadow: inset 0 0 0 4px #8a5430, 4px 5px 0 var(--tinta); }
+.tv canvas { display: block; width: 100%; border-radius: 9% / 11%; background: #000; image-rendering: pixelated; box-shadow: 0 0 0 4px #17181d; }
+.tv figcaption { padding-top: 9px; color: var(--creme-claro); font-size: .95rem; font-weight: 600; line-height: 1.2; text-align: center; }
+.sem3d .tv { inset: 0 auto 0 0; width: min(var(--livre) - 64px, 560px); height: max-content; margin: auto 0 auto max(32px, (var(--livre) - 560px) / 2); padding: 26px; }
+.sem3d .tv figcaption { padding-top: 22px; }
+
+/* ---------- Texto por cima do cômodo ---------- */
+
+.roteiro { position: relative; z-index: 1; grid-area: 1 / 1; justify-self: end; width: clamp(400px, 34vw, 480px); margin-right: 24px; pointer-events: none; }
+.roteiro section { display: flex; flex-direction: column; justify-content: center; min-height: 100vh; min-height: 100svh; padding: 40px 0; }
+.roteiro section + section { padding-top: 24vh; }
+.painel { padding: 28px 32px 30px; border: 3px solid var(--tinta); border-radius: 16px; background: var(--creme-claro); box-shadow: 6px 7px 0 var(--tinta); pointer-events: auto; }
+.painel h1 { margin: 14px 0 0; font: 400 clamp(2.3rem, 3.5vw, 3.4rem)/1.02 var(--titulo); text-wrap: balance; }
+.painel h1 span { display: block; }
+.painel h2 { margin: 0; font: 400 clamp(1.7rem, 2.6vw, 2.3rem)/1.08 var(--titulo); }
+.painel p { margin: 14px 0 0; }
+.painel .voltar { padding: 0 0 6px; }
+.painel .ano { margin-top: 10px; background: var(--cor, var(--amarelo)); }
+.painel .descricao { font-size: 1.2rem; font-weight: 600; line-height: 1.35; }
+.painel .curiosidade { padding-top: 14px; border-top: 2px solid var(--linha); }
+.painel .dica { font-weight: 700; }
+.ir-outros { display: inline-block; margin-top: 8px; padding: 10px 0; color: inherit; font-weight: 700; }
+
+.tecnica { display: grid; grid-template-columns: max-content 1fr; margin: 20px 0 0; border-top: 2px solid var(--linha); }
+.tecnica > * { margin: 0; padding: 8px 0; border-bottom: 2px solid var(--linha); }
+.tecnica dt { padding-right: 20px; color: var(--tinta-suave); }
+.tecnica dd { font-weight: 700; }
+
+.defeitos { margin-top: 18px; border-bottom: 2px solid var(--linha); }
+.defeitos h3 { margin: 0; border-top: 2px solid var(--linha); font-size: 1rem; }
+.defeitos button { width: 100%; min-height: 48px; padding: 9px 12px; border: 0; background: none; color: var(--tinta); font: 600 1.05rem/1.3 var(--texto); text-align: left; cursor: pointer; }
+.defeitos button:hover { background: #ffeeb8; }
 .defeitos button[aria-expanded="true"] { background: var(--amarelo); }
 .defeitos button:focus-visible { outline: 3px solid var(--foco); outline-offset: -3px; }
-.montar {
-  align-self: flex-start;
-  min-height: 48px;
-  margin-top: 20px;
-  padding: 10px 18px;
-  border: 0;
-  border-radius: 6px;
-  background: var(--tinta);
-  color: #fff;
-  font: 600 1.05rem var(--texto);
-  cursor: pointer;
-}
-.montar:hover { background: #2b2670; }
-.montar:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
-.defeitos .conserto { padding: 0 12px 16px; background: var(--creme-claro); }
+.defeitos .conserto { padding: 0 12px 16px; background: #fff3cf; }
 .defeitos .conserto p { margin: 0; padding-top: 12px; font-size: 1rem; }
+.montar { min-height: 50px; margin-top: 20px; padding: 10px 20px; border: 3px solid var(--tinta); border-radius: 10px; background: var(--tinta); color: #fff; font: 700 1.05rem var(--texto); cursor: pointer; }
+.montar:hover { background: #2b2670; }
 
-@media (max-width: 800px) {
-  .ficha { grid-template-columns: minmax(0, 1fr); }
-  .abertura { grid-template-columns: 1fr; padding-bottom: 40px; }
-  .oficina { grid-template-columns: 1fr; }
-  .palco { z-index: 1; height: 46vh; height: 46svh; }
-  .roteiro { padding: 0 16px; }
-  .roteiro section { min-height: 54vh; min-height: 54svh; padding: 32px 0; }
-  .defeitos button { scroll-margin-top: 48svh; }
-  .tv-defeito { left: 10px; bottom: 10px; width: 112px; padding: 9px; }
-}
-
-.ir-outros { display: inline-block; padding: 10px 0; color: var(--amarelo); font-weight: 600; }
-.ir-outros:focus-visible { outline-color: var(--amarelo); }
+.outros { position: relative; padding: 56px 16px 64px; border-top: 3px solid var(--tinta); background: var(--creme); }
 .outros-dentro { max-width: 1240px; margin: 0 auto; }
+.outros h2 { margin: 0 0 28px; font: 400 clamp(1.7rem, 3.2vw, 2.4rem)/1.1 var(--titulo); }
+.outros .cartao h2 { margin: 0; font: 800 1.5rem/1.1 var(--texto); }
+.pagina + .outros { border-top: 0; padding-top: 0; }
+.oficina:not([hidden]) ~ .rodape { border-top: 0; }
+
+/* No celular o cômodo fica preso no alto da tela e o texto passa embaixo */
+@media (max-width: 900px) {
+  .ficha { grid-template-columns: minmax(0, 1fr); }
+  .oficina { --livre: 100%; background: var(--creme-claro); }
+  .palco { grid-area: auto; z-index: 2; height: 48vh; height: 48svh; border-bottom: 3px solid var(--tinta); background: #14102e; }
+  .roteiro { grid-area: auto; justify-self: stretch; width: auto; max-width: 640px; margin: 0 auto; }
+  .roteiro section { justify-content: flex-start; min-height: 52vh; min-height: 52svh; padding: 0; }
+  .roteiro section + section { padding-top: 0; }
+  .painel { padding: 22px 18px 34px; border: 0; border-radius: 0; box-shadow: none; }
+  .painel h1 { font-size: clamp(2.2rem, 9vw, 3.2rem); }
+  .defeitos button { scroll-margin-top: 50svh; }
+  .etiquetas button { margin-left: 8px; padding: 3px 7px; font-size: .84rem; }
+  .letreiro { top: 22px; padding: 8px 12px 9px; border-width: 2.5px; }
+  .letreiro strong { margin: -20px 0 5px -2px; padding: 1px 9px; border-width: 2.5px; font-size: .92rem; }
+  .letreiro span { font-size: 1.15rem; }
+  .letreiro small { margin-top: 3px; font-size: .9rem; }
+  .tv { left: 10px; bottom: 10px; width: 118px; padding: 8px 8px 5px; border-width: 2.5px; border-radius: 12px; }
+  .tv figcaption { padding-top: 6px; font-size: .78rem; }
+  .sem3d .tv { width: min(calc(48svh * 1.05), 100% - 48px); margin: auto; inset: 0; padding: 16px; }
+  .perto-voltar { right: 10px; bottom: 10px; min-height: 44px; padding: 6px 12px; border-width: 2.5px; font-size: .95rem; }
+}

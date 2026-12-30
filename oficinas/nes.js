@@ -1,5 +1,6 @@
 // Nintendo de 8 bits (NES), por dentro e por fora.
 import { Group, redondo, comFuros, rotulo } from "../pecas.js";
+import { COMODOS } from "../comodos.js";
 
 const LARG = 9.6, PROF = 7.6;
 
@@ -66,34 +67,36 @@ function montar({ camada, repetir, caixa, tubo, laje, perfil, mola, letreiro, ad
   letreiro(tampa, "ENTERTAINMENT SYSTEM", .2, VERMELHO, -1.18, 1.17, f + .062, { de: "frente", peso: 700, espaco: 4 });
 
 
-  return { piso: [LARG, PROF], largo: 13.6, alto: 6.6, abre: 9.6, centro: 1.6, sobe: 1.9 };
+  return { saida: [-2.6, .8, -PROF / 2], porta: [1.95, .84, PROF / 2], piso: [LARG, PROF], largo: 13.6, alto: 6.6, abre: 9.6, centro: 1.6, sobe: 1.9 };
 }
 
 export default {
+  comodo: COMODOS.nes,
   montar,
   cena: "blocos",
   sobre: "Lançado no Japão em 1983 como Famicom, ganhou esta forma nos Estados Unidos em 1985. No Brasil, muita gente jogou em clones como o Phantom System. Role a página para desmontar o console e arraste para girar.",
+  ficha: [["Lançamento", "1983 no Japão, 1985 nos EUA"], ["Processador", "Ricoh 2A03, 1,79 MHz"], ["Memória", "2 KB, mais 2 KB de vídeo"], ["Jogo", "Cartucho"], ["Vendidos", "61,9 milhões"]],
   dentro: [
     "De cima para baixo: a tampa com a portinhola, o cartucho deitado, a gaveta que abaixa ele, a blindagem de metal, a placa e a base.",
     "A CPU comanda o jogo e a PPU desenha a imagem. Cada uma tem só 2 KB de memória. O chip de trava confere se o cartucho é original e da mesma região.",
   ],
   defeitos: [
-    { titulo: "A luz e a tela piscam sem parar", peca: "conector", tela: "piscando",
+    { titulo: "A luz e a tela piscam sem parar", nome: "Conector de 72 contatos", falha: "Sujo ou frouxo", peca: "conector", tela: "piscando",
       texto: "É o defeito mais famoso deste console. O conector de 72 contatos fica sujo ou frouxo, o chip de trava não reconhece o cartucho e reinicia tudo, de novo e de novo.",
       conserto: "Limpe os contatos do cartucho e do conector com álcool isopropílico. Se continuar, troque o conector, que sai sem solda. Evite soprar o cartucho: a umidade oxida os contatos." },
-    { titulo: "O jogo de outro país não abre", peca: "trava", tela: "piscando",
+    { titulo: "O jogo de outro país não abre", nome: "Chip de trava", falha: "Recusa jogos de outra região", peca: "trava", tela: "piscando",
       texto: "O chip de trava só aceita cartuchos da mesma região. Um jogo europeu em um console americano fica reiniciando.",
       conserto: "Muita gente desliga a trava levantando a perna 4 do chip. O console passa a aceitar jogos das outras regiões." },
-    { titulo: "O cartucho não para abaixado", peca: "gaveta", tela: "apagado",
+    { titulo: "O cartucho não para abaixado", nome: "Gaveta do cartucho", falha: "Trava gasta ou torta", peca: "gaveta", tela: "apagado",
       texto: "A gaveta tem uma trava com mola que segura o cartucho no lugar. Gasta ou torta, ela solta, e o jogo perde o contato.",
       conserto: "Limpe a gaveta e troque as molas se estiverem frouxas. Na montagem, a lingueta dela precisa prender embaixo da placa." },
-    { titulo: "O console não liga", peca: "regulador", tela: "apagado",
+    { titulo: "O console não liga", nome: "Regulador de energia", falha: "Queimou", peca: "regulador", tela: "apagado",
       texto: "O regulador transforma a energia da fonte nos 5 volts que os chips usam. Quando queima, nada recebe energia.",
       conserto: "Teste a fonte primeiro. Se ela estiver boa, troque o regulador, um 7805." },
-    { titulo: "Uma faixa escura passa pela imagem", peca: "capacitores", tela: "tremendo",
+    { titulo: "Uma faixa escura passa pela imagem", nome: "Capacitores", falha: "Secaram com o tempo", peca: "capacitores", tela: "tremendo",
       texto: "O capacitor grande do módulo de energia seca com os anos e deixa de alisar a corrente. A sujeira elétrica vai parar na imagem.",
       conserto: "Troque os capacitores por novos, com os mesmos valores." },
-    { titulo: "Faltam pedaços da imagem", peca: "ppu", tela: "riscado",
+    { titulo: "Faltam pedaços da imagem", nome: "Chip de imagem (PPU)", falha: "Parou de desenhar direito", peca: "ppu", tela: "riscado",
       texto: "A PPU desenha o cenário e os personagens. Se ela ou a memória dela falha, aparecem riscos e partes do jogo somem.",
       conserto: "Limpe o cartucho e o conector primeiro, porque o sintoma é parecido. Se for a PPU, só trocando o chip por um de outra placa." },
   ],

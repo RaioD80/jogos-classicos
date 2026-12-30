@@ -1,5 +1,6 @@
 // Mega Drive (primeiro modelo), por dentro e por fora.
 import { Group, redondo, circulo, comFuros, textura, rotulo } from "../pecas.js";
+import { COMODOS } from "../comodos.js";
 
 const LARG = 10.8, PROF = 8.2, XC = .7, ZC = -.55; // XC e ZC: centro do círculo da tampa
 
@@ -68,34 +69,36 @@ function montar({ camada, por, repetir, caixa, tubo, laje, letreiro, adesivo, ba
   caixa(cart, 4.2, .7, .74, preto, XC, 0, z, null, .05); repetir(cart, gCaixa(.05, .5, .03, .01), grafite, [-1, 1].flatMap((l) => [0, 1, 2, 3].map((i) => [XC + l * (1.55 + i * .13), .1, z + .375])));
   adesivo(cart, 3.5, 1.62, .02, rotulo(1050, 486, "looping", 3.75, { titulo: "SONIC THE HEDGEHOG", fundo: "#12357f", cor: "#ffd83d", faixa: .22 }), XC, .56, z + .375);
 
-  return { piso: [LARG, PROF], largo: 14.4, alto: 7.4, abre: 10.2, centro: 1.6, sobe: 2 };
+  return { saida: [-1.2, .6, -PROF / 2], porta: [-3.35, .66, PROF / 2], piso: [LARG, PROF], largo: 14.4, alto: 7.4, abre: 10.2, centro: 1.6, sobe: 2 };
 }
 
 export default {
+  comodo: COMODOS.mega,
   montar,
   cena: "looping",
   sobre: "Lançado no Japão em 1988, chegou ao Brasil em 1990 pela Tectoy. Role a página para desmontar o console e arraste para girar.",
+  ficha: [["Lançamento", "1988"], ["Processador", "68000, 7,6 MHz"], ["Memória", "64 KB, mais 64 KB de vídeo"], ["Jogo", "Cartucho"], ["Vendidos", "Mais de 30 milhões"]],
   dentro: [
     "De cima para baixo: o cartucho, a tampa com o disco e o volume do fone, a blindagem de metal, a placa e a base.",
     "O 68000 comanda o jogo e é o mesmo processador do primeiro Macintosh. O Z80 cuida do som e o VDP desenha a imagem. A memória principal tem 64 KB.",
   ],
   defeitos: [
-    { titulo: "O jogo não abre ou aparecem blocos", peca: "encaixe", tela: "blocos",
+    { titulo: "O jogo não abre ou aparecem blocos", nome: "Encaixe do cartucho", falha: "Contatos sujos ou oxidados", peca: "encaixe", tela: "blocos",
       texto: "É o defeito mais comum. Os contatos do encaixe ou do cartucho estão sujos ou oxidados, e o console lê dados errados.",
       conserto: "Limpe os contatos dos dois com álcool isopropílico e espere secar." },
-    { titulo: "O console não liga", peca: "regulador", tela: "apagado",
+    { titulo: "O console não liga", nome: "Reguladores de energia", falha: "Queimaram", peca: "regulador", tela: "apagado",
       texto: "Dois reguladores entregam os 5 volts da placa. Uma fonte errada, com o polo trocado, pode queimar os dois.",
       conserto: "Confira a fonte: 9 volts, com o negativo no centro. Se ela estiver certa, troque os reguladores, do tipo 7805." },
-    { titulo: "O som do fone chia ou some", peca: "volume", tela: "mudo",
+    { titulo: "O som do fone chia ou some", nome: "Volume do fone", falha: "Cheio de poeira", peca: "volume", tela: "mudo",
       texto: "Este modelo tem um volume só para o fone. A poeira entra na fenda e o controle deslizante perde o contato.",
       conserto: "Aplique limpa-contatos na fenda e mexa o volume várias vezes, de ponta a ponta." },
-    { titulo: "A imagem fica embaralhada", peca: "vdp", tela: "riscado",
+    { titulo: "A imagem fica embaralhada", nome: "Chip de vídeo e memórias", falha: "Uma das memórias falhou", peca: "vdp", tela: "riscado",
       texto: "O VDP monta a imagem usando duas memórias só dele, as VRAM. Se uma falha, surgem riscos e desenhos trocados.",
       conserto: "Limpe o encaixe primeiro, porque o sintoma é parecido. Depois teste e troque as memórias de vídeo." },
-    { titulo: "O controle não responde", peca: "portas", tela: "controle",
+    { titulo: "O controle não responde", nome: "Entradas dos controles", falha: "Solda trincada", peca: "portas", tela: "controle",
       texto: "De tanto encaixar e puxar o controle, a solda das entradas trinca, e os botões param de chegar ao jogo.",
       conserto: "Teste outro controle. Se continuar igual, refaça a solda da entrada na placa." },
-    { titulo: "A imagem ondula e o som chia", peca: "capacitores", tela: "tremendo",
+    { titulo: "A imagem ondula e o som chia", nome: "Capacitores", falha: "Secaram com o tempo", peca: "capacitores", tela: "tremendo",
       texto: "Com os anos, os capacitores secam e deixam de alisar a energia. A sujeira elétrica aparece na imagem e no som.",
       conserto: "Troque os capacitores por novos, com os mesmos valores." },
   ],

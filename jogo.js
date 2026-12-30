@@ -1,5 +1,5 @@
 // Página de um jogo: jogo.html?id=3
-// Modelo 3D de cada console, pelo nome cadastrado no banco.
+// Cômodo e modelo 3D de cada console, pelo nome cadastrado no banco.
 const OFICINAS = {
   "Atari 2600": "./oficinas/atari.js",
   "Nintendo (NES)": "./oficinas/nes.js",
@@ -24,38 +24,40 @@ function mostrarFicha(jogo) {
   pegar("ficha").replaceChildren(criarArte(jogo), texto);
 }
 
-async function mostrarJogo(jogo, todos) {
-  document.title = jogo.nome;
-  const { cena, curiosidade } = CAPAS.get(jogo.nome) ?? {};
-  if (cena) {
-    pegar("abertura-nome").textContent = jogo.nome;
-    pegar("abertura-descricao").textContent = `${jogo.ano}. ${jogo.descricao}`;
-    pegar("abertura-curiosidade").textContent = curiosidade ?? "";
-    pegar("abertura").hidden = false;
-    pegar("pagina").hidden = true;
-  } else {
-    mostrarFicha(jogo);
-  }
-
-  const nomeConsole = consoleDe(jogo);
+function mostrarOutros(jogo, todos, nomeConsole) {
   const outros = jogo.consoles ? todos.filter((j) => j.id !== jogo.id && consoleDe(j) === nomeConsole) : [];
   pegar("outros-titulo").textContent = `Outros jogos do ${nomeConsole}`;
   pegar("outros-jogos").replaceChildren(...outros.map((j) => criarCartao(j)));
   pegar("outros").hidden = !outros.length;
   pegar("ir-outros").textContent = `Ver outros jogos do ${nomeConsole}`;
   pegar("ir-outros").hidden = !outros.length;
+}
 
-  const arquivo = OFICINAS[nomeConsole];
-  if (!cena && !arquivo) return;
+async function mostrarJogo(jogo, todos) {
+  document.title = jogo.nome;
+  const nomeConsole = consoleDe(jogo), arquivo = OFICINAS[nomeConsole];
+  const { cena, curiosidade, cor } = CAPAS.get(jogo.nome) ?? {};
+  mostrarOutros(jogo, todos, nomeConsole);
+  if (!arquivo) return mostrarFicha(jogo);
+
+  pegar("jogo-ano").textContent = jogo.ano;
+  // "Série: subtítulo" quebra a linha depois dos dois-pontos.
+  pegar("jogo-nome").replaceChildren(...jogo.nome.split(/(?<=:) /).map((parte) => criar("span", "", parte)));
+  pegar("jogo-descricao").textContent = jogo.descricao;
+  pegar("jogo-curiosidade").textContent = curiosidade ?? "";
+  pegar("jogo-curiosidade").hidden = !curiosidade;
+  if (cor) pegar("oficina").style.setProperty("--cor", cor);
+  pegar("pagina").hidden = true;
+  pegar("oficina").hidden = false;
   try {
-    const { ligarTv, abrirOficina } = await import("./oficina.js");
-    if (cena) ligarTv(pegar("tela-jogo"), cena);
-    if (arquivo) {
-      const oficina = (await import(arquivo)).default;
-      abrirOficina(oficina, nomeConsole, cena ?? oficina.cena);
-    }
+    const [{ abrirOficina }, { default: oficina }] = await Promise.all([import("./oficina.js"), import(arquivo)]);
+    await abrirOficina(oficina, nomeConsole, cena ?? oficina.cena);
   } catch (erro) {
     window.console.error("Não foi possível abrir o console em 3D:", erro);
+    // Sem o 3D, a página mostra pelo menos a ficha do jogo.
+    pegar("oficina").hidden = true;
+    pegar("pagina").hidden = false;
+    mostrarFicha(jogo);
   }
 }
 

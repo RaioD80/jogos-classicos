@@ -1,7 +1,10 @@
 // Nintendo 64, por dentro e por fora.
-import { Group, Shape, redondo, comFuros, curvas, rotulo } from "../pecas.js";
+import { Group, Shape, redondo, comFuros, rotulo } from "../pecas.js";
+import { COMODOS } from "../comodos.js";
+import * as CONTROLES from "../controles.js";
 
-function montar({ camada, repetir, caixa, tubo, laje, cabo, letreiro, adesivo, bandeja, encaixe, placa, plastico, liso, metal, ouro, luz, gCaixa, gTubo }) {
+function montar(kit) {
+  const { camada, repetir, caixa, tubo, laje, cabo, letreiro, adesivo, bandeja, encaixe, placa, plastico, liso, metal, ouro, luz, gCaixa, gTubo } = kit;
   const carvao = plastico("#3d3c42", .46), fundo = plastico("#333238", .5), cinza = plastico("#9a989f", .45), medio = plastico("#6c6a72", .45), vao = liso("#070708", .95), CLARO = "#d5d3da";
   const emPe = (m) => { m.rotation.x = Math.PI / 2; return m; }; // vira a forma para a frente
 
@@ -55,55 +58,51 @@ function montar({ camada, repetir, caixa, tubo, laje, cabo, letreiro, adesivo, b
 
   // Cartucho dourado, como o da primeira edição do jogo. Dentro dele, a placa com a bateria
   const cart = camada(1.9, 7.1, { nome: "Cartucho" }), dourado = plastico("#b08a35", .3, .08), z = -1.35;
-  const forma = new Shape(); forma.moveTo(-2.3, 0); forma.lineTo(2.3, 0); forma.lineTo(2.3, 2); forma.bezierCurveTo(2.2, 2.75, 1.2, 3.05, 0, 3.05); forma.bezierCurveTo(-1.2, 3.05, -2.2, 2.75, -2.3, 2);
-  emPe(laje(cart, forma, .8, dourado, 0, 0, z - .4, null, .08, 4)).position.y = 0;
-  repetir(cart, gCaixa(.1, .7, .03, .01), plastico("#8f6e27", .4), [-1, 1].flatMap((l) => [0, 1].map((i) => [l * (1.95 + i * .16), .16, z + .405])));
-  adesivo(cart, 3.3, 1.85, .02, rotulo(990, 555, "campo", 6.4, { titulo: "OCARINA OF TIME", fundo: "#6d1414", cor: "#ffe08a", borda: "#e6c873", faixa: .24 }), 0, .72, z + .4);
-  caixa(cart, 3.9, 1.9, .06, plastico("#1b5f43", .4), 0, .05, z, null, .01); caixa(cart, 1.5, .8, .12, plastico("#1c1d20", .5), -.9, .8, z + .06, null, .02);
+  const arco = (f) => { const s = new Shape(), p = (x, y) => [x * f, y + (1 - f) * (y > 1 ? -2.6 : 2)]; s.moveTo(...p(-2.3, 0)); s.lineTo(...p(2.3, 0)); s.lineTo(...p(2.3, 2)); s.bezierCurveTo(...p(2.2, 2.75), ...p(1.2, 3.05), ...p(0, 3.05)); s.bezierCurveTo(...p(-1.2, 3.05), ...p(-2.2, 2.75), ...p(-2.3, 2)); return s; };
+  // A metade da frente sai para mostrar a pilha
+  const capa = "capa"; emPe(laje(cart, arco(1), .4, dourado, 0, 0, z - .4, null, .08, 4)); emPe(laje(cart, comFuros(arco(.995), arco(.94)), .36, dourado, 0, 0, z - .04, null, .02)); emPe(laje(cart, arco(1), .44, dourado, 0, 0, z - .04, capa, .08, 4));
+  repetir(cart, gCaixa(.1, .7, .03, .01), plastico("#8f6e27", .4), [-1, 1].flatMap((l) => [0, 1].map((i) => [l * (1.95 + i * .16), .16, z + .405])), capa);
+  adesivo(cart, 3.3, 1.85, .02, rotulo(990, 555, "campo", 6.4, { titulo: "OCARINA OF TIME", fundo: "#6d1414", cor: "#ffe08a", borda: "#e6c873", faixa: .24 }), 0, .72, z + .4, capa);
+  caixa(cart, 3.9, 2.05, .06, plastico("#1b5f43", .4), 0, .05, z + .01, null, .01); [[-1, 1.05, 1.5, .7], [-1.3, .42, .8, .42], [-.3, .42, .7, .42]].forEach(([x, y, w, h]) => { caixa(cart, w, h, .12, plastico("#1c1d20", .5), x, y, z + .07, null, .02); repetir(cart, gCaixa(.05, .07, .05, .01), metal("#d6dade", .25), Array.from({ length: Math.floor(w / .12) * 2 }, (_, i, a = Math.floor(w / .12)) => [x - w / 2 + .08 + (i % a) * .12, y + (i < a ? -.07 : h), z + .09])); });
+  repetir(cart, gCaixa(.1, .3, .02, .005), ouro(), Array.from({ length: 24 }, (_, i) => [(i - 11.5) * .15, .06, z + .075]));
   emPe(tubo(cart, .5, .14, metal("#d3d7dc", .16), 1, 1.2, z + .02, "bateria", .5, .05)); emPe(tubo(cart, .36, .02, metal("#b9bec6", .3), 1, 1.2, z + .155, "bateria"));
   [-1, 1].forEach((l) => caixa(cart, .14, .5, .03, metal("#e4e7ea", .2), 1 + l * .32, 1.2 - (l > 0 ? .7 : -.2), z + .15, "bateria", .005));
 
   // Controle de três pontas, com o fio até a primeira entrada
   const chao = camada(0, -2.9, { nome: "Controle" }), g = new Group(); g.position.set(2.1, .04, 6.6); g.rotation.y = -.12; g.scale.setScalar(.74); chao.add(g);
-  const s = curvas([-3.2, 1.4], [-1.5, 2.1, 1.5, 2.1, 3.2, 1.4], [4.6, .9, 4.6, -.6, 4.2, -1.7], [4, -3.4, 2.7, -3.4, 2.5, -1.8], [2.3, -.9, 1.2, -.8, 1, -1.5], [.9, -4, -.9, -4, -1, -1.5], [-1.2, -.8, -2.3, -.9, -2.5, -1.8], [-2.7, -3.4, -4, -3.4, -4.2, -1.7], [-4.6, -.6, -4.6, .9, -3.2, 1.4]);
-  laje(g, s, 1.05, cinza, 0, 0, 0, null, .34, 7);
-  [[1.36, .46], [.46, 1.36]].forEach(([w, d]) => caixa(g, w, .26, d, medio, -2.9, .96, .1, null, .09));
-  laje(g, comFuros(redondo(1.9, 1.9, .55), redondo(1.3, 1.3, .62)), .1, medio, 0, 1.02, .55, null, .03); tubo(g, .64, .03, vao, 0, 1.03, .55);
-  tubo(g, .15, .5, plastico("#8b8991", .4), 0, 1.03, .55, "alavanca", .3); tubo(g, .5, .16, plastico("#8b8991", .4), 0, 1.5, .55, "alavanca", .44, .07); tubo(g, .3, .02, plastico("#75737b", .5), 0, 1.655, .55, "alavanca");
-  const botao = (x, z, r, cor, letra, tam) => { tubo(g, r, .2, plastico(cor, .28, .03), x, 1, z, null, r, .08); if (letra) letreiro(g, letra, tam, "#ffffff", x, 1.205, z, { peso: 800 }); };
-  botao(0, -.72, .3, "#b3261d"); botao(1.55, .05, .4, "#1f7a3c", "B", .42); botao(2.2, .85, .4, "#1f49b8", "A", .42);
-  [[0, -.52, "▴"], [.52, 0, "▸"], [0, .52, "▾"], [-.52, 0, "◂"]].forEach(([x, dz, seta]) => botao(3.15 + x, dz - .45, .25, "#d9a012", seta, .3));
-  letreiro(g, "START", .17, "#4c4a52", 0, 1.056, -1.2, { espaco: 2 });
+  CONTROLES.n64(kit, g, { peca: "alavanca" });
   cabo(chao, [[2.2, .5, 5.2], [2.1, .35, 4.7], [.6, .14, 4.7], [-1.6, .12, 5.3], [-3.6, .16, 5.2], [-3.9, .45, 4.4], [-3.75, .62, 3.75]], .1, plastico("#2c2b30", .5));
 
-  return { piso: [10.4, 7.4], largo: 14.6, alto: 9.2, abre: 11, centro: .5, sobe: 1.35 };
+  return { saida: [-1.6, .7, -3.7], piso: [10.4, 7.4], largo: 14.6, alto: 9.2, abre: 11, centro: .5, sobe: 1.35 };
 }
 
 export default {
+  comodo: COMODOS.n64,
   montar,
   cena: "campo",
   sobre: "Lançado em 1996, continuou no cartucho e já veio com quatro entradas de controle. Role a página para desmontar o console e arraste para girar.",
+  ficha: [["Lançamento", "1996"], ["Processador", "VR4300, 93,75 MHz"], ["Memória", "4 MB, ou 8 MB com expansão"], ["Jogo", "Cartucho de até 64 MB"], ["Vendidos", "32,9 milhões"]],
   dentro: [
     "De cima para baixo: o cartucho, a tampa, o Jumper Pak, a fonte que entra por trás, o dissipador de alumínio, a placa e a base.",
     "O RCP, criado pela Silicon Graphics, desenha os cenários em 3D e ainda processa o som. A memória tem 4 MB e dobra com o cartucho de expansão, que entra no lugar do Jumper Pak.",
   ],
   defeitos: [
-    { titulo: "A luz acende, mas a tela fica preta", peca: "jumper", tela: "apagado",
+    { titulo: "A luz acende, mas a tela fica preta", nome: "Jumper Pak", falha: "Solto ou mal encaixado", peca: "jumper", tela: "apagado",
       texto: "O Jumper Pak completa o circuito da memória. Sem ele, ou com ele mal encaixado, o console liga e não mostra nada.",
       conserto: "Abra a portinha da frente, tire o Jumper Pak, limpe os contatos com álcool isopropílico e encaixe até o fim." },
-    { titulo: "O personagem anda devagar ou torto", peca: "alavanca", tela: "controle",
+    { titulo: "O personagem anda devagar ou torto", nome: "Alavanca do controle", falha: "Plástico gasto por dentro", peca: "alavanca", tela: "controle",
       texto: "Por dentro da alavanca, plástico raspa em plástico. Com o uso ela vira pó, fica mole e já não chega até o fim do curso.",
       conserto: "Troque o miolo da alavanca por um novo. Existem versões com engrenagens de metal." },
-    { titulo: "O jogo trava no meio", peca: "encaixe", tela: "parado",
+    { titulo: "O jogo trava no meio", nome: "Encaixe do cartucho", falha: "Contato sujo", peca: "encaixe", tela: "parado",
       texto: "Um contato sujo ou um cartucho mal encaixado interrompe a leitura, e a imagem congela.",
       conserto: "Limpe os contatos do cartucho e do encaixe com álcool isopropílico e espere secar." },
-    { titulo: "O console não liga", peca: "fonte", tela: "apagado",
+    { titulo: "O console não liga", nome: "Fonte de energia", falha: "Perdeu a força", peca: "fonte", tela: "apagado",
       texto: "A fonte é um bloco que se encaixa atrás do console. Com a idade ela perde força ou deixa de funcionar.",
       conserto: "Encaixe de novo e teste com a fonte de outro Nintendo 64. Trocar o bloco inteiro resolve sem abrir o console." },
-    { titulo: "Aparecem riscos e manchas na imagem", peca: "memoria", tela: "riscado",
+    { titulo: "Aparecem riscos e manchas na imagem", nome: "Chips de memória", falha: "Solda trincada pelo calor", peca: "memoria", tela: "riscado",
       texto: "Os chips de memória esquentam bastante. Com solda trincada ou defeito, os desenhos saem corrompidos.",
       conserto: "Se houver cartucho de expansão, teste sem ele e com o Jumper Pak. Depois confira a solda e o contato com o dissipador." },
-    { titulo: "O jogo salvo sumiu", peca: "bateria", tela: "aviso", aviso: ["NENHUM JOGO", "SALVO"],
+    { titulo: "O jogo salvo sumiu", nome: "Pilha do cartucho", falha: "Acabou", peca: "bateria", tira: "capa", tela: "aviso", aviso: ["NENHUM JOGO", "SALVO"],
       texto: "Em Ocarina of Time, o progresso fica em uma memória mantida por uma pilha dentro do cartucho. Depois de uns 20 anos ela acaba, e tudo se apaga.",
       conserto: "Troque a pilha, uma CR2032 com terminais soldados. O que estava salvo se perde na troca." },
   ],

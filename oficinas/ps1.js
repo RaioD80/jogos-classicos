@@ -1,5 +1,6 @@
 // PlayStation (primeiro modelo), por dentro e por fora.
 import { Group, redondo, circulo, comFuros, rotulo, rotuloDisco } from "../pecas.js";
+import { COMODOS } from "../comodos.js";
 
 const LARG = 10.6, PROF = 7.6, Z0 = -.5; // Z0: centro do disco
 
@@ -65,34 +66,36 @@ function montar({ camada, repetir, caixa, tubo, laje, letreiro, adesivo, bandeja
   tubo(porta, 2.82, .2, claro, 0, 0, Z0, null, 2.8, .09); laje(porta, comFuros(circulo(2.3, 0, Z0), circulo(2.22, 0, Z0)), .015, medio, 0, .195, 0, null, .004); laje(porta, comFuros(circulo(1.02, 0, Z0), circulo(.96, 0, Z0)), .015, medio, 0, .195, 0, null, .004);
   caixa(porta, 2.4, .18, .5, claro, 0, 0, Z0 - 2.72, null, .06); letreiro(porta, "PlayStation", .3, TINTA, 0, .2, Z0, { peso: 800 });
 
-  return { piso: [LARG, PROF], largo: 14, alto: 6.6, abre: 10.6, centro: 1.2, sobe: 2.6 };
+  return { saida: [-1.6, .6, -PROF / 2], porta: [-2.15, .45, PROF / 2], piso: [LARG, PROF], largo: 14, alto: 6.6, abre: 10.6, centro: 1.2, sobe: 2.6 };
 }
 
 export default {
+  comodo: COMODOS.ps1,
   montar,
   cena: "reator",
   sobre: "Lançado no Japão em 1994, trocou o cartucho pelo CD. Role a página para desmontar o console e arraste para girar.",
+  ficha: [["Lançamento", "1994"], ["Processador", "R3000A, 33,9 MHz"], ["Memória", "2 MB, mais 1 MB de vídeo"], ["Jogo", "CD de 650 MB"], ["Vendidos", "102,4 milhões"]],
   dentro: [
     "De cima para baixo: a tampa do disco, a carcaça com os botões, o CD, o leitor, a blindagem, a placa com a fonte ao lado e a base. Na frente sai o cartão de memória.",
     "A CPU comanda o jogo e a GPU desenha os polígonos. A memória principal tem 2 MB. Um CD guarda 650 MB, dez vezes o maior cartucho do Nintendo 64.",
   ],
   defeitos: [
-    { titulo: "O vídeo engasga e a música pula", peca: "trilho", tela: "pulando",
+    { titulo: "O vídeo engasga e a música pula", nome: "Trilho do leitor", falha: "Plástico gasto de um lado", peca: "trilho", tela: "pulando",
       texto: "É o defeito clássico dos primeiros modelos. O trilho de plástico gasta de um lado, a lente fica torta e perde a leitura. Por isso muita gente jogava com o console de cabeça para baixo.",
       conserto: "Limpe e lubrifique o trilho com graxa própria para plástico. A solução que dura é trocar o leitor por um mais novo, com base de metal." },
-    { titulo: "O console não reconhece o disco", peca: "lente", tela: "aviso", aviso: ["INSIRA UM CD", "DO PLAYSTATION"],
+    { titulo: "O console não reconhece o disco", nome: "Lente do leitor", falha: "Suja ou cansada", peca: "lente", tela: "aviso", aviso: ["INSIRA UM CD", "DO PLAYSTATION"],
       texto: "A lente suja ou cansada não consegue ler o começo do disco, e o console acha que não há nada ali.",
       conserto: "Limpe a lente com um cotonete e álcool isopropílico, sem apertar. Se não resolver, troque o leitor." },
-    { titulo: "O disco nem começa a girar", peca: "chave", tela: "aviso", aviso: ["SEM DISCO"],
+    { titulo: "O disco nem começa a girar", nome: "Chave da tampa", falha: "Quebrada ou presa", peca: "chave", tela: "aviso", aviso: ["SEM DISCO"],
       texto: "Uma chavinha avisa que a tampa foi fechada. Se ela quebra ou fica presa, o console acha que a tampa está aberta e não gira o disco.",
       conserto: "Aperte a chave com o dedo e veja se ela volta. Limpe com limpa-contatos ou troque a peça." },
-    { titulo: "O console não liga", peca: "fonte", tela: "apagado",
+    { titulo: "O console não liga", nome: "Fonte de energia", falha: "Queimou", peca: "fonte", tela: "apagado",
       texto: "A fonte fica dentro do console, ao lado do leitor. Um pico de energia queima o fusível ou outra peça dela.",
       conserto: "Teste outro cabo e outra tomada. A fonte pode dar choque mesmo desligada, então deixe essa parte para um técnico." },
-    { titulo: "O jogo aparece em preto e branco", peca: "video", tela: "cores",
+    { titulo: "O jogo aparece em preto e branco", nome: "Chip de vídeo", falha: "A TV não entende a cor dele", peca: "video", tela: "cores",
       texto: "Nem sempre é defeito. O console importado manda a cor no padrão NTSC, e muitas TVs brasileiras da época só entendiam PAL-M.",
       conserto: "Use uma TV que aceite NTSC. Na época, a assistência fazia a transcodificação: soldava uma plaquinha que convertia a cor." },
-    { titulo: "O jogo salvo não aparece", peca: "cartao", tela: "aviso", aviso: ["NENHUM JOGO", "SALVO"],
+    { titulo: "O jogo salvo não aparece", nome: "Cartão de memória", falha: "Contatos sujos ou tortos", peca: "cartao", tela: "aviso", aviso: ["NENHUM JOGO", "SALVO"],
       texto: "O cartão de memória encaixa em contatos de metal. Sujos ou tortos, eles impedem o console de achar o cartão.",
       conserto: "Limpe os contatos do cartão com álcool isopropílico e teste na outra entrada. Se só um cartão falha, o problema é nele." },
   ],

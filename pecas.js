@@ -191,7 +191,7 @@ export function criarKit(modelo) {
     if (!v.has(peca)) {
       const c = v.size ? m.clone() : m;
       c.onBeforeCompile = m.onBeforeCompile; c.customProgramCacheKey = m.customProgramCacheKey;
-      c.userData = { peca, cor: c.color.clone(), brilho: c.emissive.clone(), forca: c.emissiveIntensity, transparente: c.transparent, grava: c.depthWrite };
+      c.userData = { peca, cor: c.color.clone(), brilho: c.emissive.clone(), forca: c.emissiveIntensity };
       v.set(peca, c);
     }
     return v.get(peca);
@@ -207,10 +207,10 @@ export function criarKit(modelo) {
     pai.add(m); return m;
   };
   const por = (pai, geo, m, x = 0, y = 0, z = 0, peca = null) => marcar(pai, new Mesh(geo, daPeca(m, peca)), x, y, z, peca);
-  // Muitas cópias da mesma peça desenhadas de uma vez. lista: [x, y, z, giro].
+  // Muitas cópias da mesma peça desenhadas de uma vez. lista: [x, y, z, giro, giroX, giroZ, tamanho].
   const repetir = (pai, geo, m, lista, peca = null) => {
     const i = new InstancedMesh(geo, daPeca(m, peca), lista.length);
-    lista.forEach(([x, y, z, giro = 0], k) => { ferramenta.position.set(x, y, z); ferramenta.rotation.set(0, giro, 0); ferramenta.updateMatrix(); i.setMatrixAt(k, ferramenta.matrix); });
+    lista.forEach(([x, y, z, giro = 0, gx = 0, gz = 0, t = 1], k) => { ferramenta.position.set(x, y, z); ferramenta.rotation.set(gx, giro, gz, "YXZ"); ferramenta.scale.setScalar(t); ferramenta.updateMatrix(); i.setMatrixAt(k, ferramenta.matrix); });
     return marcar(pai, i, 0, 0, 0, peca);
   };
   const caixa = (pai, w, h, d, m, x, y, z, peca, r) => por(pai, gCaixa(w, h, d, r), m, x, y, z, peca);
@@ -382,7 +382,7 @@ export function criarKit(modelo) {
         const { material, castShadow, userData: { peca } } = lista[0];
         const geos = lista.map((m) => {
           const n = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
-          if (!material.map) n.deleteAttribute("uv");
+          if (!material.map && !material.emissiveMap) n.deleteAttribute("uv");
           m.removeFromParent();
           return n.applyMatrix4(m4.multiplyMatrices(inv, m.matrixWorld));
         });
@@ -398,20 +398,5 @@ export function criarKit(modelo) {
   return { camadas, alvos, materiais, fundir, camada, por, repetir, caixa, tubo, laje, perfil, cabo, mola, letreiro, impresso, adesivo, bandeja, parafusos, blindagem, encaixe, tomada, nove, disco, leitorOtico, placa, plastico, liso, borracha, metal, ouro, luz, estampa, gCaixa, gTubo };
 }
 
-// Mancha escura onde o console encosta no tapete.
+// Mancha escura onde um objeto encosta na mesa.
 export const contato = () => textura(256, 256, (g, w) => { g.filter = "blur(20px)"; g.fillStyle = "#3a2408"; g.fillRect(46, 46, w - 92, w - 92); });
-
-// Tapete de bancada: quadriculado que se desfaz no fundo da página.
-export const tapete = () => textura(2048, 2048, (g, w) => {
-  const a = sorteio(5);
-  g.fillStyle = "#e4d5b6"; g.fillRect(0, 0, w, w);
-  for (let i = 0; i < 26000; i++) { g.fillStyle = a() > .5 ? "#fff3d42e" : "#7a5c2a1c"; g.fillRect(a() * w, a() * w, 1 + a() * 3, 1 + a() * 3); }
-  for (let i = 0; i <= 44; i++) {
-    const p = i * w / 44, forte = i % 4 === 2;
-    g.strokeStyle = "#8f7a58"; g.globalAlpha = forte ? .42 : .2; g.lineWidth = forte ? 3 : 1.6;
-    g.beginPath(); g.moveTo(p, 0); g.lineTo(p, w); g.moveTo(0, p); g.lineTo(w, p); g.stroke();
-  }
-  const r = g.createRadialGradient(w / 2, w / 2, w * .2, w / 2, w / 2, w * .47);
-  r.addColorStop(0, "#000"); r.addColorStop(1, "#0000");
-  g.globalAlpha = 1; g.globalCompositeOperation = "destination-in"; g.fillStyle = r; g.fillRect(0, 0, w, w);
-});

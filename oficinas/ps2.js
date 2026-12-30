@@ -1,5 +1,6 @@
 // PlayStation 2 (primeiro modelo), deitado, por dentro e por fora.
 import { Group, redondo, circulo, comFuros, rotuloDisco } from "../pecas.js";
+import { COMODOS } from "../comodos.js";
 
 const LARG = 11.2, PROF = 6.9, XL = 2.2; // XL: centro do leitor
 
@@ -61,34 +62,36 @@ function montar({ camada, repetir, caixa, tubo, laje, letreiro, bandeja, blindag
   [.2, .8].forEach((x) => { caixa(tampa, .42, .2, .05, vao, x, .3, fb, null, .02); caixa(tampa, .34, .05, .03, liso("#dedad0", .5), x, .37, fb + .02, null, .01); }); caixa(tampa, .3, .18, .05, vao, 1.4, .31, fb, null, .02); repetir(tampa, gCaixa(.05, .5, .04, .01), fosco, Array.from({ length: 12 }, (_, i) => [2.1 + i * .16, .16, fb]));
   [[4.72, "#2fae6a"], [5.2, "#3f74e6"]].forEach(([x, cor]) => { caixa(tampa, .38, .34, .07, grafite, x, .26, fb + .01, null, .03); caixa(tampa, .2, .06, .03, luz(cor, .7), x, .49, fb + .045, null, .01); });
 
-  return { piso: [LARG - .3, PROF - .7], largo: 14.6, alto: 6.4, abre: 10.4, centro: 1.2, sobe: 2 };
+  return { saida: [-2.4, .8, -PROF / 2 + .3], porta: [-4.2, 1.3, PROF / 2 - .3], piso: [LARG - .3, PROF - .7], largo: 14.6, alto: 6.4, abre: 10.4, centro: 1.2, sobe: 2 };
 }
 
 export default {
+  comodo: COMODOS.ps2,
   montar,
   cena: "praia",
   sobre: "Lançado no Japão em 2000, é o console mais vendido da história, com mais de 155 milhões de unidades. Este é o primeiro modelo. Role a página para desmontar o console e arraste para girar.",
+  ficha: [["Lançamento", "2000"], ["Processador", "Emotion Engine, 294 MHz"], ["Memória", "32 MB, mais 4 MB de vídeo"], ["Jogo", "DVD de 4,7 GB"], ["Vendidos", "Mais de 155 milhões"]],
   dentro: [
     "De cima para baixo: a tampa, a gaveta com o disco, o andar da fonte, da ventoinha e do leitor de DVD, a blindagem, a placa e a base.",
     "A memória principal tem 32 MB, 16 vezes a do PlayStation. O processador do console anterior também está na placa, e é por isso que ele roda os jogos antigos.",
   ],
   defeitos: [
-    { titulo: "Aparece erro de leitura do disco", peca: "lente", tela: "aviso", aviso: ["ERRO AO LER", "O DISCO"],
+    { titulo: "Aparece erro de leitura do disco", nome: "Lente do leitor", falha: "Suja ou gasta", peca: "lente", tela: "aviso", aviso: ["ERRO AO LER", "O DISCO"],
       texto: "É o defeito mais famoso deste console. A lente suja ou gasta não consegue ler o disco. Às vezes ela lê CD e não lê DVD.",
       conserto: "Teste outro disco. Depois limpe a lente com um cotonete e álcool isopropílico, sem apertar. Se não resolver, troque a lente." },
-    { titulo: "O console não liga", peca: "fonte", tela: "apagado",
+    { titulo: "O console não liga", nome: "Fonte de energia", falha: "Queimou", peca: "fonte", tela: "apagado",
       texto: "A fonte fica dentro do console e tem um fusível. Um pico de energia queima ele ou outra peça da placa.",
       conserto: "Teste outro cabo e veja se a chave de trás está ligada. A fonte pode dar choque mesmo desligada, então deixe essa parte para um técnico." },
-    { titulo: "O botão de ligar não responde", peca: "botoes", tela: "apagado",
+    { titulo: "O botão de ligar não responde", nome: "Placa dos botões", falha: "Cabinho rasgado ou solto", peca: "botoes", tela: "apagado",
       texto: "Os botões da frente se ligam à placa por um cabinho chato e frágil. É fácil rasgar ou desencaixar ele ao abrir o console.",
       conserto: "Encaixe o cabinho de novo. Se estiver rasgado, troque a peça, que é barata." },
-    { titulo: "A gaveta do disco não abre", peca: "gaveta", tela: "aviso", aviso: ["SEM DISCO"],
+    { titulo: "A gaveta do disco não abre", nome: "Gaveta do disco", falha: "Correia frouxa ou trilho sujo", peca: "gaveta", tela: "aviso", aviso: ["SEM DISCO"],
       texto: "A gaveta corre em trilhos, puxada por um motor pequeno. Correia frouxa, sujeira ou engrenagem gasta fazem ela emperrar.",
       conserto: "Limpe e lubrifique os trilhos e troque a correia. Não force a gaveta com a mão." },
-    { titulo: "O relógio volta para o começo", peca: "bateria", tela: "aviso", aviso: ["01/01/2000", "00:00", "ACERTE O RELOGIO"],
+    { titulo: "O relógio volta para o começo", nome: "Bateria do relógio", falha: "Acabou", peca: "bateria", tela: "aviso", aviso: ["01/01/2000", "00:00", "ACERTE O RELOGIO"],
       texto: "Uma bateria pequena mantém a data e a hora com o console desligado. Quando acaba, ele pede o ajuste toda vez.",
       conserto: "Troque a bateria, uma CR2032 comum. Os jogos salvos não se perdem, porque ficam no cartão de memória." },
-    { titulo: "O console esquenta e o jogo trava", peca: "ventoinha", tela: "parado",
+    { titulo: "O console esquenta e o jogo trava", nome: "Ventoinha", falha: "Cheia de poeira", peca: "ventoinha", tela: "parado",
       texto: "A ventoinha puxa ar para resfriar os chips. Com poeira nas pás e nas grades, o ar não passa e o calor sobe.",
       conserto: "Limpe a ventoinha e as grades com pincel e ar comprimido, e deixe espaço livre em volta do console." },
   ],

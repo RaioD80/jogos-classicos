@@ -36,7 +36,17 @@ export function criarTela(canvas, nomeCena = "rio") {
   const cena = CENAS[nomeCena](lapis);
 
   // Os efeitos mudam devagar de propósito, para não piscar.
-  return function desenhar(t, defeito, aviso) {
+  // ligando: 0 é a TV apagada e 1, a imagem inteira. No meio, um risco branco se abre, como nas TVs de tubo.
+  return function desenhar(t, defeito, aviso, ligando = 1) {
+    pintar(t, defeito, aviso);
+    if (ligando >= 1) return;
+    const largo = Math.min(1, ligando / .3) * L, abre = Math.max(0, (ligando - .3) / .7), alto = Math.max(ligando ? 2 : 0, abre * abre * A);
+    ret("#050508", 0, 0, L, (A - alto) / 2); ret("#050508", 0, (A + alto) / 2, L, A);
+    if (largo < L) { ret("#050508", 0, 0, (L - largo) / 2, A); ret("#050508", (L + largo) / 2, 0, L, A); }
+    g.globalAlpha = 1 - abre; ret("#ffffff", (L - largo) / 2, (A - alto) / 2, largo, alto); g.globalAlpha = 1;
+  };
+
+  function pintar(t, defeito, aviso) {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.filter = "none";
     if (defeito === "apagado") { ret("#08090c", 0, 0, L, A); return; }
@@ -77,7 +87,7 @@ export function criarTela(canvas, nomeCena = "rio") {
       g.globalAlpha = .45; ret("#000", 0, barra, L, 26); g.globalAlpha = 1;
       for (let i = 0; i < 90; i++) ret("#ffffff66", sorte(i + Math.floor(t * 6)) * L, sorte(i * 7 + Math.floor(t * 6)) * A, 2, 1);
     }
-  };
+  }
 }
 
 // Um instante da cena em tamanho grande, para etiquetas de cartucho e discos do modelo 3D.
