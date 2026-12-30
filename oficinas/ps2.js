@@ -1,6 +1,6 @@
 // PlayStation 2 (primeiro modelo), deitado, por dentro e por fora.
 import { Group, redondo, circulo, comFuros, rotuloDisco } from "../pecas.js";
-import { COMODOS } from "../comodos.js";
+import comodo from "../comodos/ps2.js";
 
 const LARG = 11.2, PROF = 6.9, XL = 2.2; // XL: centro do leitor
 
@@ -66,7 +66,7 @@ function montar({ camada, repetir, caixa, tubo, laje, letreiro, bandeja, blindag
 }
 
 export default {
-  comodo: COMODOS.ps2,
+  comodo,
   montar,
   cena: "praia",
   sobre: "Lançado no Japão em 2000, é o console mais vendido da história, com mais de 155 milhões de unidades. Este é o primeiro modelo. Role a página para desmontar o console e arraste para girar.",

@@ -1,6 +1,6 @@
 // Super Nintendo (modelo americano, o mesmo vendido no Brasil), por dentro e por fora.
 import { Group, redondo, comFuros, rotulo } from "../pecas.js";
-import { COMODOS } from "../comodos.js";
+import comodo from "../comodos/snes.js";
 
 const LARG = 9.4, PROF = 9.6;
 
@@ -81,7 +81,7 @@ function montar({ camada, repetir, caixa, tubo, laje, perfil, letreiro, adesivo,
 
 export default {
   montar,
-  comodo: COMODOS.snes,
+  comodo,
   cena: "ovo",
   sobre: "Lançado no Japão em 1990, chegou ao Brasil em 1993. Role a página para desmontar o console e arraste para girar.",
   ficha: [["Lançamento", "1990"], ["Processador", "5A22, até 3,58 MHz"], ["Memória", "128 KB, mais 64 KB de vídeo"], ["Jogo", "Cartucho"], ["Vendidos", "49,1 milhões"]],

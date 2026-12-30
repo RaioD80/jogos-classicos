@@ -1,6 +1,6 @@
 // Atari 2600 (modelo de quatro chaves com frente de madeira), por dentro e por fora.
 import { Group, madeira, rotulo } from "../pecas.js";
-import { COMODOS } from "../comodos.js";
+import comodo from "../comodos/atari.js";
 
 const LARG = 10, PROF = 6.6;
 
@@ -61,7 +61,7 @@ function montar({ camada, repetir, caixa, tubo, perfil, letreiro, adesivo, bande
 }
 
 export default {
-  comodo: COMODOS.atari,
+  comodo,
   montar,
   cena: "rio",
   sobre: "Lançado em 1977, com frente imitando madeira e chaves de metal. Role a página para desmontar o console e arraste para girar.",

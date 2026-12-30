@@ -1,6 +1,6 @@
 // PlayStation (primeiro modelo), por dentro e por fora.
 import { Group, redondo, circulo, comFuros, rotulo, rotuloDisco } from "../pecas.js";
-import { COMODOS } from "../comodos.js";
+import comodo from "../comodos/ps1.js";
 
 const LARG = 10.6, PROF = 7.6, Z0 = -.5; // Z0: centro do disco
 
@@ -70,7 +70,7 @@ function montar({ camada, repetir, caixa, tubo, laje, letreiro, adesivo, bandeja
 }
 
 export default {
-  comodo: COMODOS.ps1,
+  comodo,
   montar,
   cena: "reator",
   sobre: "Lançado no Japão em 1994, trocou o cartucho pelo CD. Role a página para desmontar o console e arraste para girar.",

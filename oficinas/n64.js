@@ -1,6 +1,6 @@
 // Nintendo 64, por dentro e por fora.
 import { Group, Shape, redondo, comFuros, rotulo } from "../pecas.js";
-import { COMODOS } from "../comodos.js";
+import comodo from "../comodos/n64.js";
 import * as CONTROLES from "../controles.js";
 
 function montar(kit) {
@@ -77,7 +77,7 @@ function montar(kit) {
 }
 
 export default {
-  comodo: COMODOS.n64,
+  comodo,
   montar,
   cena: "campo",
   sobre: "Lançado em 1996, continuou no cartucho e já veio com quatro entradas de controle. Role a página para desmontar o console e arraste para girar.",

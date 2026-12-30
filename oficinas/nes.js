@@ -1,6 +1,6 @@
 // Nintendo de 8 bits (NES), por dentro e por fora.
 import { Group, redondo, comFuros, rotulo } from "../pecas.js";
-import { COMODOS } from "../comodos.js";
+import comodo from "../comodos/nes.js";
 
 const LARG = 9.6, PROF = 7.6;
 
@@ -71,7 +71,7 @@ function montar({ camada, repetir, caixa, tubo, laje, perfil, mola, letreiro, ad
 }
 
 export default {
-  comodo: COMODOS.nes,
+  comodo,
   montar,
   cena: "blocos",
   sobre: "Lançado no Japão em 1983 como Famicom, ganhou esta forma nos Estados Unidos em 1985. No Brasil, muita gente jogou em clones como o Phantom System. Role a página para desmontar o console e arraste para girar.",

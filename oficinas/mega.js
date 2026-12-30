@@ -1,6 +1,6 @@
 // Mega Drive (primeiro modelo), por dentro e por fora.
 import { Group, redondo, circulo, comFuros, textura, rotulo } from "../pecas.js";
-import { COMODOS } from "../comodos.js";
+import comodo from "../comodos/mega.js";
 
 const LARG = 10.8, PROF = 8.2, XC = .7, ZC = -.55; // XC e ZC: centro do círculo da tampa
 
@@ -73,7 +73,7 @@ function montar({ camada, por, repetir, caixa, tubo, laje, letreiro, adesivo, ba
 }
 
 export default {
-  comodo: COMODOS.mega,
+  comodo,
   montar,
   cena: "looping",
   sobre: "Lançado no Japão em 1988, chegou ao Brasil em 1990 pela Tectoy. Role a página para desmontar o console e arraste para girar.",

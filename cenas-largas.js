@@ -1,0 +1,128 @@
+// Cenas de tela larga, para os jogos de 2005 em diante, com personagens próprios. Funcionam como as de cenas.js:
+// cada função recebe o lápis (tela.js) e devolve o desenho de um instante. placar: falso para desenhar só a cena.
+import { sorte } from "./cenas.js";
+
+const L = 240, A = 135;
+const ciclo = (v, n) => ((v % n) + n) % n, limitar = (v) => Math.min(1, Math.max(0, v)), suave = (v) => { v = limitar(v); return v * v * (3 - 2 * v); };
+const numero = (v, n) => String(Math.floor(v)).padStart(n, "0");
+// Céu em faixas, com um degrau pontilhado entre uma cor e outra.
+const faixas = ({ ret }, cores, y0, alto) => { const h = alto / cores.length; cores.forEach((c, i) => { ret(c, 0, y0 + i * h, L, h + 1); if (i) for (let x = i % 2 * 2; x < L; x += 4) ret(cores[i - 1], x, y0 + i * h, 2, 1); }); };
+
+// Praça em ruínas no fim da tarde: o soldado levanta de trás do muro, atira e se abaixa.
+function trincheira(p) {
+  const { g, ret, poli, bola, contorno } = p;
+  const coluna = (x, y, h, quebra) => { ret("#2c2523", x - 7, y - 4, 20, 4); ret("#4c403a", x - 4, y - h, 14, h - 4); ret("#6e5d50", x - 4, y - h, 4, h - 4); ret("#382f2c", x + 7, y - h, 3, h - 4); if (quebra) poli("#4c403a", x - 4, y - h, x, y - h - 7, x + 4, y - h - 2, x + 8, y - h - 5, x + 10, y - h); else { ret("#5c4d44", x - 7, y - h - 5, 20, 6); } };
+  // Soldado de armadura visto de lado, com o fuzil de serra.
+  const soldado = (x, y, atira, t) => {
+    poli("#23262c", x - 16, y + 30, x - 13, y + 8, x + 11, y + 8, x + 15, y + 30); poli("#3d444f", x - 14, y + 30, x - 11, y + 10, x + 9, y + 10, x + 12, y + 30);
+    poli("#23262c", x - 21, y + 14, x - 19, y - 9, x - 8, y - 14, x + 9, y - 14, x + 17, y - 7, x + 15, y + 13); poli("#59626f", x - 19, y + 12, x - 17, y - 8, x - 7, y - 12, x + 8, y - 12, x + 15, y - 6, x + 13, y + 11);
+    poli("#7a8593", x - 19, y - 1, x - 17, y - 8, x - 8, y - 12, x - 3, y - 10, x - 7, y - 1); poli("#434b57", x + 1, y + 11, x + 3, y - 4, x + 15, y - 5, x + 13, y + 11);
+    bola("#0f3a4a", x - 5, y + 3, 5, 5); bola("#3fd8ff", x - 5, y + 3, 3.4, 3.4); bola("#dffaff", x - 6, y + 2, 1.4, 1.4); ret("#3fd8ff", x + 6, y - 2, 6, 2);
+    poli("#23262c", x - 8, y - 13, x - 8, y - 25, x - 3, y - 30, x + 7, y - 30, x + 12, y - 24, x + 11, y - 14); poli("#6a7482", x - 6, y - 14, x - 6, y - 24, x - 2, y - 28, x + 6, y - 28, x + 10, y - 23, x + 9, y - 15); poli("#3a414c", x + 1, y - 14, x + 3, y - 20, x + 11, y - 20, x + 10, y - 14); ret("#3fd8ff", x + 4, y - 24, 6, 3);
+    // Fuzil com a serra embaixo do cano
+    const r = atira ? Math.sin(t * 46) * .8 : 0; g.save(); g.translate(r, 0);
+    poli("#17191d", x + 2, y - 2, x + 4, y - 8, x + 24, y - 9, x + 46, y - 7, x + 46, y - 3, x + 26, y + 1, x + 12, y + 3, x + 8, y + 9, x + 4, y + 9); ret("#4c535e", x + 8, y - 7, 26, 3); poli("#8f979f", x + 24, y - 1, x + 50, y - 2, x + 53, y + 1, x + 49, y + 4, x + 24, y + 4);
+    for (let i = 0; i < 8; i++) ret("#e6e9ec", x + 25 + ciclo(i * 3.4 + t * 14, 26), y + 4, 2, 2); bola("#59626f", x + 9, y + 3, 5, 4); bola("#59626f", x + 24, y - 1, 4, 4);
+    if (atira && Math.sin(t * 40) > -.2) { poli("#ff9a2e", x + 46, y - 8, x + 60, y - 12, x + 55, y - 6, x + 64, y - 4, x + 54, y - 2, x + 58, y + 3, x + 46, y - 2); poli("#fff3b0", x + 46, y - 7, x + 55, y - 8, x + 52, y - 5, x + 56, y - 4, x + 46, y - 3); } g.restore();
+  };
+  const bicho = (x, y, t, some) => { if (some >= 1) return; y += some * 26; poli("#1d1a1a", x - 13, y + 22, x - 15, y + 1, x - 7, y - 6, x + 8, y - 6, x + 14, y + 2, x + 12, y + 22); poli("#5a4a44", x - 12, y + 22, x - 13, y + 2, x - 6, y - 4, x + 7, y - 4, x + 12, y + 3, x + 10, y + 22); poli("#c9b8a4", x - 6, y - 4, x - 7, y - 15, x - 2, y - 19, x + 5, y - 18, x + 8, y - 12, x + 6, y - 4); poli("#9a8876", x - 6, y - 5, x - 6, y - 9, x + 5, y - 9, x + 5, y - 4); ret("#ff4a2a", x - 5, y - 14, 3, 2); ret("#ff4a2a", x + 1, y - 14, 3, 2); poli("#17191d", x + 4, y + 1, x - 22, y - 3, x - 22, y, x - 2, y + 7); if (Math.sin(t * 23 + x) > .55) poli("#ffb52e", x - 22, y - 4, x - 31, y - 6, x - 27, y - 2, x - 32, y + 1, x - 22, y + 1); };
+  return (t, { controle, placar }) => {
+    faixas(p, ["#3b3030", "#573f38", "#7c5340", "#a56a48", "#cc8650", "#e5a566"], 0, 78);
+    bola("#f7cf92", 168, 58, 15, 15); bola("#fbe3b4", 168, 58, 11, 11);
+    for (let i = 0; i < 5; i++) { const x = ciclo(i * 63 + t * 2.4, 320) - 50; bola("#4a3a36", x, 14 + (i % 3) * 9, 34, 6); bola("#5c4640", x + 9, 12 + (i % 3) * 9, 22, 4); }
+    // Catedral quebrada e prédios ao longe
+    poli("#7c5a4a", 0, 78, 0, 40, 12, 40, 12, 32, 22, 32, 24, 46, 34, 46, 34, 58, 46, 58, 46, 78); poli("#8a6550", 96, 78, 96, 44, 104, 44, 104, 30, 109, 12, 114, 30, 114, 44, 136, 44, 136, 28, 141, 34, 146, 26, 146, 78); bola("#a87a58", 121, 58, 7, 9); ret("#a87a58", 114, 58, 15, 20); poli("#7c5a4a", 200, 78, 200, 36, 214, 30, 214, 44, 226, 44, 226, 24, 240, 28, 240, 78);
+    [[104, 50], [138, 50], [206, 50], [230, 40], [16, 50]].forEach(([x, y]) => ret("#5a4038", x, y, 4, 9));
+    ret("#6a564a", 0, 78, L, A); for (let i = 0; i < 6; i++) ret("#5a483f", 0, 80 + i * i * 1.9, L, 1); for (let i = -7; i < 8; i++) poli("#5a483f", 120 + i * 15, 78, 121 + i * 15, 78, 122 + i * 52, A, 119 + i * 52, A);
+    coluna(56, 92, 60, true); coluna(84, 88, 74, false); coluna(184, 90, 68, false); coluna(216, 95, 46, true); ret("#5c4d44", 77, 5, 0, 0); poli("#5c4d44", 77, 14, 97, 14, 104, 9, 97, 7, 77, 7);
+    for (let i = 0; i < 16; i++) ret(i % 2 ? "#4c403a" : "#7a6757", sorte(i) * L, 82 + sorte(i + 9) * 40, 3 + sorte(i + 4) * 5, 2);
+    // Inimigos atrás das barricadas
+    const f = ciclo(t, 6.4), sobe = controle ? suave((f - 1.2) / .4) * (1 - suave((f - 4.6) / .4)) : 0, atira = sobe > .95 && ciclo(f, .9) < .62;
+    bicho(158, 82, t, 1 - suave(Math.sin(t * .9) * 2 + 1)); bicho(203, 88, t + 2, 1 - suave(Math.sin(t * .7 + 2) * 2 + 1.2));
+    const muro = (x, y, w, h) => { ret("#2c2523", x - 1, y - 1, w + 2, h + 2); ret("#8a7664", x, y, w, h); ret("#a8917a", x, y, w, 3); for (let j = 0; j * 9 < h - 4; j++) { ret("#5f5044", x, y + 3 + j * 9, w, 1); for (let i = 0; i * 18 < w; i++) ret("#5f5044", x + ciclo(i * 18 + j * 9, w), y + 3 + j * 9, 1, 9); } };
+    muro(138, 96, 40, 18); muro(186, 102, 46, 20);
+    if (atira && Math.sin(t * 40) > -.2) { ret("#ffe39a", 112, 76, 30 + sorte(Math.floor(t * 30)) * 40, 1); poli("#fff3b0", 150, 95, 153, 90, 156, 95, 161, 96, 155, 98); }
+    soldado(44, 104 - sobe * 23, atira, t); muro(0, 104, 104, 31); poli("#6a564a", 82, 103, 88, 110, 95, 106, 104, 112, 105, 103);
+    for (let i = 0; i < 14; i++) ret("#f7cf9288", ciclo(sorte(i) * L + t * (5 + i % 4), L), ciclo(sorte(i + 30) * A - t * 4, A), 1, 1);
+    if (!placar) return;
+    // Engrenagem, munição e a barra de recarga
+    bola("#14101a", 19, 19, 14, 14); for (let i = 0; i < 8; i++) { const a = i * .785; ret("#c8342a", 17 + Math.cos(a) * 10, 17 + Math.sin(a) * 10, 5, 5); } bola("#c8342a", 19, 19, 9.5, 9.5); bola("#14101a", 19, 19, 4.5, 4.5);
+    ret("#14101acc", 172, 7, 62, 15); contorno(numero(60 - ciclo(t * 5, 48), 2) + "/240", 195, 10, "#ffffff"); ret("#59626f", 176, 12, 14, 3); ret("#59626f", 178, 15, 3, 3); ret("#3a3f48", 176, 25, 58, 4); ret("#8f979f", 200, 25, 12, 4); ret("#ffffff", 204, 25, 4, 4); if (sobe < .1) ret("#ff5a48", 176 + ciclo(t * 30, 56), 23, 2, 8);
+  };
+}
+
+// Cidade tomada pelas plantas, de manhã: a girafa passa e os dois param para olhar.
+function cidadeverde(p) {
+  const { g, ret, poli, bola } = p;
+  const folhas = (x, y, w, h, n, s, cores) => { for (let i = 0; i < n; i++) bola(cores[i % cores.length], x + sorte(s + i) * w, y + sorte(s + i * 3 + 1) * h, 3 + sorte(s + i + 7) * 4, 2 + sorte(s + i + 5) * 3); };
+  const predio = (x, y, w, h, giro, cor, luz, s) => { g.save(); g.translate(x + w / 2, y + h); g.rotate(giro); g.translate(-w / 2, -h); ret(cor, 0, 0, w, h + 20); ret(luz, 0, 0, w * .3, h + 20); for (let j = 0; j < h / 9; j++) for (let i = 0; i < w / 8 - 1; i++) if (sorte(s + i * 7 + j) > .25) ret(sorte(s + i + j * 5) > .5 ? "#6f8f86" : "#4f6f68", 4 + i * 8, 5 + j * 9, 5, 5); for (let i = 0; i < 9; i++) { const vx = sorte(s + i * 2) * w, vh = 10 + sorte(s + i) * h * .7; ret(i % 2 ? "#4f8a4a" : "#6aa552", vx, 0, 3, vh); bola("#7fb85a", vx + 1, vh, 3, 3); } bola("#5f9a4c", w * .3, 1, w * .3, 4); bola("#7fb85a", w * .66, 0, w * .26, 4); g.restore(); };
+  // Girafa com as manchas em duas cores, mastigando.
+  const girafa = (x, y, t) => {
+    const b = Math.sin(t * .9), passo = Math.sin(t * 1.6) * 2; const C = "#e8bd6a", M = "#a86a34", E = "#6a4424";
+    [[0, passo], [7, -passo], [33, -passo], [40, passo]].forEach(([a, d], i) => { poli(i % 2 ? "#c99a4e" : C, x + a, y - 34, x + a + 6, y - 34, x + a + 5 + d, y, x + a + 1 + d, y); ret(E, x + a + 1 + d, y - 2, 4, 2); ret(M, x + a + 1, y - 26, 4, 5); });
+    poli(C, x - 2, y - 32, x - 3, y - 45, x + 8, y - 52, x + 36, y - 60, x + 49, y - 56, x + 48, y - 36, x + 40, y - 31); poli(C, x + 34, y - 54, x + 58, y - 98 + b, x + 66, y - 97 + b, x + 51, y - 46);
+    [[4, -44, 7, 5], [15, -47, 8, 6], [27, -51, 8, 6], [10, -37, 8, 4], [22, -40, 7, 5], [34, -42, 8, 6], [40, -52, 6, 6], [47, -62, 6, 6], [51, -72, 5, 6], [55, -82, 5, 5], [58, -90, 4, 4]].forEach(([a, c, w, h]) => ret(M, x + a, y + c + (c < -60 ? b * .6 : 0), w, h));
+    poli(C, x + 57, y - 97 + b, x + 61, y - 107 + b, x + 69, y - 108 + b, x + 81, y - 101 + b, x + 81, y - 97 + b, x + 68, y - 95 + b); ret(E, x + 77, y - 100 + b, 5, 3); ret("#1d1410", x + 67, y - 104 + b, 2, 2); [[60, -112], [64, -113]].forEach(([a, c]) => { ret(M, x + a, y + c + b, 2, 6); ret(E, x + a, y + c - 1 + b, 2, 2); }); poli(C, x + 56, y - 105 + b, x + 52, y - 108 + b, x + 60, y - 107 + b); ret(E, x - 4, y - 44, 2, 14); ret(E, x - 5, y - 30, 4, 4);
+    if (Math.sin(t * 5) > 0) ret("#5f9a4c", x + 82, y - 100 + b, 4, 3);
+  };
+  // Os dois de costas, com mochila.
+  const pessoa = (x, y, t, alto) => {
+    const r = Math.sin(t * 1.3 + (alto ? 0 : 1)) * .6; if (alto) {
+      ret("#2b3140", x - 8, y - 22, 7, 22); ret("#343b4d", x + 1, y - 22, 7, 22); ret("#1d1a1c", x - 9, y - 3, 8, 3); ret("#1d1a1c", x + 1, y - 3, 8, 3);
+      poli("#4c6a5c", x - 13, y - 21, x - 13, y - 42 + r, x - 8, y - 47 + r, x + 8, y - 47 + r, x + 13, y - 42 + r, x + 13, y - 21); [-10, -4, 4, 10].forEach((a) => ret("#3a5246", x + a, y - 45 + r, 1, 24)); [-40, -34, -28].forEach((b) => ret("#3a5246", x - 13, y + b + r, 26, 1));
+      poli("#7a5a38", x - 8, y - 24, x - 9, y - 42 + r, x - 6, y - 45 + r, x + 6, y - 45 + r, x + 9, y - 42 + r, x + 8, y - 24); ret("#94704a", x - 7, y - 42 + r, 14, 6); ret("#5a4028", x - 6, y - 33 + r, 12, 8); ret("#c9a86a", x - 1, y - 37 + r, 2, 3); ret("#3a3f48", x - 14, y - 46 + r, 3, 24); ret("#d3a07a", x - 14, y - 22, 4, 4); ret("#d3a07a", x + 11, y - 22, 4, 4);
+      ret("#d3a07a", x - 3, y - 51 + r, 6, 5); bola("#4a3a30", x, y - 56 + r, 6.5, 7); bola("#5e4a3c", x - 1, y - 58 + r, 4, 4);
+    } else {
+      ret("#4a5a78", x - 6, y - 16, 5, 16); ret("#54668a", x + 1, y - 16, 5, 16); ret("#b03a34", x - 6, y - 2, 5, 2); ret("#b03a34", x + 1, y - 2, 5, 2);
+      poli("#b8483c", x - 9, y - 15, x - 9, y - 30 + r, x - 5, y - 33 + r, x + 5, y - 33 + r, x + 9, y - 30 + r, x + 9, y - 15); poli("#5a4a6a", x - 6, y - 17, x - 6, y - 30 + r, x + 6, y - 30 + r, x + 6, y - 17); ret("#75628a", x - 5, y - 29 + r, 10, 4); bola("#ffd23f", x + 2, y - 21 + r, 1.6, 1.6);
+      ret("#e0b08a", x - 2, y - 36 + r, 4, 4); bola("#8a4a28", x, y - 40 + r, 5.5, 6); ret("#8a4a28", x - 1, y - 38 + r, 4, 8); ret("#c87a48", x - 1, y - 37 + r, 4, 2); poli("#e0b08a", x + 9, y - 29 + r, x + 17, y - 37 + r * 2, x + 19, y - 35 + r * 2, x + 11, y - 25 + r);
+    }
+  };
+  return (t, { personagem }) => {
+    faixas(p, ["#8fc3c4", "#a8d2c0", "#c4dfb8", "#dfe8b0", "#f4ecae", "#fbe9a8"], 0, 92);
+    bola("#fff6cc", 60, 44, 22, 22); bola("#ffffff", 60, 44, 15, 15); for (let i = 0; i < 4; i++) poli("#fff6cc55", 60, 44, 120 + i * 44, 135, 134 + i * 44, 135);
+    poli("#a9c8a8", 0, 92, 0, 58, 14, 52, 26, 60, 40, 50, 52, 64, 70, 58, 86, 66, 104, 54, 120, 62, 150, 50, 170, 60, 196, 48, 220, 58, 240, 50, 240, 92);
+    predio(6, 26, 26, 72, -.03, "#86a898", "#9cbca8", 3); predio(38, 44, 22, 52, .05, "#7c9e8e", "#94b4a0", 11); predio(150, 14, 30, 84, .12, "#7a9c8c", "#92b29e", 19); predio(186, 36, 26, 62, -.05, "#6f9282", "#88aa96", 27); predio(214, 20, 30, 80, .02, "#7a9c8c", "#92b29e", 35);
+    for (let i = 0; i < 5; i++) { const x = ciclo(i * 57 + t * 7, 280) - 20, y = 18 + i * 5 + Math.sin(t + i) * 2; poli("#4f6f68", x, y, x - 4, y - 2 - Math.sin(t * 6 + i) * 2, x, y - 1, x + 4, y - 2 - Math.sin(t * 6 + i) * 2); }
+    ret("#7fae58", 0, 90, L, 45); folhas(0, 82, L, 14, 46, 60, ["#6a9f4c", "#86b858", "#568a44"]); girafa(96 + Math.sin(t * .12) * 9, 114, t); folhas(0, 108, L, 10, 40, 140, ["#5f9a48", "#7ab552", "#4a8240"]);
+    // Árvore que a girafa come
+    ret("#6a4a30", 205, 44, 8, 76); ret("#8a6444", 205, 44, 3, 76); folhas(178, 8, 62, 40, 44, 200, ["#4a8a44", "#66a84e", "#8cc45c"]);
+    ret("#4f8a40", 0, 118, L, 17); for (let x = 0; x < L; x += 3) { const h = 5 + sorte(x) * 8, v = Math.sin(t * 1.4 + x * .08) * 2; poli(x % 2 ? "#6aa84c" : "#3f7638", x, 124, x + 3, 124, x + 1.5 + v, 124 - h); }
+    if (personagem) { pessoa(38, 132, t, true); pessoa(64, 133, t, false); } ret("#2f5a30", 0, 131, L, 4);
+    for (let i = 0; i < 22; i++) ret("#fffbe0", ciclo(sorte(i) * L + t * 4 + Math.sin(t + i) * 5, L), ciclo(sorte(i + 40) * A + Math.sin(t * .7 + i * 2) * 6, A), i % 4 ? 1 : 2, 1);
+  };
+}
+
+// Pista de boliche: o boneco corre, solta a bola e os pinos voam.
+function boliche(p) {
+  const { g, ret, poli, bola, contorno, escrever } = p;
+  const pino = (x, y, e, giro) => { g.save(); g.translate(x, y); g.rotate(giro); g.scale(e, e); bola("#8f98a8", 1, -7, 4.4, 7); bola("#ffffff", 0, -7, 4, 7); ret("#ffffff", -1.6, -18, 3.4, 7); bola("#ffffff", 0, -19, 2.8, 3.4); ret("#e23b2e", -2, -15.5, 4, 1.4); ret("#e23b2e", -2, -13, 4, 1.4); g.restore(); };
+  const PINOS = [[0, 0], [-1, 1], [1, 1], [-2, 2], [0, 2], [2, 2], [-3, 3], [-1, 3], [1, 3], [3, 3]];
+  const boneco = (x, y, braco, corre) => {
+    const s = Math.sin(corre * 9) * (corre ? 3 : 0); ret("#3f4a66", x - 8, y - 14 + Math.max(0, s), 7, 14 - Math.max(0, s)); ret("#3f4a66", x + 1, y - 14 + Math.max(0, -s), 7, 14 - Math.max(0, -s)); ret("#ffffff", x - 9, y - 3, 8, 3); ret("#ffffff", x + 1, y - 3, 8, 3);
+    poli("#1f6fc4", x - 11, y - 12, x - 9, y - 36, x + 9, y - 36, x + 11, y - 12); poli("#4a9cf0", x - 9, y - 13, x - 7, y - 35, x + 2, y - 35, x + 2, y - 13); poli("#1f6fc4", x - 9, y - 34, x - 16, y - 22, x - 12, y - 19, x - 6, y - 28); bola("#f3c9a0", x - 15, y - 19, 3.6, 3.6);
+    const a = braco, bx = x + 10 + Math.cos(a) * 15, by = y - 32 + Math.sin(a) * 15; g.strokeStyle = "#1f6fc4"; g.lineWidth = 6; g.lineCap = "round"; g.beginPath(); g.moveTo(x + 8, y - 32); g.lineTo(bx, by); g.stroke(); bola("#f3c9a0", bx, by, 4, 4);
+    bola("#f3c9a0", x, y - 49, 14, 14); bola("#6a3f22", x, y - 53, 14.5, 12); ret("#6a3f22", x - 14, y - 53, 28, 9); bola("#8a5836", x - 5, y - 58, 6, 4); bola("#f3c9a0", x - 14, y - 47, 2.6, 3.6); bola("#f3c9a0", x + 14, y - 47, 2.6, 3.6); return [bx, by];
+  };
+  return (t, { controle, placar }) => {
+    const f = controle ? ciclo(t, 7) : 0, solta = 1.5, chega = 3.1;
+    faixas(p, ["#7fd0f4", "#97daf6", "#b3e4f8", "#d0eefa"], 0, 44); for (let i = 0; i < 6; i++) { ret("#ffffff", i * 44 - 6, 0, 6, 40); ret("#e4f4fb", i * 44, 0, 2, 40); } ret("#f7f3e6", 0, 38, L, 8); ret("#d8cdb0", 0, 44, L, 2);
+    // Fundo das pistas
+    ret("#2b3350", 0, 28, L, 18); ret("#1a2038", 78, 26, 84, 20); ret("#ff8a3c", 78, 22, 84, 5); ret("#ffd23f", 78, 22, 84, 2); [[0, 74], [166, 74]].forEach(([x, w]) => { ret("#ff8a3c", x, 22, w, 5); ret("#ffd23f", x, 22, w, 2); });
+    ret("#d9b27c", 0, 46, L, A); poli("#8a93a8", 86, 46, 154, 46, 214, A, 26, A); poli("#5a6278", 90, 46, 150, 46, 206, A, 34, A); poli("#f0c88a", 94, 46, 146, 46, 194, A, 46, A);
+    for (let i = 0; i <= 10; i++) poli("#dcae6c", 94 + i * 5.2, 46, 94.6 + i * 5.2, 46, 47.4 + i * 14.8, A, 46 + i * 14.8, A); [[108, 78], [114, 74], [120, 70], [126, 74], [132, 78]].forEach(([x, y]) => poli("#b0522e", x, y, x - 2, y + 7, x + 2, y + 7)); poli("#fff3d6", 80, 46, 94, 46, 46, A, 26, A, 86, 46);
+    poli("#e9c48c", 0, 46, 82, 46, 16, A, 0, A); poli("#e9c48c", 158, 46, L, 46, L, A, 224, A); for (let i = 0; i < 5; i++) { poli("#d9ae70", i * 17, 46, 1 + i * 17, 46, i * 17 - 36, A, i * 17 - 39, A); poli("#d9ae70", L - i * 17, 46, L - 1 - i * 17, 46, L - i * 17 + 36, A, L - i * 17 + 39, A); }
+    const voa = f > chega ? f - chega : 0;
+    [...PINOS].reverse().forEach(([a, n], i) => { const x = 120 + a * 4.6, y = 54 - n * 1.7, e = .62 - n * .03; if (!voa) pino(x, y, e, 0); else if (voa < 2.2) pino(x + (sorte(i + 3) - .5) * 60 * voa, y - voa * (26 + sorte(i) * 34) + voa * voa * 42, e, voa * (4 + sorte(i + 8) * 7) * (i % 2 ? 1 : -1)); });
+    const bolaEm = (x, y, r) => { bola("#5a1a78", x, y, r, r); bola("#9a3ac8", x - r * .1, y - r * .1, r * .86, r * .86); bola("#e0a8ff", x - r * .35, y - r * .4, r * .24, r * .24); };
+    const v = limitar((f - solta) / (chega - solta)); if (f > solta && voa < .25) { const z = 1 - (1 - v) ** 1.7, y = mais(116, 52, z), r = mais(9, 2.6, z), x = mais(97, 120, suave(z)) + Math.sin(v * 3) * 4; bola("#a8763c", x, y + r * .8, r, r * .3); bolaEm(x, y, r); }
+    const anda = f < 1.3 ? f : 0, braco = f < 1 ? 1.6 + suave(f) * 1.5 : f < solta ? mais(3.1, .9, suave((f - 1) / .5)) : f < 2.3 ? mais(.9, -1.1, suave((f - solta) / .5)) : -1.1 + suave((f - 5.6) / .8) * 2.7;
+    const [bx, by] = boneco(62 + suave(f / 1.4) * 14 - suave((f - 5.4) / 1.4) * 14, 132, braco, anda); if (f <= solta) bolaEm(bx + 1, by + 6, 9);
+    if (voa > .3 && voa < 2.6) { const q = suave((voa - .3) * 4), n = q > .6 ? 4 : 3; contorno("STRIKE", 132 - n * 12, 74 - n * 2, "#ffd23f", n); }
+    if (!placar) return;
+    ret("#ffffffe0", 6, 6, 100, 15); for (let i = 0; i < 10; i++) { ret(i % 2 ? "#dfe9f4" : "#cfdcec", 7 + i * 9.8, 7, 9, 13); if (i < 4) escrever(["9", "X", "7", "X"][i], Math.round(10 + i * 9.8), 11, i % 2 ? "#d8482a" : "#3f4a66"); } ret("#ff8a3c", 7 + 4 * 9.8, 18, 9, 2); contorno(numero(voa ? 132 : 102, 3), 112, 9, "#ffffff", 2);
+  };
+}
+const mais = (a, b, v) => a + (b - a) * v;
+
+export const LARGAS = { trincheira, cidadeverde, boliche };

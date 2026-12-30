@@ -48,7 +48,8 @@ export function snes(k, g) {
 }
 
 // Primeiro PlayStation (cinza, sem alavancas) e PlayStation 2 (preto, com duas alavancas).
-export function ps(k, g, { cor = "#b3b1b0", escuro = "#4d4c52", alavancas = false } = {}) {
+// semFio: PlayStation 3, com o botão redondo no meio e quatro luzinhas atrás.
+export function ps(k, g, { cor = "#b3b1b0", escuro = "#4d4c52", alavancas = false, semFio = false } = {}) {
   const corpo = k.plastico(cor, .46), tecla = k.plastico(escuro, .42), rebaixo = k.plastico(alavancas ? "#1a1a1e" : "#9b999a", .5);
   const s = curvas([-2.4, 1.5], [-1, 1.25, 1, 1.25, 2.4, 1.5], [4.1, 1.7, 4.5, .2, 4.25, -1.9], [4.1, -3.8, 2.75, -3.5, 2.3, -1.8], [1.8, -1.05, -1.8, -1.05, -2.3, -1.8], [-2.75, -3.5, -4.1, -3.8, -4.25, -1.9], [-4.5, .2, -4.1, 1.7, -2.4, 1.5]);
   k.laje(g, s, 1.02, corpo, 0, .04, 0, null, .36, 7);
@@ -64,8 +65,10 @@ export function ps(k, g, { cor = "#b3b1b0", escuro = "#4d4c52", alavancas = fals
   });
   [[-.48, "SELECT"], [.48, "START"]].forEach(([x, l]) => { k.caixa(g, .56, .12, .24, tecla, x, 1.02, .02, null, .06); k.letreiro(g, l, .14, alavancas ? "#b9bcc6" : "#55535a", x, 1.066, -.28, { espaco: 1 }); });
   k.letreiro(g, "PlayStation", .26, alavancas ? "#b9bcc6" : "#55535a", 0, 1.066, -.68, { peso: 800 });
-  if (alavancas) { [-1.18, 1.18].forEach((x) => { k.tubo(g, .82, .14, corpo, x, .95, 1.02, null, .9, .07); k.tubo(g, .66, .02, k.liso("#070708", .9), x, 1.085, 1.02); k.tubo(g, .2, .4, tecla, x, 1.05, 1.02); k.tubo(g, .54, .2, k.borracha("#2b2b31"), x, 1.38, 1.02, null, .48, .09); k.laje(g, comFuros(circulo(.4), circulo(.34)), .02, k.borracha("#1a1a1e"), x, 1.57, 1.02, null, 0); }); k.caixa(g, .34, .06, .16, k.luz("#ff3b26", .6), 0, 1.02, .5, null, .02); }
-  k.tubo(g, .2, .6, tecla, 0, .5, -1.35).rotation.x = -Math.PI / 2; k.encostar(g, 8.4, 4.4, 0, .5);
+  if (alavancas) { [-1.18, 1.18].forEach((x) => { k.tubo(g, .82, .14, corpo, x, .95, 1.02, null, .9, .07); k.tubo(g, .66, .02, k.liso("#070708", .9), x, 1.085, 1.02); k.tubo(g, .2, .4, tecla, x, 1.05, 1.02); k.tubo(g, .54, .2, k.borracha("#2b2b31"), x, 1.38, 1.02, null, .48, .09); k.laje(g, comFuros(circulo(.4), circulo(.34)), .02, k.borracha("#1a1a1e"), x, 1.57, 1.02, null, 0); }); if (!semFio) k.caixa(g, .34, .06, .16, k.luz("#ff3b26", .6), 0, 1.02, .5, null, .02); }
+  if (semFio) { k.tubo(g, .27, .1, k.plastico("#3a3a42", .3), 0, 1.02, .5, null, .27, .04); k.letreiro(g, "PS", .22, "#c9ccd6", 0, 1.122, .5, { peso: 800 }); [-.36, -.12, .12, .36].forEach((x, i) => k.caixa(g, .12, .1, .1, k.luz("#ff3b26", i ? .12 : 1.6), x, .7, -1.36, null, .02)); }
+  else k.tubo(g, .2, .6, tecla, 0, .5, -1.35).rotation.x = -Math.PI / 2;
+  k.encostar(g, 8.4, 4.4, 0, .5);
 }
 
 // Três pontas. peca: nome da alavanca quando ela é um dos defeitos do console.
