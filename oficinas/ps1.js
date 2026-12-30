@@ -1,67 +1,71 @@
-// PlayStation simplificado, por dentro e por fora.
-import { textura, redondo, circulo, comFuros } from "../modelo3d.js";
-import { pintarCena } from "../tela.js";
+// PlayStation (primeiro modelo), por dentro e por fora.
+import { Group, redondo, circulo, comFuros, rotulo, rotuloDisco } from "../pecas.js";
 
-function montar({ camada, mat, chip, capacitor, metal, ouro, bloco, tubo, laje, bandeja, placaVerde, blindagem, furinhos, adesivo }) {
-  const claro = () => mat("#a3a1a9"), medio = () => mat("#87858f"), escuro = () => mat("#4a4852"), preto = () => mat("#1b1b20");
-  const aco = () => mat("#7d838e", { metalness: .6, roughness: .35 });
+const LARG = 10.6, PROF = 7.6, Z0 = -.5; // Z0: centro do disco
+
+function montar({ camada, repetir, caixa, tubo, laje, letreiro, adesivo, bandeja, blindagem, tomada, disco, leitorOtico, placa, plastico, liso, borracha, metal, ouro, luz, gCaixa, gTubo }) {
+  const claro = plastico("#aaa9ad", .48), medio = plastico("#8d8c92", .5), escuro = plastico("#4b4a50", .5), preto = plastico("#1c1c1f", .5), vao = liso("#070708", .95), TINTA = "#55545c";
+  const f = PROF / 2;
 
   // Base, com as entradas dos controles e dos cartões
-  const base = camada(0, -2.7);
-  bandeja(base, 10.4, 7.4, .4, 1.1, medio());
-  [-2.1, 2.1].forEach((x) => {
-    bloco(base, 3, .52, .08, escuro(), x, .16, 3.7); for (let i = 0; i < 9; i++) bloco(base, .1, .1, .06, ouro(), x + (i - 4) * .26, .37, 3.73);
-    bloco(base, 2.4, .24, .08, preto(), x, .76, 3.7);
+  const base = camada(0, -2.8, { nome: "Base" });
+  bandeja(base, LARG, PROF, .4, 1.16, claro);
+  repetir(base, gCaixa(.07, .84, .13, .03), claro, [-1, 1].flatMap((l) => Array.from({ length: 21 }, (_, i) => [l * (LARG / 2 + .01), .2, -2.6 + i * .26])));
+  [[-2.15, "1"], [2.15, "2"]].forEach(([x, n]) => {
+    caixa(base, 3.5, .92, .05, medio, x, .17, f, null, .02);
+    tomada(base, 2.9, .5, x, .2, f + .04, [-.98, -.76, -.54, -.22, 0, .22, .54, .76, .98].map((a) => [a, .02]), { r: .2, fundo: .08 });
+    caixa(base, 2.3, .22, .06, vao, x, .8, f + .02, null, .02); caixa(base, 2.24, .1, .05, escuro, x, .9, f + .03, null, .02);
+    letreiro(base, n, .2, "#3c3b42", x - 1.52, .92, f + .032, { de: "frente" });
   });
   // Cartão de memória, encaixado na frente
-  const cartao = camada(.8, -2.7, 2.2);
-  bloco(cartao, 1.9, .17, 2.2, mat("#6e6c77"), -2.1, 0, 3.1, "cartao"); bloco(cartao, 1.3, .02, 1, mat("#9a98a4"), -2.1, .17, 3.4, "cartao");
-  for (let i = 0; i < 7; i++) bloco(cartao, .12, .02, .3, ouro(), -2.1 + (i - 3) * .22, .17, 2.2, "cartao");
+  const cartao = camada(.8, -2.8, { frente: 2.4, nome: "Cartão de memória" }), c = "cartao";
+  caixa(cartao, 2.05, .2, 2.6, plastico("#7b7a81", .45), -2.15, 0, 3.3, c, .05); caixa(cartao, 1.9, .03, .5, escuro, -2.15, .185, 4.28, c, .01);
+  adesivo(cartao, 1.5, .02, 1.3, rotulo(480, 416, null, 0, { titulo: "MEMORY CARD", faixa: .94, fundo: "#d9d8dd", cor: "#3b3a44", borda: "#8d8c92" }), -2.15, .195, 3.15, c);
+  repetir(cartao, gCaixa(.14, .02, .34, .005), ouro(), Array.from({ length: 8 }, (_, i) => [-2.15 + (i - 3.5) * .2, .195, 2.22]), c);
 
   // Placa e, ao lado, a fonte
-  const placa = camada(.5, -.8);
-  placaVerde(placa, 6.9, 6.2, 1.4, 0);
-  chip(placa, "CPU", 1.5, -.9, .3, null, 1.4); chip(placa, "GPU", 1.5, 1.1, .3, null, 1.4); chip(placa, "RAM", 1.2, -.9, 2.1, null, .6);
-  chip(placa, "SOM", 1.2, 1.1, 2.1, null, .8); chip(placa, "VÍDEO", 1.2, 3.2, .3, "video", .8); chip(placa, "CD", 1.1, 3.2, 2, null, .8);
-  [[2.4, -2.5, .17, .4], [3, -2.5, .17, .4], [3.6, -2.5, .17, .4]].forEach((c) => capacitor(placa, ...c, null));
-  bloco(placa, 2.3, .06, 6.2, mat("#8a6a3a"), -3.6, -.03, 0, "fonte");
-  bloco(placa, 1.1, .52, 1.1, mat("#4a4336"), -3.7, .03, -.2, "fonte"); bloco(placa, .8, .54, 1.12, mat("#8a6f24"), -3.7, .03, -.2, "fonte");
-  tubo(placa, .42, .5, mat("#2b3a55"), -3.9, .03, -1.7, "fonte"); [[-3.1, 1.2], [-3.9, 1.4]].forEach(([x, z]) => tubo(placa, .22, .44, mat("#2b3a55"), x, .03, z, "fonte"));
-  bloco(placa, .14, .5, 1.3, aco(), -2.75, .03, -.4, "fonte"); bloco(placa, .8, .4, .5, preto(), -3.6, .03, -2.75, "fonte");
+  const nivel = camada(.42, -.9, { nome: "Placa-mãe" }), p = placa(nivel, 7.3, 6.6, 1.4, 0, { semente: 73, verde: "#17553a", claro: "#247352" });
+  p.chip("CPU", "CXD8530BQ", 1.55, 1.55, -.9, .1, null, 4); p.chip("GPU", "CXD8514Q", 1.55, 1.55, 1.15, .1, null, 4);
+  [[-1.5, 1.75], [-.3, 1.75]].forEach(([x, z]) => p.chip("RAM", "KM48V514", .98, .6, x, z)); p.chip("VRAM", "1 MB", 1.1, .6, 1.2, 1.75);
+  p.chip("SPU", "CXD2922Q", 1.1, 1.1, 3.15, 2.1, null, 4); p.chip("VÍDEO", "CXA1645M", 1.15, .55, 3.35, -.1, "video"); p.chip("BIOS", "", 1.2, .5, .1, 2.75); p.chip("CD", "CXD2510Q", .9, .9, 3.4, -1.7, null, 4);
+  [[-1.8, -2.7, .17, .42], [-1.35, -2.7, .17, .42], [2.2, -2.75, .17, .42], [4.6, .9, .17, .42]].forEach((a) => p.capacitor(...a, null));
+  caixa(nivel, 1.7, .5, .7, metal("#c6cacf", .28), .5, .07, -2.8, null, .04); p.usar(.5, -2.8, 1.9, .9); // saída de vídeo
+  p.espalhar(74);
+  const F = "fonte", q = placa(nivel, 2.5, 6.6, -3.65, 0, { semente: 19, verde: "#a07a42", claro: "#b48f55", peca: F });
+  q.transformador(-3.55, .1, 1.35, F); q.capacitor(-4.15, -1.75, .46, .62, F); q.capacitor(-3.2, 1.75, .24, .5, F); q.capacitor(-4, 1.75, .2, .42, F); q.capacitor(-3.1, 2.5, .2, .42, F);
+  caixa(nivel, .1, .62, 1.5, metal("#aeb3ba", .3), -2.72, .07, .1, F, .01); caixa(nivel, .9, .52, .7, preto, -3.6, .07, -2.8, F, .04); q.usar(-3.6, -2.8, 1, .8);
+  tubo(nivel, .1, .55, liso("#e9e1cf", .15), -2.85, .18, -1.7, F).rotation.z = Math.PI / 2; q.usar(-3.1, -1.7, .8, .4); q.espalhar(14);
 
-  const blind = camada(.75, .6);
-  blindagem(blind, 9.4, 6.4, .3); furinhos(blind, 6, -1.8, .37, 2.2); furinhos(blind, 6, -1.8, .37, 2.8);
+  const blind = camada(.62, .85, { nome: "Blindagem" });
+  blindagem(blind, 9.7, 6.7, .34, [redondo(1.6, 1.6, .1, 3.4, -1.9)], [[-4.2, 1.9, 28, 3], [-4.2, -2.9, 20, 2]]);
 
   // Leitor de CD: a lente anda sobre dois trilhos
-  const leitor = camada(1.12, 1.6), z0 = -.5;
-  laje(leitor, comFuros(redondo(6.8, 5.8, .2, 0, z0), redondo(3.9, 2, .15, .6, z0)), .24, preto(), 0, 0, 0);
-  bloco(leitor, 3.9, .04, 2, mat("#3a3a42"), .6, 0, z0);
-  tubo(leitor, .42, .34, mat("#c3c6cd", { metalness: .5, roughness: .4 }), -1.5, .2, z0); tubo(leitor, .16, .12, ouro(), -1.5, .54, z0);
-  [-.72, .72].forEach((d) => { const m = tubo(leitor, .07, 3.8, aco(), .6, -1.72, z0 + d, "trilho"); m.rotation.z = Math.PI / 2; });
-  bloco(leitor, 1.2, .16, 1.75, mat("#5a5c66"), .7, .1, z0, "trilho");
-  tubo(leitor, .3, .1, mat("#2a2c36"), .55, .26, z0, "lente"); tubo(leitor, .2, .06, mat("#4a7ad0", { roughness: .15 }), .55, .35, z0, "lente");
+  const leitor = camada(1.02, 2.1, { nome: "Leitor de CD" });
+  laje(leitor, comFuros(redondo(7.2, 6, .3, 0, Z0), redondo(4.2, 2.4, .15, .75, Z0)), .28, preto, 0, 0, 0, null, .04); caixa(leitor, 4.3, .04, 2.5, plastico("#2b2c31", .6), .75, 0, Z0, null, .01);
+  repetir(leitor, gTubo(.26, .14), borracha("#3a3a40"), [[-3.1, 2], [3.1, 2], [-3.1, -3], [3.1, -3]].map(([x, z]) => [x, .26, z])); repetir(leitor, gTubo(.13, .2), metal("#d6d9de", .25), [[-3.1, 2], [3.1, 2], [-3.1, -3], [3.1, -3]].map(([x, z]) => [x, .26, z]));
+  tubo(leitor, .5, .36, metal("#c9cdd3", .2), -1.95, .1, Z0); tubo(leitor, .3, .16, preto, -1.95, .46, Z0); tubo(leitor, .15, .12, metal("#eef0f3", .1), -1.95, .6, Z0);
+  leitorOtico(leitor, .75, .06, Z0, 4, "trilho", "lente");
+  [[-1.4, 1.35, .42], [-.7, 1.6, .28]].forEach(([x, z, r]) => { tubo(leitor, r, .1, plastico("#e8e4d8", .4), x, .28, z); tubo(leitor, .07, .16, metal(), x, .28, z); });
+  caixa(leitor, 1.5, .02, .7, plastico("#c98a2e", .35, .03), 1.6, .285, 1.6, null, .005);
   // Chave que avisa quando a tampa está fechada
-  bloco(leitor, .5, .42, .34, mat("#4d4f5a"), 3.05, .2, 1.75, "chave"); bloco(leitor, .16, .24, .16, mat("#8f8f9c"), 3.05, .6, 1.75, "chave");
+  caixa(leitor, .62, .3, .42, plastico("#24252a", .5), 3.1, .28, 1.2, "chave", .04); caixa(leitor, .2, .22, .2, plastico("#e9e7e0", .4), 3.1, .56, 1.2, "chave", .05);
 
-  const disco = camada(1.7, 3, 1.7);
-  laje(disco, comFuros(circulo(2.35, 0, z0), circulo(.3, 0, z0)), .05, preto(), 0, 0, 0);
-  const rotulo = tubo(disco, 2.25, .02, mat("#ffffff", { map: textura(512, 512, etiqueta) }), 0, .05, z0); rotulo.rotation.y = Math.PI / 2;
-  tubo(disco, .3, .03, mat("#d9dbe2"), 0, .05, z0);
+  const cd = camada(1.72, 3.9, { frente: 1.8, nome: "CD" });
+  disco(cd, 2.42, rotuloDisco("reator", 5.9, "FINAL FANTASY VII", "DISCO 1", "#0a1418e0", "#e9f3f2"), 0, 0, Z0);
 
-  // Tampa, com a abertura do disco e os dois botões
-  const tampa = camada(1.1, 5.5);
-  laje(tampa, comFuros(redondo(10.4, 7.4, .4), circulo(2.75, 0, z0)), .85, claro(), 0, 0, 0);
-  [-3.95, 3.95].forEach((x) => { tubo(tampa, .85, .06, medio(), x, .85, 2.15); tubo(tampa, .62, .16, mat("#bdbbc4"), x, .87, 2.15); });
-  bloco(tampa, .3, .05, .16, mat("#3fae72"), -3.95, .85, .9);
-  const porta = camada(1.86, 7.5);
-  tubo(porta, 2.72, .2, mat("#adabb4"), 0, 0, z0, null, 2.74); tubo(porta, 2.2, .03, claro(), 0, .2, z0); tubo(porta, .7, .04, medio(), 0, .22, z0);
+  // Tampa, com a abertura do disco e os botões
+  const tampa = camada(1.16, 6.1, { nome: "Tampa" });
+  laje(tampa, comFuros(redondo(LARG, PROF, .4), circulo(2.86, 0, Z0)), .84, claro, 0, 0, 0, null, .12);
+  laje(tampa, comFuros(circulo(3.12, 0, Z0), circulo(2.98, 0, Z0)), .02, medio, 0, .83, 0, null, .005);
+  [[-4, "POWER"], [4, "OPEN"]].forEach(([x, nome]) => { laje(tampa, comFuros(circulo(.86), circulo(.76)), .02, medio, x, .83, 2.3, null, .005); tubo(tampa, .72, .2, plastico("#b5b4b8", .42), x, .8, 2.3, null, .72, .09); letreiro(tampa, nome, .19, TINTA, x, .84, 3.36, { espaco: 4 }); });
+  tubo(tampa, .3, .14, plastico("#b5b4b8", .42), -2.55, .8, 2.85, null, .3, .06); letreiro(tampa, "RESET", .17, TINTA, -2.55, .84, 3.36, { espaco: 3 });
+  caixa(tampa, .34, .04, .12, luz("#31d27c", .7), -4, .83, 1.2, null, .02);
+  letreiro(tampa, "PlayStation", .4, TINTA, .55, .84, 3.12, { peso: 800, espaco: 1 });
+  const porta = camada(1.9, 8, { nome: "Tampa do disco" });
+  tubo(porta, 2.82, .2, claro, 0, 0, Z0, null, 2.8, .09); laje(porta, comFuros(circulo(2.3, 0, Z0), circulo(2.22, 0, Z0)), .015, medio, 0, .195, 0, null, .004); laje(porta, comFuros(circulo(1.02, 0, Z0), circulo(.96, 0, Z0)), .015, medio, 0, .195, 0, null, .004);
+  caixa(porta, 2.4, .18, .5, claro, 0, 0, Z0 - 2.72, null, .06); letreiro(porta, "PlayStation", .3, TINTA, 0, .2, Z0, { peso: 800 });
 
-  return { largo: 14, alto: 7, abre: 9.8, centro: 1.2, sobe: 2.3 };
-}
-
-function etiqueta(g, w, h) {
-  pintarCena(g, w, h, "reator", 5.9);
-  g.globalAlpha = .35; g.fillStyle = "#07131c"; g.fillRect(0, h * .74, w, h * .26); g.globalAlpha = 1;
+  return { piso: [LARG, PROF], largo: 14, alto: 6.6, abre: 10.6, centro: 1.2, sobe: 2.6 };
 }
 
 export default {

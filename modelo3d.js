@@ -1,207 +1,182 @@
 // Motor 3D: mostra um console em camadas que se afastam, gira, e voa até a peça com defeito.
-// Cada console é montado por um arquivo da pasta "oficinas".
+// Cada console é montado por um arquivo da pasta "oficinas", com as peças de pecas.js.
 import {
-  WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, BoxGeometry, CylinderGeometry, ExtrudeGeometry, Shape,
-  MeshStandardMaterial, CanvasTexture, SRGBColorSpace, HemisphereLight, DirectionalLight, Raycaster, Vector2, Vector3, Box3,
+  WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, BoxGeometry, PlaneGeometry, MeshBasicMaterial, MeshStandardMaterial, HemisphereLight, DirectionalLight,
+  PMREMGenerator, NeutralToneMapping, PCFShadowMap, BackSide, Raycaster, Vector2, Vector3, Box3, Color,
 } from "./lib/three.js";
-export { Group, CylinderGeometry, ExtrudeGeometry, Shape };
+import { criarKit, tapete, contato } from "./pecas.js";
 
-// ---------- Formas vistas de cima: x para a direita, z para a frente ----------
-
-export function redondo(w, d, r, x = 0, z = 0) {
-  const s = new Shape(), a = x - w / 2, b = -z - d / 2, c = a + w, e = b + d;
-  s.moveTo(a + r, b); s.lineTo(c - r, b); s.quadraticCurveTo(c, b, c, b + r); s.lineTo(c, e - r); s.quadraticCurveTo(c, e, c - r, e);
-  s.lineTo(a + r, e); s.quadraticCurveTo(a, e, a, e - r); s.lineTo(a, b + r); s.quadraticCurveTo(a, b, a + r, b);
-  return s;
+// Estúdio de foto usado só nos reflexos: sala clara com painéis de luz.
+function estudio(renderer) {
+  const sala = new Scene();
+  const painel = (w, h, d, x, y, z, cor, forca, extra) => {
+    const m = new Mesh(new BoxGeometry(w, h, d), new MeshBasicMaterial({ color: new Color(cor).multiplyScalar(forca), ...extra }));
+    m.position.set(x, y, z); sala.add(m);
+  };
+  painel(40, 24, 40, 0, 6, 0, "#ece6dc", .55, { side: BackSide });
+  painel(40, .2, 40, 0, -5.8, 0, "#caa775", .5);
+  painel(16, .2, 9, -3, 17, 2, "#fffaf2", 11);
+  painel(.2, 11, 16, -19, 8, 0, "#fff6ea", 6);
+  painel(.2, 9, 5, 19, 8, -6, "#d5e4ff", 7);
+  painel(14, 5, .2, 4, 11, -19, "#e8eeff", 5);
+  painel(22, 5, .2, 0, 5, 19, "#fff8ee", 2.6);
+  const g = new PMREMGenerator(renderer), mapa = g.fromScene(sala, .025).texture;
+  g.dispose();
+  return mapa;
 }
-export function circulo(r, x = 0, z = 0) { const s = new Shape(); s.absarc(x, -z, r, 0, Math.PI * 2); return s; }
-export function comFuros(forma, ...furos) { forma.holes.push(...furos); return forma; }
-
-// ---------- Texturas ----------
-
-export function textura(w, h, desenhar) {
-  const c = document.createElement("canvas");
-  c.width = w; c.height = h;
-  desenhar(c.getContext("2d"), w, h);
-  const t = new CanvasTexture(c);
-  t.colorSpace = SRGBColorSpace;
-  t.anisotropy = 4;
-  return t;
-}
-
-export const madeira = () => textura(1024, 96, (g, w, h) => {
-  g.fillStyle = "#8a5329"; g.fillRect(0, 0, w, h);
-  for (let i = 0; i < 70; i++) {
-    const y = (i * 37) % h;
-    g.strokeStyle = i % 3 ? "#5f3417aa" : "#b9783f88";
-    g.lineWidth = 1 + (i % 3);
-    g.beginPath(); g.moveTo(0, y);
-    for (let x = 0; x <= w; x += 32) g.lineTo(x, y + Math.sin(x * .008 + i) * 5);
-    g.stroke();
-  }
-});
-
-export const trilhas = () => textura(1024, 640, (g, w, h) => {
-  g.fillStyle = "#2c6b3f"; g.fillRect(0, 0, w, h);
-  g.strokeStyle = "#57a066"; g.lineWidth = 4;
-  for (let i = 0; i < 46; i++) {
-    const x = (i * 211) % w, y = (i * 97) % h, d = 60 + (i * 53) % 190;
-    g.beginPath(); g.moveTo(x, y); g.lineTo(x + d, y); g.lineTo(x + d + 40, y + 40); g.lineTo(x + d + 40, y + 40 + d / 2); g.stroke();
-    g.fillStyle = "#d8c98a"; g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill();
-  }
-});
-
-export const escrito = (texto, fundo, cor, w = 512, h = 128) => textura(w, h, (g) => {
-  g.fillStyle = fundo; g.fillRect(0, 0, w, h);
-  g.fillStyle = cor; g.textAlign = "center"; g.textBaseline = "middle";
-  let corpo = h * .6;
-  do { g.font = `600 ${corpo}px Gabarito, sans-serif`; corpo -= 4; } while (g.measureText(texto).width > w * .84);
-  g.fillText(texto, w / 2, h / 2);
-});
 
 /**
  * montar(kit) cria as peças e devolve as medidas do enquadramento:
- * largo e alto (console montado), abre (altura extra ao desmontar), centro e sobe (altura do olhar).
+ * largo e alto (console montado), abre (altura extra ao desmontar), centro e sobe (altura do olhar), piso (base apoiada no tapete).
  */
-export function criarModelo(canvas, montar, { aoTocar }) {
+export function criarModelo(canvas, montar, { aoTocar, aoEscolher, etiquetas }) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  const cena = new Scene();
-  const camera = new PerspectiveCamera(30, 1, .1, 200);
-  cena.add(new HemisphereLight("#ffffff", "#8b8f98", 2.2));
-  const sol = new DirectionalLight("#fff4e0", 2.8); sol.position.set(-6, 12, 8); cena.add(sol);
-  const contra = new DirectionalLight("#cfe0ff", 1.2); contra.position.set(8, 4, -8); cena.add(contra);
+  renderer.toneMapping = NeutralToneMapping;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+
+  const cena = new Scene(), camera = new PerspectiveCamera(28, 1, 1, 200);
+  cena.environment = estudio(renderer);
+  cena.environmentIntensity = .42;
+  cena.add(new HemisphereLight("#ffffff", "#cbb896", .35));
+  const sol = new DirectionalLight("#fff6ea", 2.1);
+  sol.position.set(-8, 17, 9); sol.castShadow = true;
+  sol.shadow.mapSize.set(2048, 2048); sol.shadow.radius = 3.5; sol.shadow.bias = -.0004; sol.shadow.normalBias = .035;
+  Object.assign(sol.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 50 });
+  sol.shadow.camera.updateProjectionMatrix();
+  cena.add(sol, sol.target);
 
   const modelo = new Group(); cena.add(modelo);
-  const mat = (cor, extra = {}) => new MeshStandardMaterial({ color: cor, roughness: .65, ...extra });
-  const alvos = [];
+  const kit = criarKit(modelo), medidas = montar(kit), { camadas, alvos } = kit;
+  kit.fundir();
 
-  // Cada camada tem a posição montada (y) e quanto sobe ao desmontar.
-  const camadas = [];
-  const camada = (y, sobe, frente = 0) => { const g = new Group(); g.position.y = y; modelo.add(g); camadas.push({ g, y, sobe, frente }); return g; };
-  const por = (pai, geo, material, x, y, z, peca) => {
-    const m = new Mesh(geo, material); m.position.set(x, y, z);
-    if (peca) { m.userData.peca = peca; alvos.push(m); }
-    pai.add(m); return m;
-  };
-  const caixa = (pai, w, h, d, material, x, y, z, peca) => por(pai, new BoxGeometry(w, h, d), material, x, y, z, peca);
-  // Chip com pernas e o nome escrito em cima.
-  const chip = (placa, nome, w, x, z, peca, d = .55) => {
-    const g = new Group(); g.position.set(x, .04, z); placa.add(g);
-    caixa(g, w, .2, d, mat("#1a1b1e"), 0, .16, 0, peca);
-    const topo = mat("#ffffff", { map: escrito(nome, "#1a1b1e", "#e8ecef", 512, Math.round(512 * d / w)) });
-    caixa(g, w * .98, .01, d * .96, topo, 0, .266, 0, peca);
-    const n = Math.round(w / .16), pinos = mat("#c9ced6", { metalness: .7, roughness: .35 });
-    for (let i = 0; i < n; i++) [-1, 1].forEach((l) => caixa(g, .06, .16, .06, pinos, (i - (n - 1) / 2) * .15, .08, l * (d / 2 + .035), peca));
-  };
-  const capacitor = (placa, x, z, r, h, peca = "capacitores") => {
-    por(placa, new CylinderGeometry(r, r, h, 24), mat("#2b3a55"), x, .04 + h / 2, z, peca);
-    por(placa, new CylinderGeometry(r * .92, r * .92, .02, 24), mat("#c9ced6", { metalness: .6, roughness: .3 }), x, .05 + h, z, peca);
-  };
+  const chao = new Mesh(new PlaneGeometry(44, 44), new MeshStandardMaterial({ map: tapete(), transparent: true, roughness: .95, envMapIntensity: .5 }));
+  chao.rotation.x = -Math.PI / 2; chao.receiveShadow = true; modelo.add(chao);
 
-  // Nas peças abaixo, y é a base e não o meio.
-  const metal = () => mat("#b4bac3", { metalness: .55, roughness: .4 });
-  const ouro = () => mat("#d9b44a", { metalness: .8, roughness: .3 });
-  const bloco = (pai, w, h, d, m, x, y, z, peca) => caixa(pai, w, h, d, m, x, y + h / 2, z, peca);
-  const tubo = (pai, r, h, m, x, y, z, peca, r2 = r) => por(pai, new CylinderGeometry(r, r2, h, 40), m, x, y + h / 2, z, peca);
-  // Forma vista de cima com altura h. A quina arredonda as bordas.
-  const laje = (pai, forma, h, m, x, y, z, peca, quina = 0) => {
-    const geo = new ExtrudeGeometry(forma, { depth: h - quina * 2, bevelEnabled: quina > 0, bevelSize: quina, bevelThickness: quina, bevelOffset: -quina, bevelSegments: 2, curveSegments: 24 });
-    geo.translate(0, 0, quina); geo.rotateX(-Math.PI / 2);
-    return por(pai, geo, m, x, y, z, peca);
-  };
-  // Base do console: fundo e paredes, aberta em cima.
-  const bandeja = (pai, w, d, r, h, m, z = 0) => {
-    laje(pai, redondo(w, d, r), .14, m, 0, 0, z);
-    laje(pai, comFuros(redondo(w, d, r), redondo(w - .32, d - .32, Math.max(.02, r - .16))), h - .14, m, 0, .14, z);
-  };
-  const placaVerde = (pai, w, d, x, z) => caixa(pai, w, .08, d, mat("#ffffff", { map: trilhas(), roughness: .5 }), x, 0, z);
-  // Caixa de metal contra interferência, com janelas e furinhos de ventilação.
-  const blindagem = (pai, w, d, alto, ...janelas) => {
-    laje(pai, comFuros(redondo(w, d, .15), ...janelas), .06, metal(), 0, alto, 0);
-    laje(pai, comFuros(redondo(w, d, .15), redondo(w - .12, d - .12, .1)), alto, metal(), 0, 0, 0);
-  };
-  const furinhos = (pai, n, x, y, z, passo = .8) => { for (let i = 0; i < n; i++) tubo(pai, .09, .02, mat("#5b616b"), x + i * passo, y, z); };
-  // Encaixe do cartucho, com os contatos dourados.
-  const encaixe = (placa, w, x, z, peca = "encaixe") => {
-    bloco(placa, w, .75, .7, mat("#3b3d45"), x, .04, z, peca);
-    bloco(placa, w - .3, .02, .26, mat("#0b0b0d"), x, .79, z, peca);
-    const n = Math.floor((w - .4) / .2);
-    for (let i = 0; i < n; i++) bloco(placa, .09, .03, .2, ouro(), x + (i - (n - 1) / 2) * .2, .8, z, peca);
-  };
-  const adesivo = (pai, w, h, d, mapa, x, y, z, peca) => bloco(pai, w, h, d, mat("#ffffff", { map: mapa }), x, y, z, peca);
+  const mancha = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ map: contato(), transparent: true, depthWrite: false, toneMapped: false }));
+  mancha.rotation.x = -Math.PI / 2; mancha.scale.set(medidas.piso[0] * 1.56, medidas.piso[1] * 1.56, 1); modelo.add(mancha);
 
-  const medidas = montar({ camada, por, caixa, mat, chip, capacitor, metal, ouro, bloco, tubo, laje, bandeja, placaVerde, blindagem, furinhos, encaixe, adesivo });
+  // Cantos de cada camada, para a etiqueta saber onde a peça está na tela.
+  camadas.forEach((c) => {
+    const y = c.g.position.y; c.g.position.y = 0; c.g.updateMatrixWorld(true);
+    const { min, max } = new Box3().setFromObject(c.g); c.g.position.y = y;
+    c.cantos = [min.x, max.x].flatMap((a) => [min.z, max.z].map((b) => new Vector3(a, (min.y + max.y) / 2, b)));
+    c.meio = min.clone().add(max).multiplyScalar(.5); c.tamanho = max.clone().sub(min); c.fora = 0;
+    if (!c.nome || !etiquetas) return;
+    c.etiqueta = document.createElement("li");
+    const botao = document.createElement("button"); botao.type = "button"; botao.textContent = c.nome;
+    botao.addEventListener("click", () => aoEscolher(c.nome));
+    c.etiqueta.append(botao); etiquetas.append(c.etiqueta);
+  });
 
   // ---------- Movimento ----------
-  let giro = -.5, abertura = 0, meta = 0, destaque = null, sujo = true, arrasto = null;
-  let brilho = 0;
-  // Voo da câmera: 0 mostra o console inteiro, 1 está perto da peça escolhida.
-  let voo = 0;
-  const LARANJA = mat("#ff9d00").color;
-  const foco = new Vector3(), caixaPeca = new Box3();
+  let giro = -.5, abertura = 0, meta = 0, destaque = null, tingido = false, sujo = true, arrasto = null, brilho = .22;
+  // Voo da câmera: 0 mostra o console inteiro, 1 está perto do alvo. O alvo é uma peça (destaque) ou uma camada inteira (perto).
+  let perto = null, voo = 0, largura = 0, altura = 0;
+  const alvo = { x: 0, y: 0, z: 0, d: 20, elev: .52 }, LONGE = 16;
+  const LARANJA = new Color("#ff8a00"), foco = new Vector3(), caixaPeca = new Box3(), ponto = new Vector3();
   const parado = matchMedia("(prefers-reduced-motion: reduce)");
 
   function ajustar() {
-    const { clientWidth: w, clientHeight: h } = canvas;
-    if (!w || !h) return;
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
+    largura = canvas.clientWidth; altura = canvas.clientHeight;
+    if (!largura || !altura) return;
+    renderer.setSize(largura, altura, false);
+    camera.aspect = largura / altura;
     sujo = true;
   }
   new ResizeObserver(ajustar).observe(canvas);
 
   function posicionar() {
-    camadas.forEach(({ g, y, sobe, frente }) => { g.position.y = y + sobe * abertura; g.position.z = frente * abertura; });
-    modelo.rotation.y = giro;
+    camadas.forEach((c) => { c.g.position.y = c.y + c.sobe * abertura + c.fora * LONGE; c.g.position.z = c.frente * abertura; c.g.visible = Math.abs(c.fora) < .97; });
+    chao.position.y = Math.min(...camadas.map(({ g }) => g.position.y)) - .01;
+    mancha.position.y = chao.position.y + .01;
+    mancha.material.opacity = perto === camadas[0] ? .8 : .8 * (1 - voo);
+    modelo.rotation.y = giro + (parado.matches ? 0 : .3 * abertura);
     // Enquadra a altura e a largura que o modelo ocupa agora.
     const alto = medidas.alto + medidas.abre * abertura, largo = medidas.largo;
     const meia = Math.tan((camera.fov * Math.PI) / 360);
     const dist = Math.max(alto / 2 / meia, largo / 2 / (meia * camera.aspect)) + 3;
-    const centro = medidas.centro + medidas.sobe * abertura, elev = .5;
+    const centro = medidas.centro + medidas.sobe * abertura, elev = .52, sem = Math.sin(modelo.rotation.y), cos = Math.cos(modelo.rotation.y);
     if (destaque) {
       modelo.updateMatrixWorld(true);
       caixaPeca.makeEmpty();
       alvos.forEach((m) => { if (m.userData.peca === destaque) caixaPeca.expandByObject(m); });
       caixaPeca.getCenter(foco);
+      // Peça pequena é vista mais de perto; conjunto espalhado, de mais longe.
+      const raio = caixaPeca.getSize(ponto).length() / 2;
+      Object.assign(alvo, { x: foco.x, y: foco.y, z: foco.z, d: Math.min(dist * .62, Math.max(dist * .25, (raio + .9) / (meia * Math.min(1, camera.aspect)))), elev: .62 });
+    } else if (perto) {
+      // Camada deitada é vista mais de cima; o cartucho em pé, de frente.
+      const { meio, tamanho: t, g } = perto, mz = meio.z + g.position.z, emPe = t.y > t.z * 1.4, e = emPe ? .22 : .86;
+      const vista = (emPe ? t.y : t.y * Math.cos(e) + (Math.abs(t.x * sem) + Math.abs(t.z * cos)) * Math.sin(e)) * .5 + .3;
+      Object.assign(alvo, { x: meio.x * cos + mz * sem, y: meio.y + g.position.y, z: mz * cos - meio.x * sem, d: Math.max(vista / meia, ((Math.abs(t.x * cos) + Math.abs(t.z * sem)) * .5 + .3) / (meia * camera.aspect)) + t.z * .25, elev: e });
     }
-    const d = dist * (1 - .52 * voo), alvoY = centro + (foco.y - centro) * voo;
-    const x = foco.x * voo, z = foco.z * voo;
-    camera.position.set(x, alvoY + Math.sin(elev) * d, z + Math.cos(elev) * d);
+    const mais = (a, b) => a + (b - a) * voo, d = mais(dist, alvo.d), alvoY = mais(centro, alvo.y), x = alvo.x * voo, z = alvo.z * voo, el = mais(elev, alvo.elev);
+    camera.position.set(x, alvoY + Math.sin(el) * d, z + Math.cos(el) * d);
     camera.lookAt(x, alvoY, z);
+    // Abre espaço à esquerda para as etiquetas.
+    camera.setViewOffset(largura, altura, -largura * (largura < 520 ? .1 : .055) * abertura * (1 - voo), 0, largura, altura);
+    const luzY = perto ? alvoY : centro;
+    sol.target.position.set(0, luzY, 0); sol.position.set(-8, luzY + 17, 9);
+    renderer.shadowMap.needsUpdate = true;
+  }
+
+  // Cada etiqueta fica à esquerda, na altura da camada, com um traço até ela.
+  function etiquetar() {
+    if (!etiquetas) return;
+    const forca = Math.max(0, abertura * 4 - 3) * (1 - voo);
+    etiquetas.style.opacity = forca; etiquetas.style.visibility = forca ? "visible" : "hidden";
+    if (!forca) return;
+    camera.updateMatrixWorld(); modelo.updateMatrixWorld(true);
+    let anterior = -99;
+    camadas.filter((c) => c.etiqueta).map((c) => {
+      let x = 9, y = 0;
+      c.cantos.forEach((v) => { ponto.copy(v).applyMatrix4(c.g.matrixWorld).project(camera); if (ponto.x < x) { x = ponto.x; y = ponto.y; } });
+      return { c, x: (x + 1) / 2 * largura, y: (1 - y) / 2 * altura };
+    }).sort((a, b) => a.y - b.y).forEach(({ c, x, y }) => {
+      y = anterior = Math.max(y, anterior + 24);
+      c.etiqueta.style.transform = `translateY(${y.toFixed(1)}px)`;
+      c.etiqueta.style.width = `${Math.max(0, x - 6).toFixed(1)}px`;
+    });
   }
 
   function destacar(peca, tinta) {
-    destaque = peca;
-    // As outras peças ficam transparentes para a escolhida aparecer.
-    modelo.traverse((m) => {
-      if (!m.isMesh) return;
-      const dela = m.userData.peca === peca;
-      m.material.transparent = !!peca && !dela;
-      m.material.opacity = peca && !dela ? .13 : 1;
-      m.material.depthWrite = !peca || dela;
+    destaque = peca; tingido = !!tinta;
+    kit.materiais().forEach((m) => {
+      const { cor, brilho: emite, forca, transparente, grava } = m.userData, dela = m.userData.peca === peca, some = !!peca && !dela;
+      // As outras peças ficam transparentes para a escolhida aparecer.
+      m.transparent = transparente || some;
+      m.opacity = some ? .1 : 1;
+      m.depthWrite = grava && !some;
+      m.color.copy(cor); m.emissive.copy(emite); m.emissiveIntensity = some ? 0 : forca;
       // tinta muda a cor da peça (plástico amarelado); sem ela, a peça brilha em laranja.
-      m.userData.cor ??= m.material.color.clone();
-      m.material.color.copy(m.userData.cor);
-      if (peca && dela) tinta ? m.material.color.set(tinta) : m.material.color.lerp(LARANJA, .45);
-      m.material.emissive.set(peca && dela && !tinta ? LARANJA : "#000000");
-      m.material.needsUpdate = true;
+      if (peca && dela) { if (tinta) m.color.set(tinta); else m.emissive.copy(LARANJA); }
+      m.needsUpdate = true;
     });
+    modelo.traverse((m) => { if (m.isMesh && m !== chao && m !== mancha) { m.userData.sombra ??= m.castShadow; m.castShadow = m.userData.sombra && (!peca || m.userData.peca === peca); } });
     sujo = true;
   }
 
   function quadro(agora) {
     requestAnimationFrame(quadro);
-    if (Math.abs(meta - abertura) > .001) { abertura += (meta - abertura) * (parado.matches ? 1 : .14); sujo = true; }
-    const metaVoo = destaque ? 1 : 0;
-    if (Math.abs(metaVoo - voo) > .001) { voo += (metaVoo - voo) * (parado.matches ? 1 : .07); sujo = true; }
-    if (destaque && !parado.matches) { brilho = .45 + Math.sin(agora / 450) * .25; sujo = true; } else brilho = .5;
-    if (!sujo || !canvas.checkVisibility()) return;
-    if (destaque) alvos.forEach((m) => { if (m.userData.peca === destaque) m.material.emissiveIntensity = brilho; });
+    if (Math.abs(meta - abertura) > .0005) { abertura += (meta - abertura) * (parado.matches ? 1 : .12); sujo = true; }
+    const metaVoo = destaque || perto ? 1 : 0;
+    if (Math.abs(metaVoo - voo) > .0005) { voo += (metaVoo - voo) * (parado.matches ? 1 : .07); sujo = true; }
+    // Com uma camada de perto, as outras saem de cena: as de cima sobem e as de baixo descem.
+    camadas.forEach((c) => {
+      const m = !perto || c === perto ? 0 : Math.sign(c.y + c.sobe - perto.y - perto.sobe) || 1;
+      if (Math.abs(m - c.fora) > .0005) { c.fora += (m - c.fora) * (parado.matches ? 1 : .1); sujo = true; }
+    });
+    const pulsa = destaque && !tingido;
+    if (pulsa && !parado.matches) { brilho = .2 + Math.sin(agora / 420) * .16; sujo = true; }
+    if (!sujo || !largura || !canvas.checkVisibility()) return;
+    if (pulsa) kit.materiais().forEach((m) => { if (m.userData.peca === destaque) m.emissiveIntensity = brilho; });
     sujo = false;
     posicionar();
     renderer.render(cena, camera);
+    etiquetar();
   }
 
   const girar = (d) => { giro += d; sujo = true; };
@@ -220,8 +195,8 @@ export function criarModelo(canvas, montar, { aoTocar }) {
     if (!foiToque) return;
     const q = canvas.getBoundingClientRect(), raio = new Raycaster();
     raio.setFromCamera(new Vector2(((e.clientX - q.left) / q.width) * 2 - 1, 1 - ((e.clientY - q.top) / q.height) * 2), camera);
-    const alvo = raio.intersectObjects(destaque ? alvos : modelo.children, true)[0]?.object.userData.peca;
-    if (alvo) aoTocar(alvo);
+    const peca = raio.intersectObjects(destaque ? alvos : modelo.children, true)[0]?.object.userData.peca;
+    if (peca) aoTocar(peca);
   });
   canvas.addEventListener("keydown", (e) => {
     if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); girar(e.key === "ArrowLeft" ? -.2 : .2); }
@@ -229,5 +204,6 @@ export function criarModelo(canvas, montar, { aoTocar }) {
 
   ajustar();
   requestAnimationFrame(quadro);
-  return { abrir: (v) => { meta = v; }, destacar };
+  const aproximar = (nome) => { perto = camadas.find((c) => c.nome === nome) ?? null; sujo = true; };
+  return { abrir: (v) => { meta = v; }, destacar, aproximar };
 }

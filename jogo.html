@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#0f0c46">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gabarito:wght@500;600;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gabarito:wght@500;600;700;800&display=swap">
   <link rel="stylesheet" href="estilo.css">
   <link rel="stylesheet" href="jogo.css">
 </head>
@@ -36,6 +36,8 @@
   <section id="oficina" class="oficina" hidden>
     <div class="palco">
       <canvas id="console3d" tabindex="0" role="img"></canvas>
+      <ul id="etiquetas" class="etiquetas" aria-label="Partes do console"></ul>
+      <p id="perto" class="perto" hidden><strong id="perto-nome"></strong> <button type="button" id="perto-voltar">Ver o console inteiro</button></p>
       <p id="sem3d" class="sem3d" hidden>Seu navegador não conseguiu abrir o modelo 3D. Os defeitos continuam disponíveis na lista.</p>
       <div class="tv tv-defeito" id="tv-defeito" hidden>
         <canvas id="tela-defeito" width="160" height="120" role="img" aria-label="Como o defeito aparece na TV"></canvas>

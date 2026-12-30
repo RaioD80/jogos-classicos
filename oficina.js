@@ -3,6 +3,7 @@ import { criarTela } from "./tela.js";
 import { criarModelo } from "./modelo3d.js";
 
 const semMovimento = matchMedia("(prefers-reduced-motion: reduce)");
+const estreita = matchMedia("(max-width: 800px)");
 const el = (id) => document.getElementById(id);
 
 // Redesenha as TVs que estiverem visíveis, a uns 30 quadros por segundo.
@@ -24,7 +25,7 @@ export function ligarTv(canvas, cena) {
   telas.push((t) => { if (visivel) desenhar(t); });
 }
 
-export function abrirOficina(oficina, nomeConsole, cena) {
+export async function abrirOficina(oficina, nomeConsole, cena) {
   el("oficina-nome").textContent = nomeConsole;
   el("oficina-sobre").textContent = oficina.sobre;
   oficina.dentro.forEach((t) => { const p = document.createElement("p"); p.textContent = t; el("aberto").append(p); });
@@ -33,7 +34,7 @@ export function abrirOficina(oficina, nomeConsole, cena) {
   el("oficina").hidden = false;
 
   const tvDefeito = el("tv-defeito"), botaoMontar = el("montar"), aberto = el("aberto");
-  let modelo = null, atual = null;
+  let modelo = null, atual = null, perto = null; // perto: camada vista de perto
   let montado = false; // console remontado e ligado pelo botão
   const mostrar = (e) => e.scrollIntoView({ block: "nearest", behavior: semMovimento.matches ? "auto" : "smooth" });
 
@@ -55,6 +56,7 @@ export function abrirOficina(oficina, nomeConsole, cena) {
 
   function escolher(defeito) {
     atual = defeito;
+    perto = null;
     montado = false;
     atualizar();
   }
@@ -66,11 +68,15 @@ export function abrirOficina(oficina, nomeConsole, cena) {
       corpo.hidden = d !== atual;
     });
     tvDefeito.hidden = !atual && !montado;
+    el("perto").hidden = !perto;
+    el("perto-nome").textContent = perto ?? "";
+    modelo?.aproximar(perto);
     modelo?.destacar(atual?.peca ?? null, atual?.tinta);
     rolar();
   }
 
-  botaoMontar.addEventListener("click", () => { atual = null; montado = !montado; atualizar(); });
+  botaoMontar.addEventListener("click", () => { atual = perto = null; montado = !montado; atualizar(); });
+  el("perto-voltar").addEventListener("click", () => { perto = null; atualizar(); canvas.focus({ preventScroll: true }); });
 
   const desenharDefeito = criarTela(el("tela-defeito"), cena);
   telas.push((t) => { if (atual || montado) desenharDefeito(t, atual?.tela, atual?.aviso); });
@@ -78,15 +84,23 @@ export function abrirOficina(oficina, nomeConsole, cena) {
   function rolar() {
     // Voltou para o começo: o botão de montar perde o efeito e a rolagem manda de novo.
     if (montado && aberto.getBoundingClientRect().top > innerHeight) { montado = false; atualizar(); return; }
+    if (perto && aberto.getBoundingClientRect().top > innerHeight * .9) { perto = null; atualizar(); return; }
     // Começa a abrir quando "O que tem dentro" entra na tela e termina quando ela chega ao meio.
-    const v = (innerHeight - aberto.getBoundingClientRect().top) / (innerHeight * .8);
-    modelo?.abrir(montado ? 0 : atual ? 1 : Math.min(1, Math.max(0, v)));
+    // No celular o desenho ocupa a parte de cima da tela, então sobra menos caminho.
+    const livre = estreita.matches ? innerHeight * .54 : innerHeight;
+    const v = (innerHeight - aberto.getBoundingClientRect().top) / (livre * .8);
+    modelo?.abrir(montado ? 0 : atual || perto ? 1 : Math.min(1, Math.max(0, v)));
   }
   addEventListener("scroll", rolar, { passive: true });
   addEventListener("resize", rolar);
 
   try {
+    // As letras impressas no console usam a fonte do site. Se ela demorar, segue com a do sistema.
+    const fontes = [500, 700, 800].map((peso) => document.fonts.load(`${peso} 20px Gabarito`));
+    await Promise.race([Promise.allSettled(fontes), new Promise((ok) => setTimeout(ok, 2500))]);
     modelo = criarModelo(canvas, oficina.montar, {
+      etiquetas: el("etiquetas"),
+      aoEscolher: (nome) => { atual = null; montado = false; perto = nome; atualizar(); el("perto-voltar").focus({ preventScroll: true }); },
       aoTocar: (peca) => {
         const item = itens.find(({ d }) => d.peca === peca);
         if (!item) return;
@@ -94,7 +108,7 @@ export function abrirOficina(oficina, nomeConsole, cena) {
         mostrar(item.botao);
       },
     });
-    rolar();
+    atualizar();
   } catch (erro) {
     console.error("Modelo 3D indisponível:", erro);
     canvas.hidden = true;

@@ -1,78 +1,62 @@
-// Atari 2600 simplificado, por dentro e por fora.
-import { Group, CylinderGeometry, ExtrudeGeometry, Shape, madeira, trilhas, escrito } from "../modelo3d.js";
+// Atari 2600 (modelo de quatro chaves com frente de madeira), por dentro e por fora.
+import { Group, madeira, rotulo } from "../pecas.js";
 
-const LARG = 8.6, PROF = 5.8;
+const LARG = 10, PROF = 6.6;
 
-function montar({ camada, por, caixa, mat, chip, capacitor }) {
-  // Base: bandeja aberta
-  const base = camada(0, -2.3), preto = () => mat("#26272b");
-  caixa(base, LARG, .14, PROF, preto(), 0, .07, 0);
-  [[0, PROF / 2 - .08, LARG, .16], [0, -PROF / 2 + .08, LARG, .16], [-LARG / 2 + .08, 0, .16, PROF - .32], [LARG / 2 - .08, 0, .16, PROF - .32]]
-    .forEach(([x, z, w, d]) => caixa(base, w, .5, d, preto(), x, .39, z));
-  [[-3.7, -2.3], [3.7, -2.3], [-3.7, 2.3], [3.7, 2.3]].forEach(([x, z]) => por(base, new CylinderGeometry(.16, .2, .42, 16), mat("#3a3b41"), x, .33, z));
+function montar({ camada, repetir, caixa, tubo, perfil, letreiro, adesivo, bandeja, blindagem, encaixe, nove, placa, plastico, liso, metal, estampa, gCaixa }) {
+  const preto = plastico("#28272a", .5, .2), fosco = plastico("#19181b", .6), vao = liso("#060607", .95), cromo = metal("#e6e9ed", .12), branco = "#e9e4d8";
 
-  // Placa
-  const placa = camada(.66, -.4);
-  caixa(placa, 7.4, .08, 4.3, mat("#ffffff", { map: trilhas(), roughness: .5 }), 0, 0, -.3);
-  chip(placa, "TIA", 1.9, -1.9, .1, "tia");
-  chip(placa, "6507", 1.4, .15, .1);
-  chip(placa, "RIOT", 1.9, 2.2, .1, "riot");
-  // Encaixe do cartucho
-  caixa(placa, 3, .5, .5, mat("#3b3d45"), 0, .29, -1.3, "encaixe");
-  caixa(placa, 2.7, .02, .2, mat("#0b0b0d"), 0, .55, -1.3, "encaixe");
-  for (let i = 0; i < 12; i++) caixa(placa, .1, .03, .16, mat("#d9b44a", { metalness: .8, roughness: .3 }), (i - 5.5) * .21, .56, -1.3, "encaixe");
-  // Regulador de tensão e capacitores
-  caixa(placa, .5, .4, .2, mat("#1a1b1e"), 3.1, .34, -1.5, "regulador");
-  caixa(placa, .5, .75, .06, mat("#c9ced6", { metalness: .7, roughness: .3 }), 3.1, .5, -1.63, "regulador");
-  [[2.35, -1.6, .2, .6], [2.4, -1.0, .15, .45], [3.1, -.85, .17, .5]].forEach((c) => capacitor(placa, ...c));
-  for (let i = 0; i < 9; i++) {
-    const m = por(placa, new CylinderGeometry(.05, .05, .3, 10), mat(i % 2 ? "#c9a26a" : "#a9643a"), -2.9 + i * .34, .1, 1.25); m.rotation.x = Math.PI / 2;
-  }
+  // Base. Atrás ficam as entradas dos controles e da fonte
+  const base = camada(0, -2.5, { nome: "Base" });
+  bandeja(base, LARG, PROF, .25, .74, preto);
+  const tras = new Group(); tras.position.z = -PROF / 2; tras.rotation.y = Math.PI; base.add(tras);
+  [-3.7, 3.7].forEach((x) => nove(tras, x, .42, .03)); tubo(tras, .16, .08, fosco, 1.2, .42, 0).rotation.x = Math.PI / 2;
 
-  // Blindagem de metal, com janela para o cartucho
-  const blind = camada(.78, 1.5), metal = () => mat("#b4bac3", { metalness: .55, roughness: .4 });
-  caixa(blind, 6, .06, 1.75, metal(), 0, .46, .1);
-  caixa(blind, 6, .06, .3, metal(), 0, .46, -1.8);
-  [-1, 1].forEach((l) => caixa(blind, 1.4, .06, .9, metal(), l * 2.3, .46, -1.22));
-  caixa(blind, 6, .46, .05, metal(), 0, .23, .97); caixa(blind, 6, .46, .05, metal(), 0, .23, -1.95);
-  [-1, 1].forEach((l) => caixa(blind, .05, .46, 2.9, metal(), l * 3, .23, -.5));
-  for (let i = 0; i < 7; i++) por(blind, new CylinderGeometry(.09, .09, .02, 14), mat("#5b616b"), -2.4 + i * .8, .5, .5);
-
-  // Tampa: perfil em cunha, com degrau e painel inclinado
-  const tampa = camada(.64, 3.6);
-  const perfil = new Shape();
-  [[2.9, 0], [2.9, .5], [.55, .78], [.35, 1.02], [-1.35, 1.62], [-2.9, 1.62], [-2.9, 0]].forEach(([z, y], i) => (i ? perfil.lineTo(z, y) : perfil.moveTo(z, y)));
-  const cunha = new ExtrudeGeometry(perfil, { depth: LARG, bevelEnabled: false });
-  cunha.rotateY(-Math.PI / 2); cunha.translate(LARG / 2, 0, 0);
-  por(tampa, cunha, preto(), 0, 0, 0);
-  // Frisos da parte da frente
-  const incl = Math.atan2(.28, 2.35);
-  for (let i = 0; i < 30; i++) {
-    const m = caixa(tampa, .12, .07, 2.25, mat("#34353b"), (i - 14.5) * .28, .67, 1.72); m.rotation.x = incl;
-  }
-  // Painel inclinado: filete laranja, encaixe e chaves
-  const inclP = Math.atan2(.6, 1.7);
-  const painel = new Group(); painel.position.set(0, 1.32, -.5); painel.rotation.x = inclP; tampa.add(painel);
-  caixa(painel, 8.2, .03, 1.62, mat("#d9772b"), 0, .01, 0);
-  caixa(painel, 8.08, .04, 1.5, mat("#1c1d20"), 0, .015, 0);
-  caixa(painel, 3.1, .05, .62, mat("#050506"), 0, .02, -.32);
-  const legenda = mat("#ffffff", { map: escrito("game reset", "#1c1d20", "#e8ecef") });
-  [-3.4, -2.2, 2.2, 3.4].forEach((x, i) => {
-    caixa(painel, .34, .05, .7, mat("#08080a"), x, .025, -.12, "chaves");
-    const m = por(painel, new CylinderGeometry(.075, .1, .5, 16), mat("#dfe3e8", { metalness: .75, roughness: .25 }), x, .26, -.12 + (i % 2 ? .08 : -.08), "chaves");
-    m.rotation.x = i % 2 ? .35 : -.35;
+  // Placa. As chaves são soldadas nela e atravessam a tampa
+  const nivel = camada(.36, -.7, { nome: "Placa-mãe" }), p = placa(nivel, 9.2, 5.6, 0, -.1, { semente: 23, verde: "#2f5b33", claro: "#477c46" });
+  encaixe(nivel, 3.5, 0, -1.3); p.usar(0, -1.3, 3.9, 1.1);
+  p.chip("TIA", "C010444", 2.3, .66, -2.75, .75, "tia"); p.chip("6507", "C010745", 1.7, .66, -.3, .75); p.chip("RIOT 6532", "C010750", 2.3, .66, 2.2, .75, "riot");
+  [-4.05, -2.95, 2.95, 4.05].forEach((x, i) => {
+    caixa(nivel, .56, .74, .8, metal("#b9bdc2", .3), x, .07, -1.05, "chaves", .03); caixa(nivel, .4, .1, .6, fosco, x, .8, -1.05, "chaves", .02);
+    const m = tubo(nivel, .1, 1.35, cromo, x, .82, -1.05, "chaves", .075, .09); m.rotation.x = i % 2 ? .1 : -.1; p.usar(x, -1.05, .8, 1);
   });
-  caixa(painel, 1.2, .045, .28, legenda, 3.4, .02, .45);
+  p.regulador(3.9, -2.4); [[2.95, -2.35, .27, .7], [2.2, -2.4, .19, .5]].forEach((c) => p.capacitor(...c)); p.capacitor(-3.95, 2, .16, .4, null);
+  caixa(nivel, .62, .4, .2, metal("#dfe2e6", .22), -1.6, .07, 1.75, null, .09); p.usar(-1.6, 1.75, .8, .4); // cristal
+  tubo(nivel, .17, .16, plastico("#e9e2cf", .4), -.7, .07, 1.8, "tia"); caixa(nivel, .22, .02, .04, vao, -.7, .23, 1.8, "tia"); p.usar(-.7, 1.8, .5, .5); // ajuste de cor
+  p.espalhar(52);
+
+  // Blindagem de metal por cima dos três chips
+  const blind = camada(.46, 1.45, { nome: "Blindagem" }), b = new Group(); b.position.set(-.25, 0, .75); blind.add(b);
+  blindagem(b, 7.7, 1.75, .5, [], [[-3.1, -.45, 21, 2], [-3.1, .35, 21, 1]]);
+
+  // Tampa: parte da frente com frisos e painel inclinado atrás
+  const tampa = camada(.74, 3.9, { nome: "Tampa" });
+  perfil(tampa, [[3.3, 0], [3.3, .36], [.46, .72], [.34, .9], [-1.95, 1.62], [-3.3, 1.62], [-3.3, 0]], LARG, preto, 0, 0, 0, null, .05);
+  const frisos = repetir(tampa, gCaixa(.1, .085, 2.62, .03), fosco, Array.from({ length: 45 }, (_, i) => [(i - 22) * .217, 0, 0]));
+  frisos.position.set(0, .5, 1.88); frisos.rotation.x = Math.atan2(.36, 2.84);
+  const painel = new Group(); painel.position.set(0, 1.26, -.805); painel.rotation.x = Math.atan2(.72, 2.29); tampa.add(painel);
+  caixa(painel, 9.5, .03, 2.12, plastico("#d9702a", .4, .03), 0, 0, 0, null, .01); caixa(painel, 9.38, .036, 2, fosco, 0, 0, 0, null, .01);
+  caixa(painel, 3.7, .05, .92, preto, 0, .02, -.4, null, .02); caixa(painel, 3.36, .056, .66, vao, 0, .02, -.4, null, .01);
+  [[-4.05, "power", "on   off"], [-2.95, "tv type", "color  b·w"], [2.95, "game", "select"], [4.05, "game", "reset"]].forEach(([x, um, dois]) => {
+    caixa(painel, .34, .05, .92, vao, x, .02, -.24, null, .01);
+    letreiro(painel, um, .2, branco, x, .04, .47); letreiro(painel, dois, .17, branco, x, .04, .72, { peso: 500 });
+  });
+  letreiro(painel, "VIDEO COMPUTER SYSTEM", .2, branco, 0, .04, .5, { espaco: 7 });
+
   // Frente de madeira
-  const frente = camada(.12, 2.0, 1.1);
-  caixa(frente, LARG, .98, .1, mat("#ffffff", { map: madeira(), roughness: .5 }), 0, .5, PROF / 2 + .05);
+  const frente = camada(.12, 2.1, { frente: 1.5, nome: "Frente de madeira" }), z = PROF / 2;
+  caixa(frente, LARG, .98, .1, fosco, 0, 0, z + .05, null, .02);
+  caixa(frente, LARG - .12, .86, .04, estampa(madeira(), .36), 0, .06, z + .1, null, .012);
+  letreiro(frente, "ATARI", .34, "#e8e3d6", 4.05, .49, z + .142, { de: "frente", peso: 800, espaco: 7 });
 
   // Cartucho
-  const cart = camada(1.75, 5.4);
-  caixa(cart, 2.7, 2, .55, mat("#1c1c1e"), 0, .75, -1.02);
-  caixa(cart, 2.4, 1.3, .02, mat("#ffffff", { map: escrito("River Raid", "#d9772b", "#1c1c1e", 512, 278) }), 0, .95, -.735);
+  const cart = camada(1.5, 5.6, { nome: "Cartucho" });
+  caixa(cart, 3, 2.5, .56, plastico("#1d1c1f", .5), 0, 0, -1.4, null, .06);
+  repetir(cart, gCaixa(.2, .05, .02, .01), fosco, [-1, 1].flatMap((l) => Array.from({ length: 9 }, (_, i) => [l * 1.34, .3 + i * .12, -1.11])));
+  adesivo(cart, 2.4, 1.95, .02, rotulo(960, 780, "rio", 2.2, { titulo: "RIVER RAID", fundo: "#1f4fa8", cor: "#ffe25a", faixa: .19 }), 0, .4, -1.12);
+  adesivo(cart, 2.4, .02, .4, rotulo(960, 160, null, 0, { titulo: "RIVER RAID", fundo: "#1f4fa8", cor: "#ffe25a", faixa: .94 }), 0, 2.5, -1.4);
 
-  return { largo: 11.8, alto: 5.6, abre: 7.6, centro: 1.2, sobe: 1.5 };
+  return { piso: [LARG, PROF], largo: 13.6, alto: 6.8, abre: 8.9, centro: 1.5, sobe: 1.6 };
 }
 
 export default {

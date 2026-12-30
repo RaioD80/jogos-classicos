@@ -1,80 +1,80 @@
-// Super Nintendo simplificado, por dentro e por fora.
-import { Group, CylinderGeometry, ExtrudeGeometry, Shape, escrito, textura } from "../modelo3d.js";
+// Super Nintendo (modelo americano, o mesmo vendido no Brasil), por dentro e por fora.
+import { Group, redondo, comFuros, rotulo } from "../pecas.js";
 
-const LARG = 9.4, PROF = 7.8;
+const LARG = 9.4, PROF = 9.6;
 
-function montar({ camada, por, mat, chip, capacitor, metal, ouro, bloco, placaVerde, encaixe }) {
-  const claro = () => mat("#aaa4b3"), medio = () => mat("#8b8399"), escuro = () => mat("#5b5468");
+function montar({ camada, repetir, caixa, tubo, laje, perfil, letreiro, adesivo, bandeja, blindagem, encaixe, tomada, placa, plastico, liso, metal, luz, gCaixa }) {
+  const claro = plastico("#a8a7af", .5), medio = plastico("#7f7d89", .5), escuro = plastico("#5d5a68", .55), vao = liso("#0d0c11", .9), roxo = plastico("#5b45a3", .38, .06);
 
-  // Base: bandeja aberta, com as entradas dos controles na frente
-  const base = camada(0, -2.6);
-  bloco(base, LARG, .14, PROF, medio(), 0, 0, 0);
-  bloco(base, LARG, 1, .16, medio(), 0, .14, -PROF / 2 + .08);
-  [-1, 1].forEach((l) => bloco(base, .16, 1, PROF - .32, medio(), l * (LARG / 2 - .08), .14, 0));
-  bloco(base, LARG, 1, .16, medio(), 0, .14, PROF / 2 - .08);
-  [-1.9, 1.3].forEach((x) => { bloco(base, 1.9, .62, .08, escuro(), x, .3, PROF / 2 + .02); for (let i = 0; i < 7; i++) bloco(base, .1, .1, .1, ouro(), x + (i - 3) * .22, .56, PROF / 2 + .03); });
-  [[-4, -3.2], [4, -3.2], [-4, 3.2], [4, 3.2]].forEach(([x, z]) => por(base, new CylinderGeometry(.18, .22, .6, 16), escuro(), x, .44, z));
+  // Base, com as duas entradas de controle e a luz
+  const base = camada(0, -2.7, { nome: "Base" }), f = PROF / 2;
+  bandeja(base, LARG, PROF, .3, 1.12, medio);
+  [-1.75, 1.75].forEach((x) => {
+    caixa(base, 2.5, .84, .1, escuro, x, .2, f, null, .04);
+    tomada(base, 2.1, .56, x, .34, f + .05, [-.78, -.56, -.34, -.12, .32, .54, .76].map((a) => [a, 0]), { r: .2 });
+  });
+  letreiro(base, "1", .24, "#d8d4dc", -3.3, .62, f + .015, { de: "frente" }); letreiro(base, "2", .24, "#d8d4dc", 3.3, .62, f + .015, { de: "frente" });
+  caixa(base, .3, .14, .06, luz("#ff3b26"), -4.05, .58, f + .01, null, .03);
 
   // Placa
-  const placa = camada(.62, -.5);
-  placaVerde(placa, 8.4, 6.6, 0, 0);
-  chip(placa, "CPU", 1.4, -2.6, .9, null, 1.2);
-  chip(placa, "PPU 1", 1.3, -.7, .9, "ppu", 1.1);
-  chip(placa, "PPU 2", 1.3, 1, .9, "ppu", 1.1);
-  chip(placa, "RAM", 1.3, -2.6, 2.5, null, .6);
-  chip(placa, "RAM", 1, .2, 2.5, null, .5);
+  const nivel = camada(.5, -.6, { nome: "Placa-mãe" }), p = placa(nivel, 8.4, 8.4, 0, 0, { semente: 11 });
+  encaixe(nivel, 5.4, 0, -1.5);
+  p.usar(0, -1.5, 5.8, 1.1);
+  p.chip("S-CPU", "5A22-02", 1.35, 1.35, -2.7, .5, null, 4);
+  p.chip("S-PPU1", "5C77-01", 1.25, 1.25, -.8, .5, "ppu", 4);
+  p.chip("S-PPU2", "5C78-03", 1.25, 1.25, 1, .5, "ppu", 4);
+  p.chip("WRAM", "LH68120", 1.5, .75, -2.6, 2.3); p.chip("VRAM", "32K x 8", 1.15, .55, -.5, 2.2); p.chip("VRAM", "32K x 8", 1.15, .55, 1, 2.2);
+  p.chip("CIC", "F411A", .85, .4, -3.3, -1.1);
   // Módulo de som: plaquinha blindada encaixada na placa
-  bloco(placa, 1.9, .5, 2.4, metal(), 2.95, .05, 1.6, "som");
-  bloco(placa, 1.5, .02, .7, mat("#ffffff", { map: escrito("SOM", "#e8ecef", "#26272b", 512, 240) }), 2.95, .55, 1.6, "som");
-  encaixe(placa, 5.2, 0, -1.2);
+  caixa(nivel, 1.9, .1, 3, plastico("#1f5c3a", .4), 3, .24, 1.4, "som"); caixa(nivel, 1.8, .52, 2.9, metal("#c9cdd2", .3), 3, .32, 1.4, "som", .04);
+  adesivo(nivel, 1.3, .01, .62, rotulo(400, 190, null, 0, { titulo: "SOM SHVC", faixa: .92, fundo: "#eceade", cor: "#2a2833" }), 3, .84, 1.1, "som");
+  repetir(nivel, gCaixa(.08, .012, .5, .005), liso("#2a2d33", .8), [-.6, -.36, -.12, .12, .36, .6].map((x) => [3 + x, .84, 2.2]), "som");
+  p.usar(3, 1.4, 2.1, 3.2);
   // Entrada de energia: fusível, regulador e capacitores
-  bloco(placa, .6, .5, .7, mat("#1a1b1e"), -3.7, .04, -2.9);
-  bloco(placa, .7, .22, .26, mat("#7d6f4e"), -2.6, .06, -2.75, "fusivel");
-  [-.42, .42].forEach((x) => bloco(placa, .14, .26, .3, mat("#6d7280", { metalness: .5, roughness: .4 }), -2.6 + x, .05, -2.75, "fusivel"));
-  bloco(placa, .6, .4, .22, mat("#1a1b1e"), -1.4, .1, -2.8); bloco(placa, .6, .8, .06, metal(), -1.4, .1, -2.94);
-  [[-.4, -2.7, .24, .7], [.4, -2.7, .2, .55], [1.1, -2.7, .17, .45]].forEach((c) => capacitor(placa, ...c));
-  bloco(placa, 1.3, .55, .5, metal(), 2.6, .04, -2.95);
+  tubo(nivel, .1, .62, liso("#e9e1cf", .15), -2.9, .2, -3.3, "fusivel").rotation.z = Math.PI / 2;
+  [-2.96, -3.46].forEach((x) => { const c = tubo(nivel, .125, .13, metal("#dfe2e6", .2), x, .2, -3.3, "fusivel"); c.rotation.z = Math.PI / 2; });
+  p.usar(-3.2, -3.3, 1, .5);
+  p.regulador(-1.7, -3.5);
+  [[-.6, -3.3, .28, .72], [.2, -3.3, .24, .6], [.9, -3.4, .19, .46]].forEach((c) => p.capacitor(...c)); p.capacitor(-3.6, 3.5, .16, .36, null);
+  caixa(nivel, 1.6, .5, .62, metal(), 2.6, .07, -3.6, null, .04); p.usar(2.6, -3.6, 1.8, .8);
+  p.espalhar(70);
 
   // Blindagem, com janela para o cartucho
-  const blind = camada(.8, 1.3);
-  bloco(blind, 8, .06, 3.9, metal(), 0, .8, 1.25); bloco(blind, 8, .06, 1.5, metal(), 0, .8, -2.45);
-  [-1, 1].forEach((l) => bloco(blind, 1.2, .06, 1.02, metal(), l * 3.4, .8, -1.2));
-  bloco(blind, 8, .5, .05, metal(), 0, .33, 3.2); bloco(blind, 8, .5, .05, metal(), 0, .33, -3.2);
-  [-1, 1].forEach((l) => bloco(blind, .05, .5, 6.4, metal(), l * 4, .33, 0));
-  for (let i = 0; i < 9; i++) [0.4, 2.4].forEach((z) => por(blind, new CylinderGeometry(.09, .09, .02, 14), mat("#5b616b"), -3.2 + i * .8, .87, z));
+  const blind = camada(.62, 1.9, { nome: "Blindagem" });
+  blindagem(blind, 8, 7.9, .44, [redondo(5.8, 1.1, .1, 0, -1.5), redondo(1.9, 3, .1, 2.9, 1.45)], [[-3.4, .5, 9, 3], [-3.4, 2.3, 12, 2]]);
 
-  // Tampa
-  const tampa = camada(1.14, 4), plastico = "tampa";
-  const perfil = new Shape();
-  [[3.9, 0], [3.9, .3], [3.3, .85], [-3.9, 1.05], [-3.9, 0]].forEach(([z, y], i) => (i ? perfil.lineTo(z, y) : perfil.moveTo(z, y)));
-  const corpo = new ExtrudeGeometry(perfil, { depth: LARG, bevelEnabled: false });
-  corpo.rotateY(-Math.PI / 2); corpo.translate(LARG / 2, 0, 0);
-  por(tampa, corpo, claro(), 0, 0, 0, plastico);
-  bloco(tampa, 5.8, .42, 4.1, claro(), 0, .95, -1.7, plastico);
-  [-3.1, 3.1].forEach((x) => bloco(tampa, .06, .06, 7.1, medio(), x, .97, -.3));
-  bloco(tampa, 5.1, .05, 1, mat("#17151d"), 0, 1.36, -1.2);
-  const inc = Math.atan2(.2, 7.2);
-  [[-1.55, "liga"], [1.55, "reset"]].forEach(([x, nome]) => {
-    const g = new Group(); g.position.set(x, .9, 1.35); g.rotation.x = inc; tampa.add(g);
-    bloco(g, 2.1, .06, 1.2, medio(), 0, 0, 0); bloco(g, 1.75, .26, .75, mat("#6b46b0", { roughness: .5 }), 0, .05, 0);
-    bloco(g, 1, .02, .24, mat("#ffffff", { map: escrito(nome, "#cdc6d4", "#5b5468", 512, 124) }), 0, .05, .95);
+  // Tampa: corpo baixo, bloco alto do cartucho e a faixa das chaves
+  const tampa = camada(1.12, 5.1, { nome: "Tampa" }), t = "tampa";
+  perfil(tampa, [[-f, 0], [f, 0], [f, .26], [f - .5, .62], [-f, .82]], LARG, claro, 0, 0, 0, t, .1);
+  perfil(tampa, [[-4.55, .4], [1.5, .4], [1.2, 1.1], [.6, 1.42], [-4.1, 1.42], [-4.55, 1.05]], 6.3, claro, 0, 0, 0, t, .12);
+  // Fenda do cartucho, com as duas portinhas contra poeira
+  caixa(tampa, 5.3, .03, 1.02, vao, 0, 1.4, -1.5, null, .01);
+  laje(tampa, comFuros(redondo(5.6, 1.32, .14, 0, 0), redondo(5.24, .96, .06)), .06, medio, 0, 1.4, -1.5, null, .02);
+  [-1, 1].forEach((l) => { const d = caixa(tampa, 5.2, .03, .46, escuro, 0, 1.41, -1.5 + l * .245, null, .01); d.rotation.x = l * .07; });
+  // Frisos dos dois lados
+  [-1, 1].forEach((l) => { for (let i = 0; i < 4; i++) { const m = caixa(tampa, .07, .05, 7.4, medio, l * (3.5 + i * .28), .7, -.45, t, .02); m.rotation.x = .022; } });
+  // Painel escuro com as chaves roxas e o botão de ejetar
+  const painel = new Group(); painel.position.set(0, .66, 2.95); painel.rotation.x = .045; tampa.add(painel);
+  caixa(painel, 6.3, .1, 1.95, medio, 0, 0, 0, null, .04);
+  [[-2.1, "POWER"], [2.1, "RESET"]].forEach(([x, nome], n) => {
+    caixa(painel, 1.8, .03, 1.02, vao, x, .09, -.12, null, .01);
+    const z = n ? -.12 : -.24;
+    caixa(painel, 1.68, .26, .76, roxo, x, .06, z, null, .08);
+    repetir(painel, gCaixa(1.4, .05, .05, .02), roxo, [-.2, -.07, .06, .19].map((d) => [x, .31, z + d]));
+    letreiro(painel, nome, .24, "#f0edf4", x, .1, .68, { espaco: 5 });
   });
-  bloco(tampa, 1.5, .16, .6, medio(), 0, .96, .75);
+  caixa(painel, 1.75, .06, 1.2, escuro, 0, .08, -.12, null, .02); caixa(painel, 1.6, .24, 1.04, claro, 0, .08, -.12, null, .1);
+  letreiro(painel, "EJECT", .24, "#f0edf4", 0, .1, .68, { espaco: 5 });
+  letreiro(tampa, "Super Nintendo", .42, "#4d4857", 0, 1.43, -.05, { peso: 800, espaco: 1 });
 
-  // Cartucho, com o ovo na etiqueta
-  const cart = camada(2.55, 6);
-  bloco(cart, 4.9, 2.5, .8, medio(), 0, 0, -1.2); [-2.1, 2.1].forEach((x) => bloco(cart, .7, 2.2, 1, claro(), x, 0, -1.2));
-  bloco(cart, 3.2, 1.7, .02, mat("#ffffff", { map: textura(640, 340, etiqueta) }), 0, .45, -.79);
+  // Cartucho
+  const cart = camada(2.1, 7, { nome: "Cartucho" }), z = -1.5;
+  caixa(cart, 5, 2.9, .72, plastico("#99979f", .5), 0, 0, z, null, .08);
+  [-1, 1].forEach((l) => { caixa(cart, .56, 2.7, .86, plastico("#a7a5ad", .5), l * 2.14, 0, z, null, .06); repetir(cart, gCaixa(.5, .06, .03, .01), medio, [.3, .5, .7, .9, 1.1].map((y) => [l * 2.14, y, z + .435])); });
+  caixa(cart, 3.6, .5, .06, medio, 0, .12, z + .37, null, .02);
+  adesivo(cart, 3.5, 1.95, .02, rotulo(1050, 585, "ovo", 3.2, { titulo: "SUPER MARIO WORLD", fundo: "#c42a22", cor: "#ffd93b" }), 0, .78, z + .365);
 
-  return { largo: 13, alto: 7.4, abre: 9.4, centro: 1.6, sobe: 1.5 };
-}
-
-function etiqueta(g, w, h) {
-  g.fillStyle = "#58b9f2"; g.fillRect(0, 0, w, h);
-  const bola = (x, y, rx, ry, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); };
-  bola(90, h, 190, 130, "#36a24c"); bola(560, h, 210, 100, "#2b8f43"); g.fillStyle = "#3fb54a"; g.fillRect(0, h - 50, w, 50);
-  bola(w / 2, h * .53, 84, 116, "#1a1838"); bola(w / 2, h * .53, 76, 108, "#fffdf0");
-  [[-30, -40, 22], [34, -6, 24], [-24, 44, 22], [24, 66, 16], [14, -76, 13]].forEach(([x, y, r]) => bola(w / 2 + x, h * .53 + y, r, r, "#d8402f"));
+  return { piso: [LARG, PROF], largo: 13.6, alto: 8, abre: 10.5, centro: 1.7, sobe: 2.1 };
 }
 
 export default {

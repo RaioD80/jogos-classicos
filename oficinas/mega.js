@@ -1,56 +1,74 @@
-// Mega Drive simplificado, por dentro e por fora.
-import { textura, redondo, escrito, } from "../modelo3d.js";
-import { pintarCena } from "../tela.js";
+// Mega Drive (primeiro modelo), por dentro e por fora.
+import { Group, redondo, circulo, comFuros, textura, rotulo } from "../pecas.js";
 
-function montar({ camada, mat, chip, capacitor, metal, ouro, bloco, tubo, laje, bandeja, placaVerde, blindagem, furinhos, encaixe, adesivo }) {
-  const preto = () => mat("#25252b"), fosco = () => mat("#17171b"), cinza = () => mat("#3b3b45");
+const LARG = 10.8, PROF = 8.2, XC = .7, ZC = -.55; // XC e ZC: centro do círculo da tampa
 
-  // Base, com as janelas dos controles
-  const base = camada(0, -2.6);
-  bandeja(base, 10.8, 8, 1, 1.1, preto());
-  [-3.3, -1.4].forEach((x) => bloco(base, 1.6, .62, .06, fosco(), x, .3, 3.99));
-  [[-4.3, -3], [4.3, -3], [-4.3, 2.8], [4.3, 2.8]].forEach(([x, z]) => tubo(base, .18, .5, preto(), x, .14, z, null, .22));
+// Texto impresso em volta do círculo, como no console de verdade.
+const arco = () => textura(1024, 1024, (g, w) => {
+  g.translate(w / 2, w / 2); g.fillStyle = "#ffffff"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = "600 27px Gabarito, sans-serif";
+  const escrever = (t, meio, passo) => [...t].forEach((c, i) => { g.save(); g.rotate(meio + (i - (t.length - 1) / 2) * passo); g.fillText(c, 0, -472); g.restore(); });
+  escrever("HIGH DEFINITION GRAPHICS", -.78, .0415); escrever("STEREO SOUND", .78, .0415);
+});
+
+function montar({ camada, por, repetir, caixa, tubo, laje, letreiro, adesivo, bandeja, blindagem, encaixe, nove, placa, plastico, liso, metal, ouro, luz, gCaixa, impresso }) {
+  const preto = plastico("#232227", .42), fosco = plastico("#17161a", .6, .2), grafite = plastico("#35343b", .45), vao = liso("#050506", .95), cinza = plastico("#a9a8b2", .42);
+  const BRANCO = "#dcdbe2", f = PROF / 2;
+
+  // Base, com as duas entradas de controle e a saída do fone
+  const base = camada(0, -2.8, { nome: "Base" });
+  bandeja(base, LARG, PROF, 1.1, 1.16, preto);
+  caixa(base, 4.3, .84, .06, fosco, -2.35, .2, f, null, .03);
+  [[-3.35, "CONTROL 1"], [-1.4, "CONTROL 2"]].forEach(([x, nome]) => { nove(base, x, .66, f + .03); letreiro(base, nome, .15, BRANCO, x, .29, f + .034, { de: "frente", espaco: 3 }); });
+  caixa(base, 3.4, .06, .05, plastico("#b3221f", .4), 2.6, .5, f, null, .02);
 
   // Placa
-  const placa = camada(.58, -.6);
-  placaVerde(placa, 9.4, 6.6, 0, 0);
-  encaixe(placa, 4.6, .6, -.9);
-  chip(placa, "68000", 3.1, -2.1, .7, null, .85);
-  chip(placa, "VDP", 1.4, .8, .8, "vdp", 1.3);
-  chip(placa, "VRAM", 1.1, 2.4, .5, "vdp", .5); chip(placa, "VRAM", 1.1, 2.4, 1.3, "vdp", .5);
-  chip(placa, "Z80", 1.8, -1.5, 2, null, .6); chip(placa, "SOM", 1.1, .4, 2.3, null, .5); chip(placa, "RAM", 1.3, 2.4, 2.3, null, .5);
+  const nivel = camada(.52, -.8, { nome: "Placa-mãe" }), p = placa(nivel, 9.5, 7, 0, 0, { semente: 57, verde: "#1d5a3a", claro: "#2c7a50" });
+  encaixe(nivel, 4.9, XC, -1.15); p.usar(XC, -1.15, 5.3, 1.1);
+  p.chip("MC68000P8", "16 BITS", 3.5, .95, -2.2, .55); p.chip("VDP", "315-5313", 1.5, 1.5, 1, .85, "vdp", 4);
+  p.chip("VRAM", "MB81461", 1.25, .5, 2.95, .4, "vdp"); p.chip("VRAM", "MB81461", 1.25, .5, 2.95, 1.3, "vdp");
+  p.chip("Z80", "Z0840004", 2.1, .66, -2.6, 1.85); p.chip("YM2612", "SOM FM", 1.35, .6, -.55, 2.4); p.chip("RAM", "62256", 1.5, .6, 1.2, 2.5); p.chip("RAM", "62256", 1.5, .6, 3.1, 2.5);
   // Reguladores presos ao dissipador
-  bloco(placa, 2.2, .95, .12, mat("#8b919c", { metalness: .6, roughness: .4 }), -3.3, .04, -2.9, "regulador");
-  [-3.8, -2.8].forEach((x) => { bloco(placa, .56, .5, .2, fosco(), x, .3, -2.74, "regulador"); [-.16, 0, .16].forEach((p) => bloco(placa, .05, .3, .05, metal(), x + p, .04, -2.72, "regulador")); });
-  [[-1.5, -2.7, .26, .75], [-.7, -2.7, .22, .6], [0, -2.7, .22, .6]].forEach((c) => capacitor(placa, ...c));
+  const r = "regulador", aleta = metal("#aeb3ba", .3);
+  caixa(nivel, 2.6, 1, .14, aleta, -3.1, .07, -3.05, r, .02); repetir(nivel, gCaixa(.08, 1, .42, .01), aleta, Array.from({ length: 9 }, (_, i) => [-4.3 + i * .3, .07, -3.26]), r);
+  [-3.7, -2.5].forEach((x) => p.regulador(x, -2.76)); p.usar(-3.1, -3, 2.9, 1);
+  [[-1.3, -2.8, .3, .85], [-.5, -2.85, .24, .66], [.2, -2.85, .24, .66], [.9, -2.9, .18, .46]].forEach((c) => p.capacitor(...c));
   // Volume do fone de ouvido
-  bloco(placa, .6, .32, 1.9, mat("#4a4d57"), -4.2, .04, .7, "volume"); bloco(placa, .14, .03, 1.6, fosco(), -4.2, .36, .7, "volume"); bloco(placa, .26, .42, .22, mat("#8f8f9c"), -4.2, .34, 1, "volume");
+  const v = "volume"; caixa(nivel, .66, .34, 2.1, metal("#c3c7cc", .3), -4.35, .07, .3, v, .03); caixa(nivel, .16, .03, 1.7, vao, -4.35, .41, .3, v, .005); caixa(nivel, .3, .5, .26, plastico("#e4e2e8", .4), -4.35, .36, .65, v, .04); p.usar(-4.35, .3, .8, 2.3);
   // Entradas dos controles
-  [-3.3, -1.4].forEach((x) => { bloco(placa, 1.4, .56, .6, mat("#6f757f", { metalness: .5, roughness: .4 }), x, .04, 3.2, "portas"); for (let i = 0; i < 9; i++) bloco(placa, .07, .07, .06, ouro(), x + (i % 5 - 2) * .2 + (i > 4 ? .1 : 0), i > 4 ? .2 : .38, 3.52, "portas"); });
+  [-3.35, -1.4].forEach((x) => { caixa(nivel, 1.5, .72, .62, metal("#c9cdd2", .28), x, .07, 3.3, "portas", .03); nove(nivel, x, .42, 3.6, "portas"); p.usar(x, 3.2, 1.7, .9); });
+  p.espalhar(56);
 
-  // Blindagem
-  const blind = camada(.7, 1.2);
-  blindagem(blind, 7.4, 5.6, .34, redondo(5, 1.1, .1, .6, .9 - 1.8));
-  furinhos(blind, 8, -2.8, .41, .8); furinhos(blind, 8, -2.8, .41, 1.8);
+  // Blindagem, com janela para o cartucho
+  const blind = camada(.64, 1.55, { nome: "Blindagem" });
+  blindagem(blind, 7.6, 6, .42, [redondo(5.3, 1.15, .1, XC, -1.15)], [[-3.3, .3, 23, 3], [-3.3, 1.9, 23, 2]]);
 
-  // Tampa, com o disco em volta do encaixe
-  const tampa = camada(1.1, 3.9);
-  laje(tampa, redondo(10.8, 8, 1), .8, preto(), 0, 0, 0, null, .12);
-  laje(tampa, redondo(10, 6.8, 1), .32, mat("#2c2c34"), 0, .76, -.35, null, .1);
-  tubo(tampa, 3.25, .36, fosco(), .6, 1.04, -.6, null, 3.4); tubo(tampa, 2.95, .08, cinza(), .6, 1.38, -.6); tubo(tampa, 2.6, .06, preto(), .6, 1.44, -.6);
-  bloco(tampa, 4.3, .03, .95, mat("#050506"), .6, 1.49, -.9);
-  adesivo(tampa, 1.9, .02, .42, escrito("16 BITS", "#25252b", "#ffd23f", 512, 113), .6, 1.5, .75);
-  bloco(tampa, .5, .04, 1.9, mat("#050506"), -4.1, 1.06, .4); bloco(tampa, .44, .2, .36, mat("#8f8f9c"), -4.1, 1.08, .8);
-  bloco(tampa, .9, .16, .5, mat("#c8c8d2"), -3.9, 1.06, -2.4); bloco(tampa, .8, .14, .5, mat("#b3271f"), -3.9, 1.06, 2.2);
-  bloco(tampa, 2.6, .07, .05, mat("#b3271f"), 3, .36, 4);
+  // Tampa, com o disco em volta do cartucho
+  const tampa = camada(1.16, 4.9, { nome: "Tampa" });
+  laje(tampa, redondo(LARG, PROF, 1.1), .72, preto, 0, 0, 0, null, .16);
+  laje(tampa, redondo(10, 6.9, 1), .3, preto, 0, .66, -.32, null, .13);
+  tubo(tampa, 3.42, .34, grafite, XC, .92, ZC, null, 3.52, .16); tubo(tampa, 3.05, .06, fosco, XC, 1.24, ZC, null, 3.05, .02);
+  laje(tampa, comFuros(circulo(2.72), circulo(2.6)), .05, grafite, XC, 1.28, ZC, null, .015); tubo(tampa, 2.58, .05, preto, XC, 1.28, ZC, null, 2.58, .02);
+  const volta = impresso(tampa, arco(), 6.36, 6.36, "#c9c8d0", XC, 1.306, ZC); volta.position.y = 1.306;
+  // Fenda do cartucho, com as portinhas
+  laje(tampa, comFuros(redondo(4.7, 1.3, .2), redondo(4.36, .96, .06)), .09, grafite, XC, 1.32, ZC - .6, null, .03); caixa(tampa, 4.36, .02, .96, vao, XC, 1.32, ZC - .6, null, .005);
+  [-1, 1].forEach((l) => { caixa(tampa, 4.32, .03, .45, fosco, XC, 1.335, ZC - .6 + l * .235, null, .01).rotation.x = l * .07; });
+  letreiro(tampa, "16-BIT", .74, "#d9b45a", XC, 1.335, ZC + 1.12, { peso: 800, espaco: 5, italico: true });
+  // Painel da esquerda: liga, reset e volume
+  caixa(tampa, .5, .03, 2.2, vao, -4.05, .95, .55, null, .01); caixa(tampa, .44, .22, .4, cinza, -4.05, .95, .95, null, .06); repetir(tampa, gCaixa(.36, .03, .04, .01), grafite, [-.1, 0, .1].map((d) => [-4.05, 1.16, .95 + d]));
+  repetir(tampa, gCaixa(.14, .006, .02, .002), liso(BRANCO, .6), Array.from({ length: 9 }, (_, i) => [-3.68, .957, -.35 + i * .225]));
+  letreiro(tampa, "VOLUME", .15, BRANCO, -4.05, .96, 1.82, { espaco: 3 }); letreiro(tampa, "MAX", .12, BRANCO, -3.52, .96, -.35); letreiro(tampa, "MIN", .12, BRANCO, -3.52, .96, 1.45);
+  caixa(tampa, 1, .03, .5, vao, -3.95, .95, -2.75, null, .01); caixa(tampa, .5, .2, .4, cinza, -4.15, .95, -2.75, null, .06); letreiro(tampa, "OFF    ON", .14, BRANCO, -3.95, .96, -2.32); letreiro(tampa, "POWER", .15, BRANCO, -3.95, .96, -3.16, { espaco: 3 });
+  tubo(tampa, .08, .05, luz("#ff2a1c"), -3.15, .95, -2.75);
+  caixa(tampa, .8, .16, .46, cinza, -3.95, .94, -1.35, null, .07); letreiro(tampa, "RESET", .15, BRANCO, -3.95, .96, -.92, { espaco: 3 });
+  letreiro(tampa, "MEGA DRIVE", .42, BRANCO, 3.05, .73, 3.42, { peso: 800, espaco: 4, italico: true });
 
-  // Cartucho, com o canto de cima arredondado
-  const cart = camada(2.55, 6.2);
-  bloco(cart, 4, 1.7, .72, fosco(), .6, 0, -.9); bloco(cart, 3.5, .35, .72, fosco(), .6, 1.7, -.9);
-  [-1, 1].forEach((l) => { const t = tubo(cart, .35, .72, fosco(), .6 + l * 1.65, 1.35, -.9); t.rotation.x = Math.PI / 2; });
-  adesivo(cart, 3.1, 1.45, .02, textura(640, 300, (c, w, h) => pintarCena(c, w, h, "looping", 3.75)), .6, .32, -.53);
+  // Cartucho, com os cantos de cima arredondados
+  const cart = camada(2.35, 6.7, { nome: "Cartucho" }), z = ZC - .6, corpo = redondo(4.2, 2.3, .5);
+  const m = laje(cart, corpo, .74, preto, XC, 1.15, z - .37, null, .06); m.rotation.x = Math.PI / 2; m.position.set(XC, 1.15, z - .37);
+  caixa(cart, 4.2, .7, .74, preto, XC, 0, z, null, .05); repetir(cart, gCaixa(.05, .5, .03, .01), grafite, [-1, 1].flatMap((l) => [0, 1, 2, 3].map((i) => [XC + l * (1.55 + i * .13), .1, z + .375])));
+  adesivo(cart, 3.5, 1.62, .02, rotulo(1050, 486, "looping", 3.75, { titulo: "SONIC THE HEDGEHOG", fundo: "#12357f", cor: "#ffd83d", faixa: .22 }), XC, .56, z + .375);
 
-  return { largo: 14.4, alto: 7.4, abre: 8.6, centro: 1.6, sobe: 1.6 };
+  return { piso: [LARG, PROF], largo: 14.4, alto: 7.4, abre: 10.2, centro: 1.6, sobe: 2 };
 }
 
 export default {
