@@ -1,7 +1,5 @@
 /* ---------- Página de um jogo ---------- */
 
-[hidden] { display: none !important; }
-
 .voltar { display: inline-block; padding: 10px 0; color: inherit; font-weight: 600; }
 .pagina { max-width: 1272px; margin: 0 auto; padding: 24px 16px 48px; }
 .ficha { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); overflow: hidden; border: 3px solid var(--tinta); border-radius: 14px; background: var(--creme-claro); box-shadow: 5px 6px 0 var(--tinta); }
@@ -64,6 +62,7 @@
 .tv figcaption { padding-top: 9px; color: var(--creme-claro); font-size: .95rem; font-weight: 600; line-height: 1.2; text-align: center; }
 .sem3d .tv { inset: 0 auto 0 0; width: min(var(--livre) - 64px, 560px); height: max-content; margin: auto 0 auto max(32px, (var(--livre) - 560px) / 2); padding: 26px; }
 .sem3d .tv figcaption { padding-top: 22px; }
+.sem3d ~ .roteiro .so3d { display: none; } /* textos que só valem com o modelo na tela */
 
 /* ---------- Texto por cima do cômodo ---------- */
 

@@ -20,7 +20,7 @@ function agrupar(lista) {
   lista.forEach((j) => porConsole.set(consoleDe(j), [...(porConsole.get(consoleDe(j)) ?? []), j]));
   return [...porConsole.values()].map((grupo) => {
     const principal = grupo.find((j) => CAPAS.get(j.nome)?.principal) ?? grupo[0];
-    return { principal, outros: grupo.length - 1 };
+    return { principal, outros: grupo.filter((j) => j !== principal) };
   }).sort((x, y) => x.principal.ano - y.principal.ano);
 }
 
@@ -42,6 +42,48 @@ function desenhar() {
   elJogos.replaceChildren(...grupos.map(({ principal, outros }) => criarCartao(principal, outros)));
 }
 
+// ---------- Por dentro do console ----------
+
+let consoleNaFoto = null;
+
+function mostrarPorDentro() {
+  const grupos = agrupar(jogos).filter(({ principal }) => POR_DENTRO.has(consoleDe(principal)));
+  document.getElementById("dentro").hidden = !grupos.length;
+  if (!grupos.length) return;
+  const lista = document.getElementById("dentro-lista"), foto = document.getElementById("dentro-imagem"), abrir = document.getElementById("dentro-abrir");
+  const escolher = (nome) => {
+    const { principal } = grupos.find((g) => consoleDe(g.principal) === nome), { foto: endereco, falha } = POR_DENTRO.get(nome);
+    consoleNaFoto = nome;
+    [...lista.children].forEach((b) => b.setAttribute("aria-pressed", String(b.textContent === nome)));
+    foto.src = endereco;
+    foto.alt = `${nome} aberto em cima da mesa, com as peças separadas em camadas.`;
+    document.getElementById("dentro-legenda").replaceChildren(criar("strong", "", "Defeito clássico: "), falha);
+    abrir.href = paginaDe(principal);
+    abrir.textContent = `Desmontar o ${nome}`;
+  };
+  lista.replaceChildren(...grupos.map(({ principal }) => {
+    const nome = consoleDe(principal), botao = criar("button", "", nome);
+    botao.type = "button";
+    botao.addEventListener("click", () => escolher(nome));
+    return botao;
+  }));
+  // A foto só carrega quando a faixa está perto de aparecer.
+  const nomes = grupos.map(({ principal }) => consoleDe(principal)), inicial = nomes.includes(consoleNaFoto) ? consoleNaFoto : nomes.includes("Super Nintendo") ? "Super Nintendo" : nomes[0];
+  foto.loading = "lazy";
+  escolher(inicial);
+}
+
+// ---------- Mouse nos cartões ----------
+
+// A paisagem do cartão acompanha o mouse, e a cena ganha profundidade.
+elJogos.addEventListener("pointermove", (evento) => {
+  const arte = evento.pointerType === "mouse" && evento.target.closest(".cartao")?.querySelector(".arte");
+  if (!arte) return;
+  const { left, top, width, height } = arte.getBoundingClientRect();
+  arte.style.setProperty("--px", ((evento.clientX - left) / width - .5).toFixed(2));
+  arte.style.setProperty("--py", ((evento.clientY - top) / height - .5).toFixed(2));
+});
+
 elFiltros.addEventListener("click", (evento) => {
   const botao = evento.target.closest("button");
   if (!botao) return;
@@ -59,15 +101,23 @@ async function carregar(banco) {
     avisar("Não foi possível carregar os jogos. Atualize a página para tentar de novo.");
     return;
   }
-  jogos = data;
+  receber(data);
   avisar(jogos.length ? "" : "Nenhum jogo cadastrado ainda.");
+}
+
+// A TV do topo já liga com os jogos conhecidos. Quando a lista chega, cada nome ganha a página dele.
+const tv = import("./tv.js").then(({ ligarTv }) => ligarTv()).catch((erro) => console.error("A TV do topo não ligou:", erro));
+
+function receber(lista) {
+  jogos = lista;
   desenhar();
+  mostrarPorDentro();
+  tv.then((ligada) => ligada?.listar(jogos));
 }
 
 function iniciar() {
   if (semSupabase) {
-    jogos = JOGOS_EXEMPLO;
-    desenhar();
+    receber(JOGOS_EXEMPLO);
     return;
   }
   const banco = conectar();

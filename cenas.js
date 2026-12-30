@@ -243,4 +243,68 @@ function praia({ g, ret, bola, poli, palmeira }) {
   };
 }
 
-export const CENAS = { rio, ovo, blocos, looping, reator, campo, praia };
+// Corrida em tela dividida no fim da tarde: um jogador em cima e o outro embaixo.
+function corrida({ g, ret, bola, poli }) {
+  const ALTO = 58, CEU = 23, RUA = ALTO - CEU;
+  const carro = (x, y, e, cor, luz, escuro) => { // visto de trás
+    const q = (c, a, b, w, h) => ret(c, x + a * e, y + b * e, Math.max(1, w * e), Math.max(1, h * e));
+    q("#2a2838", -18, -2, 36, 3); q("#12101c", -16, -8, 7, 8); q("#12101c", 9, -8, 7, 8);
+    q("#12101c", -11, -21, 22, 8); q(cor, -9, -21, 18, 2); q("#86b8ea", -8, -18, 16, 4);
+    q(escuro, -15, -9, 30, 6); q(cor, -16, -14, 32, 6); q(luz, -16, -14, 32, 1); q("#12101c", -12, -10, 24, 3);
+    q("#ff6a3c", -15, -12, 7, 2); q("#ff6a3c", 8, -12, 7, 2); q("#fff6e4", -4, -9, 8, 3);
+    q(escuro, -15, -19, 2, 5); q(escuro, 13, -19, 2, 5); q(luz, -17, -20, 34, 2);
+  };
+  const metade = (topo, n, t, { controle, personagem }) => {
+    g.save(); g.beginPath(); g.rect(0, topo, L, ALTO); g.clip();
+    const pos = t * (n ? 47 : 50), hor = topo + CEU, curva = Math.sin(pos * .012 + n * 1.4) * .7 + Math.sin(pos * .031) * .3;
+    const meio = (p) => 80 + curva * 58 * (1 - p) ** 2, larg = (p) => 3 + p * 62;
+    ["#3f2380", "#8a3a94", "#d9527c", "#ff8f56", "#ffc873"].forEach((c, i) => ret(c, 0, topo + i * 5, L, 5));
+    bola("#fff0ae", 100 - curva * 26, hor - 2, 11, 11); ret("#ffb45c", 88 - curva * 26, hor - 6, 24, 1); ret("#ffb45c", 88 - curva * 26, hor - 3, 24, 2);
+    for (let i = 0; i < 6; i++) { const a = ciclo(i * 42 - curva * 40 - pos * .03, 252) - 44, h = 8 + sorte(i) * 8; poli("#5a2f78", a - 24, hor, a, hor - h, a + 26, hor); poli("#7d4490", a - 24, hor, a, hor - h, a - 3, hor - h * .4, a - 8, hor); }
+    for (let y = hor; y < topo + ALTO; y++) {
+      const p = (y - hor + .6) / RUA, claro = p < .1 || Math.floor((pos + 11 / p) / 9) % 2 === 0, m = meio(p), w = larg(p);
+      ret(claro ? "#3f9a5a" : "#33864c", 0, y, L, 1); ret(claro ? "#fff6e4" : "#e0392e", m - w * 1.13, y, w * 2.26, 1); ret(claro ? "#56546c" : "#4e4c64", m - w, y, w * 2, 1); if (claro) ret("#fff6e4", m - p * 1.6, y, 1 + p * 3, 1);
+    }
+    // Palmeiras da beira da pista e um adversário, do mais longe para o mais perto
+    for (let k = 7; k > 0; k--) {
+      const i = Math.floor(pos / 26) + k, p = 11 / (i * 26 - pos); if (p > 1.1 || p < .06) continue;
+      const l = i % 2 ? 1 : -1, x = meio(p) + l * (larg(p) * 1.3 + 9 * p), y = hor + p * RUA, h = 34 * p;
+      ret("#4a2436", x, y - h, 1 + 2 * p, h); [[-9, 3], [9, 3], [-6, -2], [6, -2], [0, -3]].forEach(([a, b], j) => bola(j % 2 ? "#2f8f55" : "#1d6640", x + a * p + p, y - h + b * p, 6 * p + .6, 2.4 * p + .5));
+    }
+    const d = .34 + Math.sin(t * .35 + n * 2) * .16; carro(meio(d) + larg(d) * (n ? .45 : -.45), hor + d * RUA, d, "#f2b63c", "#ffe08a", "#b87a1c");
+    if (personagem) carro(controle ? 80 + Math.sin(t * .9 + n * 2) * 9 - curva * 8 : 80 + curva * 40, topo + ALTO - 2, .92, ...(n ? ["#2f63dc", "#7fa6ff", "#1c3f9c"] : ["#e0342c", "#ff8a72", "#9c1f20"]));
+    g.restore();
+  };
+  return (t, estado) => { metade(0, 0, t, estado); metade(62, 1, t, estado); ret("#12101c", 0, 58, L, 4); };
+}
+
+export const CENAS = { rio, ovo, blocos, looping, reator, campo, praia, corrida };
+
+// Placar clássico de cada jogo, por cima da cena. As etiquetas dos cartuchos ficam sem ele.
+const numero = (v, casas) => String(Math.floor(v)).padStart(casas, "0");
+const coracoes = ["rr.rr", "rrrrr", "rrrrr", ".rrr.", "..r.."];
+export const PLACARES = {
+  rio: ({ escrever }, t) => escrever(numero(1380 + Math.floor(t / 1.5) * 60, 4), 9, 106, "#f3d03e", 2),
+  blocos: ({ contorno, ret }, t) => {
+    contorno(numero(3200 + Math.floor(t / 2) * 200, 6), 7, 6, "#ffffff"); ret("#7a4a08", 46, 5, 4, 7); ret("#ffc52e", 46, 5, 3, 6); contorno("X" + numero(12 + t / 3, 2), 52, 6, "#ffffff"); contorno("WORLD 1-1", 76, 6, "#ffffff"); contorno("TIME " + numero(Math.max(0, 312 - t * 2.4), 3), 122, 6, "#ffffff");
+  },
+  ovo: ({ contorno, ret, figura }, t) => {
+    contorno("LIVES", 7, 6, "#ff8a72"); contorno("X05", 7, 13, "#ffffff"); contorno("TIME", 100, 6, "#ffe04a"); contorno(numero(Math.max(0, 285 - t * 1.6), 3), 100, 13, "#ffe04a"); ret("#7a4a08", 124, 5, 4, 7); ret("#ffc52e", 124, 5, 3, 6); contorno("X" + numero(34 + t / 2.5, 2), 131, 6, "#ffffff"); contorno(numero(12400 + Math.floor(t / 2.5) * 100, 7), 124, 13, "#ffffff");
+    // Quadro do item reservado
+    ret("#1c3a8a", 69, 4, 22, 20); ret("#fffdf0", 70, 5, 20, 18); ret("#4f9bf0", 72, 7, 16, 14); figura(["..kkkk..", ".krwwrk.", "krrwwrrk", "kwrrrrwk", "kkkkkkkk", ".kwkwwk.", "..kkkk.."], 72, 7, 2);
+  },
+  looping: ({ contorno }, t) => { [["SCORE", numero(1200 + Math.floor(t / 1.8) * 100, 1)], ["TIME", `${Math.floor(t / 60)}:${numero(t % 60, 2)}`], ["RINGS", numero(23 + t / 1.4, 1)]].forEach(([nome, v], i) => { contorno(nome, 7, 6 + i * 9, "#ffe04a"); contorno(v, 32, 6 + i * 9, "#ffffff"); }); },
+  campo: ({ contorno, ret, figura, bola, poli }, t) => {
+    [0, 1, 2, 3, 4].forEach((i) => { ret("#5a1420", 6 + i * 9, 6, 7, 6); figura(coracoes, 7 + i * 9, 6, 1, 1); }); ret("#0c2a14", 6, 15, 32, 4); ret("#4fe06a", 7, 16, 24, 2);
+    poli("#0c3a1c", 7, 108, 10, 105, 13, 108, 13, 113, 10, 116, 7, 113); poli("#4fe07a", 8, 109, 10, 107, 12, 109, 12, 113, 10, 115, 8, 113); contorno(numero(48 + t / 4, 3), 16, 108, "#ffffff");
+    [["#2f9e4f", 104, 11, 5], ["#2f6fe4", 119, 13, 6], ["#ffc52e", 134, 14, 4], ["#ffc52e", 142, 10, 4], ["#ffc52e", 150, 14, 4]].forEach(([c, x, y, r]) => { bola("#14101a", x, y, r + 1, r + 1); bola(c, x, y, r, r); });
+  },
+  praia: ({ contorno, ret, bola, poli }, t) => {
+    contorno("18:" + numero(47 + t / 8, 2), 124, 6, "#fff6e4"); ret("#14101a", 104, 14, 50, 5); ret("#c8302c", 105, 15, 44, 3); contorno("$" + numero(12500 + Math.floor(t / 3) * 250, 8), 117, 22, "#4fc06a");
+    [0, 1, 2, 3, 4, 5].forEach((i) => { const x = 118 + i * 7, c = i > 3 ? "#ffd23f" : "#3a2f4a"; poli(c, x, 31, x + 1.4, 34, x + 4, 34.4, x + 2, 36, x + 2.6, 39, x, 37.4, x - 2.6, 39, x - 2, 36, x - 4, 34.4, x - 1.4, 34); });
+    bola("#14101a", 21, 99, 16, 16); bola("#8a8f7a", 21, 99, 14.5, 14.5); ret("#5a6050", 7, 97, 28, 4); ret("#5a6050", 19 + Math.sin(t * .5) * 6, 86, 4, 26); poli("#ffffff", 21, 94, 25, 102, 21, 100, 17, 102);
+  },
+  corrida: ({ contorno, ret }, t) => {
+    [[0, "1ST", 214], [62, "2ND", 209]].forEach(([y, lugar, v], i) => { contorno(lugar, 5, y + 5, i ? "#c9d8f5" : "#ffe04a", 2); contorno(numero(v + Math.sin(t * .7 + i) * 6, 3) + " KM", 5, y + 19, "#ffffff"); contorno("LAP 2/3", 127, y + 5, "#ffffff"); [0, 1, 2].forEach((n) => { ret("#12101c", 131 + n * 8, y + 13, 6, 9); ret(n < 2 ? "#4fd0ff" : "#4a4a5e", 132 + n * 8, y + 14, 4, 7); }); });
+  },
+};

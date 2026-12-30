@@ -8,7 +8,7 @@ const el = (id) => document.getElementById(id);
 const novo = (tag, texto) => Object.assign(document.createElement(tag), { textContent: texto });
 const limitar = (v) => Math.min(1, Math.max(0, v));
 
-export async function abrirOficina(oficina, nomeConsole, cena) {
+export async function abrirOficina(oficina, nomeConsole, cena, etiqueta) {
   el("oficina-nome").textContent = nomeConsole;
   el("oficina-sobre").textContent = oficina.sobre;
   el("oficina-ficha").append(...oficina.ficha.flatMap(([nome, valor]) => [novo("dt", nome), novo("dd", valor)]));
@@ -75,6 +75,7 @@ export async function abrirOficina(oficina, nomeConsole, cena) {
     if ((montado || perto || atual) && aberto.getBoundingClientRect().top > innerHeight * .95) { escolher(null); return; }
     modelo?.chegar(montado ? 0 : atual || perto ? 1 : chegou(sobre));
     modelo?.abrir(montado ? 0 : atual || perto ? 1 : chegou(aberto));
+    modelo?.apontar();
   }
   addEventListener("scroll", rolar, { passive: true });
   addEventListener("resize", () => { rolar(); modelo?.enquadrar(); });
@@ -99,7 +100,7 @@ export async function abrirOficina(oficina, nomeConsole, cena) {
     await Promise.race([Promise.allSettled(fontes), new Promise((ok) => setTimeout(ok, 2500))]);
     canvas.hidden = false;
     modelo = criarModelo(canvas, oficina, {
-      tv: el("tela"), etiquetas: el("etiquetas"), letreiro: el("letreiro"),
+      tv: el("tela"), etiquetas: el("etiquetas"), letreiro: el("letreiro"), etiqueta,
       painel: () => (estreita.matches ? 0 : canvas.getBoundingClientRect().right - el("roteiro").getBoundingClientRect().left + 16),
       aoEscolher: (nome) => { atual = null; montado = false; perto = nome; atualizar(); voltar.focus({ preventScroll: true }); },
       aoTocar: (peca) => {

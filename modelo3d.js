@@ -7,12 +7,13 @@ import {
   CustomBlending, SrcAlphaFactor, OneMinusSrcAlphaFactor, OneFactor, ZeroFactor, BackSide, Raycaster, Vector2, Vector3, Box3, Color,
 } from "./lib/three.js";
 import { criarKit, contato } from "./pecas.js";
+import { criarMedia } from "./tela.js";
 
 const suave = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
 const mais = (a, b, v) => a + (b - a) * v;
 
 // Sala usada só nos reflexos, com as cores do cômodo.
-function reflexos(renderer, { parede = "#ece6dc", mesa = "#caa775", teto = "#fffaf2", lado = "#fff6ea", outro = "#d5e4ff" } = {}) {
+export function reflexos(renderer, { parede = "#ece6dc", mesa = "#caa775", teto = "#fffaf2", lado = "#fff6ea", outro = "#d5e4ff" } = {}) {
   const sala = new Scene();
   const painel = (w, h, d, x, y, z, cor, forca, extra) => {
     const m = new Mesh(new BoxGeometry(w, h, d), new MeshBasicMaterial({ color: new Color(cor).multiplyScalar(forca), ...extra }));
@@ -78,7 +79,8 @@ function criarLente(renderer) {
     fragmentShader: `varying vec2 u; uniform sampler2D cor, borrado; uniform vec2 passo; uniform float sombra, luz; ${DISTANCIA}
       void main() {
         vec4 b = (texture2D(borrado, u + passo * vec2(.7, .3)) + texture2D(borrado, u + passo * vec2(-.3, .7)) + texture2D(borrado, u - passo * vec2(.7, .3)) + texture2D(borrado, u + passo * vec2(.3, -.7))) / 4., n = texture2D(cor, u); float c = borrao(u, n.a);
-        vec3 f = mix(n.rgb, b.rgb, smoothstep(.04, .3, c) * smoothstep(0., .5, b.a / max(c, .001)));
+        vec3 nitido = mix(n.rgb, min(n.rgb, b.rgb * 1.4 + .03), smoothstep(.02, .1, c)); // sem pontinhos claros na borda do que está desfocado
+        vec3 f = mix(nitido, b.rgb, smoothstep(.04, .3, c) * smoothstep(0., .5, b.a / max(c, .001)));
         vec2 q = u - .5; f *= luz * (1. - dot(q, q) * sombra);
         gl_FragColor = vec4(f, 1.);
         #include <tonemapping_fragment>
@@ -113,9 +115,10 @@ function criarLente(renderer) {
  * saida (tomada do cabo da TV, atrás) e porta (tomada do controle, na frente).
  * comodo(kit, tela) monta o ambiente e devolve as luzes, a vista e o caminho dos cabos.
  * tv: canvas com a animação do jogo. painel(): largura, em pixels, coberta pelo texto à direita.
+ * etiqueta: jogo impresso no cartucho, quando não é o jogo principal do console.
  * etiquetas: lista onde entram os nomes das camadas. letreiro: aviso que aponta para a peça escolhida.
  */
-export function criarModelo(canvas, { montar, comodo }, { tv, aoTocar, aoEscolher, etiquetas, letreiro, painel = () => 0 }) {
+export function criarModelo(canvas, { montar, comodo }, { tv, aoTocar, aoEscolher, etiquetas, letreiro, etiqueta, painel = () => 0 }) {
   const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
   renderer.toneMapping = NeutralToneMapping;
   renderer.shadowMap.enabled = true;
@@ -141,12 +144,12 @@ export function criarModelo(canvas, { montar, comodo }, { tv, aoTocar, aoEscolhe
   sol.position.copy(solDe); cena.add(sol, sol.target);
   (sala.pontos ?? []).forEach(([cor, forca, x, y, z, alcance]) => { const p = new PointLight(cor, forca, alcance, 1.7); p.position.set(x, y, z); cena.add(p); });
   // A TV ilumina a mesa com a cor média da imagem.
-  const brilhoTv = new PointLight("#ffffff", 0, 34, 1.5), amostra = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  const brilhoTv = new PointLight("#ffffff", 0, 34, 1.5), corMedia = criarMedia();
   brilhoTv.position.set(...sala.tv.frente); cena.add(brilhoTv);
 
   // ---------- Console ----------
   const modelo = new Group(); cena.add(modelo);
-  const kit = criarKit(modelo), medidas = montar(kit), { camadas, alvos } = kit;
+  const kit = criarKit(modelo), medidas = montar(kit, etiqueta), { camadas, alvos } = kit;
   kit.fundir();
 
   const mancha = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ map: contato(), transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -4 }));
@@ -269,9 +272,11 @@ export function criarModelo(canvas, { montar, comodo }, { tv, aoTocar, aoEscolhe
     const livre = largura - painel(), w = letreiro.offsetWidth, h = letreiro.offsetHeight, topo = letreiro.offsetTop, traco = letreiro.lastElementChild;
     if (destaque) ponto.set(foco.x, caixaPeca.max.y, foco.z).project(camera); else ponto.set(0, 0, 0);
     const x = (ponto.x + 1) / 2 * largura, y = (1 - ponto.y) / 2 * altura, esq = Math.max(12, Math.min(livre - w - 12, x - w * .5));
-    letreiro.style.transform = `translateX(${(destaque ? esq : 20).toFixed(1)}px)`;
-    traco.hidden = !destaque || y - topo - h < 10;
-    traco.style.left = `${Math.max(16, Math.min(w - 22, x - esq)).toFixed(1)}px`; traco.style.height = `${Math.max(0, y - topo - h).toFixed(1)}px`;
+    // No fim da página o rodapé empurra a cena para cima: o letreiro desce junto para continuar na tela, sem passar da peça.
+    const espaco = Math.max(0, y - topo - h), desce = Math.min(Math.max(0, -canvas.getBoundingClientRect().top), destaque ? Math.max(0, espaco - 14) : altura - topo - h);
+    letreiro.style.transform = `translate(${(destaque ? esq : 20).toFixed(1)}px, ${desce.toFixed(1)}px)`;
+    traco.hidden = !destaque || espaco < 10;
+    traco.style.left = `${Math.max(16, Math.min(w - 22, x - esq)).toFixed(1)}px`; traco.style.height = `${(espaco - desce).toFixed(1)}px`;
   }
 
   // Cada etiqueta fica à esquerda, na altura da camada, com um traço até ela.
@@ -315,8 +320,7 @@ export function criarModelo(canvas, { montar, comodo }, { tv, aoTocar, aoEscolhe
 
   function acenderTv() {
     imagemTv.needsUpdate = true;
-    amostra.drawImage(tv, 0, 0, 1, 1);
-    const [r, g, b] = amostra.getImageData(0, 0, 1, 1).data;
+    const [r, g, b] = corMedia(tv);
     brilhoTv.color.setRGB(r / 255, g / 255, b / 255, SRGBColorSpace); brilhoTv.intensity = sala.tv.brilho ?? 120;
   }
 
@@ -374,6 +378,6 @@ export function criarModelo(canvas, { montar, comodo }, { tv, aoTocar, aoEscolhe
     aproximar: (nome) => { perto = camadas.find((c) => c.nome === nome) ?? null; mexeu = true; },
     // Avisa que o canvas da TV tem uma imagem nova.
     trocarImagem: () => { tvNova = true; },
-    enquadrar: () => { mexeu = true; },
+    enquadrar: () => { mexeu = true; }, apontar,
   };
 }

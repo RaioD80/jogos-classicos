@@ -219,9 +219,6 @@ function mobilia(k) {
     k.cabo(g, Array.from({ length: 90 }, (_, i) => { const t = i / 89, a = i * 1.1; return [-3.6 - Math.sin(t * 3.1) * 1.6 + Math.cos(a) * .24, 3 - t * 2.8 + Math.sin(t * 3.14) * -.4 + .25, -1.2 + t * 2.6 + Math.sin(a) * .24]; }), .08, escuro);
     encostar(pai, 7.4, 6.6, x, z, giro); return g;
   };
-  // Capas de disco de vinil encostadas na parede. capas: [cor de fundo, cor do desenho, cor do detalhe].
-  const vinis = (pai, x, z, giro, capas, lado = 9.5) => { const g = grupo(pai, x, 0, z, giro); capas.forEach(([f, a, b], i) => { const c = grupo(g, i * 1.5, 0, i * .5, -i * .05); c.rotation.x = -.16; caixa(c, lado, lado, .22, liso(f, .5), 0, 0, 0, null, .02);
-    chapa(c, lado, lado, mapa(impressao(256, 256, (k2, w) => { k2.fillStyle = f; k2.fillRect(0, 0, w, w); if (i % 2) { for (let r = 5; r > 0; r--) { k2.fillStyle = r % 2 ? a : b; k2.beginPath(); k2.arc(w / 2, w * .58, r * 20, 0, 7); k2.fill(); } } else { k2.lineWidth = 20; [a, b, a].forEach((q, j) => { k2.strokeStyle = q; k2.beginPath(); for (let u = 0; u <= w; u += 8) k2.lineTo(u, w * (.42 + j * .15) + Math.sin(u / 34) * 24); k2.stroke(); }); } }), .5), 0, lado / 2, .12); }); encostar(pai, lado + 2, 2.6, x + 1, z, giro); };
   // Cartuchos soltos na mesa. lista: [x, z, giro, y].
   const cartuchos = (pai, w, h, d, cor, map, lista) => lista.forEach(([x, z, giro, y = 0]) => { const g = grupo(pai, x, y, z, giro); caixa(g, w, h, d, plastico(cor, .45), 0, 0, 0, null, .1); chapa(g, w * .8, d * .66, map[lista.findIndex((l) => l[0] === x && l[1] === z) % map.length], 0, h + .006, d * .08, { rx: -Math.PI / 2 }); if (!y) encostar(pai, w, d, x, z, giro); });
   const selo = (titulo, fundo, cor, enfeite) => mapa(impressao(360, 300, (g, w, h) => { g.fillStyle = fundo; g.fillRect(0, 0, w, h); enfeite(g, w, h); g.fillStyle = "#000000a0"; g.fillRect(0, 0, w, 74); escrever(g, titulo, w / 2, 40, w * .86, 52, cor); }), .4);
@@ -260,8 +257,6 @@ function mobilia(k) {
   // Prancha de skate encostada na parede.
   const skate = (pai, x, z, giro, map) => { const g = grupo(pai, x, 0, z, giro); g.rotation.x = -.2; const q = laje(g, redondo(4.3, 19, 2.1), .3, plastico("#c99a62", .6), 0, 10, 0, null, .06); q.rotation.x = Math.PI / 2; const d = laje(g, redondo(4.25, 18.9, 2.08), .02, mapa(map, .4), 0, 10, .3, null, 0); map.wrapS = map.wrapT = RepeatWrapping; map.repeat.set(1 / 4.3, 1 / 19); map.offset.set(.5, .5); d.rotation.x = Math.PI / 2;
     [4.4, 15.6].forEach((y) => { caixa(g, 2.6, .5, .8, metal("#b9bec6", .3), 0, y, .7, null, .08); [-1, 1].forEach((l) => { const r = tubo(g, .72, .8, plastico("#f2e9d2", .4), l * 1.5 + .4, y + .25, 1.1, null, .72, .14); r.rotation.z = Math.PI / 2; }); }); };
-  const persiana = (pai, w, h, x, y, z, cor = "#efe9da") => { const n = Math.floor(h / .85); repetir(pai, gCaixa(w, .06, .8, .02), plastico(cor, .5, .02), Array.from({ length: n }, (_, i) => [x, y + h - i * .85, z, 0, .5])); [-w * .3, w * .3].forEach((a) => tubo(pai, .035, h, liso("#d9d2c0", .8), x + a, y, z + .3)); caixa(pai, w + .4, .7, 1, plastico(cor, .5, .02), x, y + h, z, null, .1); };
-
   // Videocassete com o relógio piscando sem hora certa, e as fitas de vídeo.
   const videocassete = (pai, x, y, z, w, giro = 0) => {
     const g = grupo(pai, x, y, z, giro), m = plastico("#1d1d21", .42), P = 11; caixa(g, w, 2.7, P, m, 0, .2, -P / 2, null, .14); [-1, 1].forEach((a) => [-1, 1].forEach((b) => tubo(g, .5, .22, borrachaPreta(), a * (w / 2 - 1.4), 0, -P / 2 + b * 4)));
@@ -273,10 +268,6 @@ function mobilia(k) {
   const vhs = (pai, x, z, giro, lista) => { const g = grupo(pai, x, 0, z, giro); let y = 0; lista.forEach(([titulo, faixa, torto]) => { const f = grupo(g, 0, y, 0, torto); caixa(f, 7.9, 1.05, 4.4, plastico("#1b1b1e", .45), 0, 0, 0, null, .06); chapa(f, 6.2, .74, mapa(impressao(620, 74, (c, w, h) => { c.fillStyle = "#f6f1e2"; c.fillRect(0, 0, w, h); c.fillStyle = faixa; c.fillRect(0, 0, 40, h); c.fillRect(w - 14, 0, 14, h); escrever(c, titulo, w / 2 + 10, h / 2 + 3, w * .8, 50, "#24346e", 700); }), .8), 0, .52, 2.21); y += 1.05; }); encostar(pai, 7.9, 4.6, x, z, giro); return y; };
   const torreCds = (pai, x, z, giro, cores) => { const g = grupo(pai, x, 0, z, giro), m = plastico("#17171a", .4), h = cores.length * .62 + 1; caixa(g, 6.6, .5, 6, m, 0, 0, 0, null, .12); [-1, 1].forEach((l) => caixa(g, .35, h, 5.4, m, l * 3.05, .4, 0, null, .08)); caixa(g, 6.4, .4, 5.4, m, 0, h + .2, 0, null, .1);
     cores.forEach(([cor, titulo], i) => { caixa(g, 5.6, .46, 5.2, liso("#2b2d33", .15), 0, .75 + i * .62, .1, null, .03); caixa(g, 5.3, .38, .03, liso(cor, .3), 0, .79 + i * .62, 2.71, null, .01); if (titulo) k.letreiro(g, titulo, .32, "#ffffff", 0, .98 + i * .62, 2.732, { de: "frente", espaco: 2 }); }); encostar(pai, 6.6, 6, x, z, giro); };
-  // Luminária de lava.
-  const lava = (pai, x, z, { cor = "#ff4fa0", vidroCor = "#7a1f6a", t = 1 } = {}) => { const g = grupo(pai, x, 0, z, 0, t), n = metal("#c9ced6", .25); torno(g, [[0, 0], [1.9, 0], [1.9, .2], [.95, 2.6], [1.5, 3.6], [1.5, 3.8], [0, 3.8]], n);
-    const v = torno(g, [[1.4, 3.8], [1.95, 5.4], [1.8, 8], [1.25, 11], [.95, 12]], new MeshStandardMaterial({ color: vidroCor, emissive: vidroCor, emissiveIntensity: .9, transparent: true, opacity: .62, roughness: .08, depthWrite: false })); v.castShadow = false; torno(g, [[1, 12], [1.05, 12.2], [.7, 13.6], [0, 13.7]], n);
-    [[0, 4.6, 1.05, .8], [.2, 6.6, .72, 1.3], [-.35, 8.4, .5, 1.1], [.15, 10, .42, 1.4], [0, 11.2, .55, .6]].forEach(([a, b, r, e]) => { const p = por(g, new SphereGeometry(r, 24, 18), luz(cor, 1.5), a, b, 0); p.scale.y = e; p.castShadow = false; }); encostar(pai, 4 * t, 4 * t, x, z); };
   const caneca = (pai, x, z, giro, cor, dentro = "#2b1608") => { const g = grupo(pai, x, 0, z, giro), m = plastico(cor, .2, .01); torno(g, [[0, 0], [1.15, 0], [1.3, .15], [1.3, 2.9], [1.24, 2.98], [1.14, 2.9], [1.12, 2.3]], m).material.side = DoubleSide; tubo(g, 1.14, .05, liso(dentro, .08), 0, 2.3, 0); const a = por(g, new TorusGeometry(.78, .17, 12, 30, Math.PI * 1.1), m, 1.22, 1.5, 0); a.rotation.z = -Math.PI * .55; encostar(pai, 2.7, 2.7, x, z); };
   // Tigela de pipoca. Cada grão estourado junta algumas bolinhas.
   const pipoca = (pai, x, z, cor = "#d8302a") => {
@@ -303,7 +294,7 @@ function mobilia(k) {
       repetir(g, petala, plastico(cor, .55, .02), Array.from({ length: 7 }, (_, j) => [0, 0, 0, j / 7 * 6.28, 0, .25])); por(g, new SphereGeometry(.26, 14, 10), plastico("#ffd23f", .6), 0, .1, 0); k.cabo(pai, [[x, y - .4, z], [x + Math.cos(ang) * d * .5, y + h * .55, z + Math.sin(ang) * d * .5], [fx, y + h, fz]], .06, folha); }); };
   // Controle remoto da TV.
   const remoto = (pai, x, z, giro) => { const g = grupo(pai, x, 0, z, giro); caixa(g, 2.3, .85, 8.2, plastico("#1f1f23", .45), 0, 0, 0, null, .22); repetir(g, gCaixa(.46, .14, .32, .06), plastico("#8a8d96", .4), Array.from({ length: 21 }, (_, i) => [(i % 3 - 1) * .66, .82, -1.9 + Math.floor(i / 3) * .62])); caixa(g, .56, .16, .36, plastico("#d8302a", .3), -.66, .82, -3.2, null, .07); caixa(g, .56, .16, 1, plastico("#4f7fc9", .3), .66, .82, 3, null, .1); caixa(g, .56, .16, 1, plastico("#4f7fc9", .3), -.66, .82, 3, null, .1); encostar(pai, 2.4, 8.2, x, z, giro); };
-  return { ...k, mapa, acesa, grupo, seletor, flores, remoto, chapa, bloco, encostar, parede, mesa, quadro, janela, cortina, televisor, grade, plugues, luminaria, livros, lapis, folhagem, vaso, relogio, torno, deitado, abajur, antena, croche, telefone, vinis, cartuchos, selo, blocos, robo, gudes, caderno, radio, fitas, cubo, skate, persiana, videocassete, vhs, torreCds, lava, caneca, pipoca, copo, garrafa, celular, dvds, pinoCds, mundo, controle };
+  return { ...k, mapa, acesa, grupo, seletor, flores, remoto, chapa, bloco, encostar, parede, mesa, quadro, janela, cortina, televisor, grade, plugues, luminaria, livros, lapis, folhagem, vaso, relogio, torno, deitado, abajur, antena, croche, telefone, cartuchos, selo, blocos, robo, gudes, caderno, radio, fitas, cubo, skate, videocassete, vhs, torreCds, caneca, pipoca, copo, garrafa, celular, dvds, pinoCds, mundo, controle };
 }
 
 // ---------- Desenhos ----------
@@ -493,7 +484,7 @@ function quartoRadical(kit, tela) {
   [[-7.6, 13.3, "#ffd23f"], [7.8, 12.9, "#f0559c"]].forEach(([x, y, cor]) => { const a = k.deitado(k.tubo(t, .75, .03, liso(cor, .35), x * .98, y + .2, 0)); a.scale.setScalar(1); k.letreiro(t, x < 0 ? "90" : "OK", .62, "#1a1330", x * .98, y + .2, .036, { de: "frente", peso: 800 }); });
   // Som, fitas, cubo e skate
   const som = k.grupo(c, 0, 0, 0); k.radio(som, 0, 0, 0); som.position.set(-11.4, 0, -10.6); som.rotation.y = .3; som.scale.setScalar(.82);
-  k.fitas(c, [[-11.4, .6, .35, 0, "#f0559c", "Mix do verão"], [-11.1, .5, .12, .52, "#ffd23f", "Rock 91"], [-8.4, 4.4, -.4, 0, "#2aa39a", "Gravadas do rádio"]]);
+  k.fitas(c, [[-11.4, .6, .35, 0, "#f0559c", "Mix do verão"], [-11.1, .5, .12, .52, "#ffd23f", "Rock 91"], [-10.2, 4.7, -.3, 0, "#2aa39a", "Gravadas do rádio"]]);
   k.cubo(c, 12.2, -3.6, .5); k.skate(c, 18.4, -20.4, -.1, impressao(256, 1024, (g, w, h) => { g.fillStyle = "#1a1330"; g.fillRect(0, 0, w, h); [["#f0559c", 0], ["#ffd23f", 60], ["#2aa39a", 120]].forEach(([q, d]) => { g.fillStyle = q; g.beginPath(); g.moveTo(0, 240 + d * 2); g.lineTo(w, 120 + d * 2); g.lineTo(w, 190 + d * 2); g.lineTo(0, 310 + d * 2); g.fill(); }); g.save(); g.translate(w / 2, 700); g.rotate(-Math.PI / 2); escrever(g, "RADICAL", 0, 0, 420, 150, "#ffffff"); g.restore(); }));
   const fio = k.controle(c, CONTROLES.mega, 7.6, 7.8, -.24, .82, [.5, 1.7]);
   return {
@@ -586,4 +577,6 @@ function quartoDoisMil(kit, tela) {
   };
 }
 
+// A cena do topo da página inicial (arte/topo.js) usa os mesmos móveis.
+export { mobilia, tabuas, pintura, cidade, cartazRobo };
 export const COMODOS = { atari: salaDeCasa, nes: quartoDeCrianca, mega: quartoRadical, snes: quartoNoite, ps1: salaDeMadrugada, n64: salaDoAmigo, ps2: quartoDoisMil };

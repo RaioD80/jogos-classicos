@@ -50,40 +50,61 @@ function icone(nome) {
   return svg;
 }
 
-// Fundo colorido com a arte do jogo. A imagem cadastrada no banco vale mais que a do site.
-function criarArte(jogo) {
+// Uma camada da arte. larga: imagem usada quando o cartão ocupa duas colunas.
+function criarCamada(classe, endereco, larga) {
+  const quadro = criar("picture", classe), img = criar("img");
+  if (larga) {
+    const fonte = criar("source");
+    fonte.media = "(min-width: 620px)";
+    fonte.srcset = larga;
+    quadro.append(fonte);
+  }
+  img.alt = "";
+  img.loading = "lazy";
+  img.src = endereco;
+  quadro.append(img);
+  return quadro;
+}
+
+// Arte do jogo em duas camadas. A imagem cadastrada no banco vale mais que a do site.
+function criarArte(jogo, dupla) {
   const capa = CAPAS.get(jogo.nome);
   const arte = criar("div", "arte");
   const cor = capa?.cor ?? jogo.consoles?.cor;
   if (cor) arte.style.setProperty("--cor", cor);
   const endereco = jogo.imagem_url || capa?.imagem;
-  if (endereco) {
-    const img = criar("img");
-    img.alt = "";
-    img.width = img.height = 792;
-    if (jogo.imagem_url) img.className = "foto";
-    img.onerror = () => img.replaceWith(icone("controle"));
-    img.src = endereco;
-    arte.append(img);
-  } else {
+  if (!endereco) {
     arte.append(icone("controle"));
+    return arte;
   }
+  if (!jogo.imagem_url && capa.fundo) arte.append(criarCamada("fundo", capa.fundo, dupla?.fundo));
+  const frente = criarCamada("frente", endereco, dupla?.imagem);
+  frente.lastChild.onerror = () => frente.replaceWith(icone("controle"));
+  arte.append(frente);
   return arte;
 }
 
 const consoleDe = (jogo) => jogo.consoles?.nome ?? "Console não informado";
+const paginaDe = (jogo) => `jogo.html?id=${encodeURIComponent(jogo.id)}`;
+const contarJogos = (n) => (n === 1 ? "+1 jogo" : `+${n} jogos`);
 
-// outros: quantos jogos do mesmo console estão dentro da página deste.
-function criarCartao(jogo, outros = 0) {
+// outros: jogos do mesmo console, que ficam dentro da página deste.
+function criarCartao(jogo, outros = []) {
   const cartao = criar("article", "cartao");
+  const par = DUPLAS.get(consoleDe(jogo)), parceiro = par?.jogos[0] === jogo.nome && !jogo.imagem_url && outros.find((j) => j.nome === par.jogos[1]);
 
-  const arte = criarArte(jogo);
+  const arte = criarArte(jogo, parceiro && par);
   arte.append(criar("p", "ano", jogo.ano));
-  if (outros) arte.append(criar("p", "ano mais", outros === 1 ? "+1 jogo" : `+${outros} jogos`));
+  if (parceiro) {
+    // No cartão largo, o ano do segundo jogo fica em cima dele. Na tela estreita, a imagem é a de um jogo só.
+    cartao.classList.add("largo");
+    arte.append(criar("p", "ano ano-direita so-largo", outros.length === 1 ? parceiro.ano : contarJogos(outros.length)));
+  }
+  if (outros.length) arte.append(criar("p", `ano ano-direita mais${parceiro ? " so-estreito" : ""}`, contarJogos(outros.length)));
 
   const titulo = criar("h2");
-  const link = criar("a", "", jogo.nome);
-  link.href = `jogo.html?id=${encodeURIComponent(jogo.id)}`;
+  const link = criar("a", "", parceiro ? `${jogo.nome} e ${parceiro.nome}` : jogo.nome);
+  link.href = paginaDe(jogo);
   titulo.append(link);
 
   const console = criar("p", "console");

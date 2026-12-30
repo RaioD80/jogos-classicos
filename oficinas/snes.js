@@ -4,7 +4,8 @@ import { COMODOS } from "../comodos.js";
 
 const LARG = 9.4, PROF = 9.6;
 
-function montar({ camada, repetir, caixa, tubo, laje, perfil, letreiro, adesivo, bandeja, blindagem, encaixe, tomada, placa, plastico, liso, metal, luz, gCaixa }) {
+// etiqueta: outro jogo no cartucho, com cena, titulo, fundo e cor.
+function montar({ camada, repetir, caixa, tubo, laje, perfil, letreiro, adesivo, bandeja, blindagem, encaixe, tomada, placa, plastico, liso, metal, luz, gCaixa }, { cena = "ovo", titulo = "SUPER MARIO WORLD", fundo = "#c42a22", cor = "#ffd93b" } = {}) {
   const claro = plastico("#a8a7af", .5), medio = plastico("#7f7d89", .5), escuro = plastico("#5d5a68", .55), vao = liso("#0d0c11", .9), roxo = plastico("#5b45a3", .38, .06);
 
   // Base, com as duas entradas de controle e a luz
@@ -73,7 +74,7 @@ function montar({ camada, repetir, caixa, tubo, laje, perfil, letreiro, adesivo,
   caixa(cart, 5, 2.9, .72, plastico("#99979f", .5), 0, 0, z, null, .08);
   [-1, 1].forEach((l) => { caixa(cart, .56, 2.7, .86, plastico("#a7a5ad", .5), l * 2.14, 0, z, null, .06); repetir(cart, gCaixa(.5, .06, .03, .01), medio, [.3, .5, .7, .9, 1.1].map((y) => [l * 2.14, y, z + .435])); });
   caixa(cart, 3.6, .5, .06, medio, 0, .12, z + .37, null, .02);
-  adesivo(cart, 3.5, 1.95, .02, rotulo(1050, 585, "ovo", 3.2, { titulo: "SUPER MARIO WORLD", fundo: "#c42a22", cor: "#ffd93b" }), 0, .78, z + .365);
+  adesivo(cart, 3.5, 1.95, .02, rotulo(1050, 585, cena, 3.2, { titulo, fundo, cor }), 0, .78, z + .365);
 
   return { piso: [LARG, PROF], largo: 13.6, alto: 8, abre: 10.5, centro: 1.7, sobe: 2.1, saida: [1.2, .8, -PROF / 2], porta: [-1.75, .64, PROF / 2] };
 }

@@ -36,13 +36,13 @@ function mostrarOutros(jogo, todos, nomeConsole) {
 async function mostrarJogo(jogo, todos) {
   document.title = jogo.nome;
   const nomeConsole = consoleDe(jogo), arquivo = OFICINAS[nomeConsole];
-  const { cena, curiosidade, cor } = CAPAS.get(jogo.nome) ?? {};
+  const { cena, curiosidade, cor, etiqueta } = CAPAS.get(jogo.nome) ?? {};
   mostrarOutros(jogo, todos, nomeConsole);
   if (!arquivo) return mostrarFicha(jogo);
 
   pegar("jogo-ano").textContent = jogo.ano;
   // "Série: subtítulo" quebra a linha depois dos dois-pontos.
-  pegar("jogo-nome").replaceChildren(...jogo.nome.split(/(?<=:) /).map((parte) => criar("span", "", parte)));
+  pegar("jogo-nome").replaceChildren(...jogo.nome.replace(": ", ":\n").split("\n").map((parte) => criar("span", "", parte)));
   pegar("jogo-descricao").textContent = jogo.descricao;
   pegar("jogo-curiosidade").textContent = curiosidade ?? "";
   pegar("jogo-curiosidade").hidden = !curiosidade;
@@ -51,7 +51,7 @@ async function mostrarJogo(jogo, todos) {
   pegar("oficina").hidden = false;
   try {
     const [{ abrirOficina }, { default: oficina }] = await Promise.all([import("./oficina.js"), import(arquivo)]);
-    await abrirOficina(oficina, nomeConsole, cena ?? oficina.cena);
+    await abrirOficina(oficina, nomeConsole, cena ?? oficina.cena, etiqueta && { cena, ...etiqueta });
   } catch (erro) {
     window.console.error("Não foi possível abrir o console em 3D:", erro);
     // Sem o 3D, a página mostra pelo menos a ficha do jogo.
