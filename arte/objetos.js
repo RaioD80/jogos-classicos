@@ -263,3 +263,24 @@ export function taca(k, g) {
   const ouro = cor("#ffc72e", .18, { metalness: .65, emissive: "#a85a00", emissiveIntensity: .25 }); k.tubo(g, 1.5, .9, cor("#5a2f1c", .5), 0, 0, 0, null, 1.6, .12); k.caixa(g, 1.7, .5, .1, ouro, 0, .2, 1.52, null, .03);
   k.por(g, torno([[0, 0], [1, 0], [.9, .3], [.32, .7], [.3, 1.5], [.9, 2.1], [1.55, 3], [1.8, 4.2], [1.86, 4.9], [1.7, 4.9], [1.6, 4.3], [0, 2.6]], 36), ouro, 0, .9, 0); [-1, 1].forEach((l) => k.cabo(g, [[l * 1.75, 5.3, 0], [l * 2.7, 5.3, 0], [l * 2.7, 4, 0], [l * 1.4, 3.5, 0]], .2, ouro)); estrela(k, grupo(g, 0, 4.5, 1.7), "#fff6dc", .7);
 }
+
+// ---------- Pisos dos mundos ----------
+
+export const liso = (c, w, h, cor) => { c.fillStyle = cor; c.fillRect(0, 0, w, h); };
+const pedrinhas = (fundo, claro, escuro) => textura(512, 512, (c) => { liso(c, 512, 512, fundo); for (let i = 0; i < 900; i++) { c.fillStyle = i % 2 ? claro : escuro; c.fillRect((i * 149) % 512, (i * 211) % 512, 7, 5); } });
+/** Medidas e texturas para a função terreno. */
+export const PISOS = {
+  agua: () => ({
+    tampo: { map: textura(512, 512, (c) => { liso(c, 512, 512, "#2a6fe0"); for (let i = 0; i < 60; i++) { c.fillStyle = i % 3 ? "#5b9cf5" : "#b4dcff"; c.fillRect((i * 197) % 512, (i * 83) % 512, 40 + (i * 37) % 60, 7); } }), w: 13, h: 13, brilho: .25 },
+    frente: { map: textura(256, 256, (c) => { liso(c, 256, 256, "#1d55bd"); for (let i = 0; i < 26; i++) { c.fillStyle = i % 2 ? "#4d8df0" : "#7fb6ff"; c.fillRect((i * 71) % 256, 0, 8 + i % 3 * 6, 60 + (i * 53) % 196); } }), w: 8, h: 5 },
+  }),
+  blocos: () => { const map = textura(256, 256, (c) => { liso(c, 256, 256, "#7a3214"); c.fillStyle = "#d8733a"; c.fillRect(8, 8, 240, 240); c.fillStyle = "#ffb887"; c.fillRect(8, 8, 240, 16); c.fillRect(8, 8, 16, 240); c.fillStyle = "#a84f22"; c.fillRect(8, 232, 240, 16); c.fillRect(232, 8, 16, 240); c.fillStyle = "#8f3f1a"; [[60, 90, 60, 10], [110, 90, 10, 60], [110, 150, 70, 10], [170, 150, 10, 44], [150, 50, 10, 42]].forEach((q) => c.fillRect(...q)); }); return { tampo: { map, w: 3.4, h: 3.4, brilho: .8 }, frente: { map, w: 3.4, h: 3.4 } }; },
+  xadrez: () => ({ tampo: { map: xadrez("#38923c", "#49a744"), w: 5.2, h: 5.2 }, frente: { map: xadrez("#e39a4c", "#97501d"), w: 3.9, h: 3.9 } }),
+  metal: () => ({
+    tampo: { map: textura(256, 256, (c) => { liso(c, 256, 256, "#2b474e"); c.fillStyle = "#4b6d74"; c.fillRect(5, 5, 246, 246); c.fillStyle = "#6a8f94"; c.fillRect(5, 5, 246, 7); c.fillStyle = "#38575e"; for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) { c.save(); c.translate(38 + i * 45, 40 + j * 45); c.rotate((i + j) % 2 ? .78 : -.78); c.fillRect(-13, -3, 26, 6); c.restore(); } c.fillStyle = "#a8c4c4"; [[18, 20], [238, 20], [18, 238], [238, 238]].forEach(([x, y]) => { c.beginPath(); c.arc(x, y, 6, 0, 7); c.fill(); }); }), w: 5, h: 5, brilho: .45 },
+    frente: { map: textura(512, 256, (c) => { liso(c, 512, 256, "#1d343b"); c.fillStyle = "#38575e"; c.fillRect(0, 0, 512, 44); c.fillStyle = "#5dffb8"; c.fillRect(0, 60, 512, 16); c.fillStyle = "#c9fff0"; c.fillRect(0, 64, 512, 5); for (let i = 0; i < 8; i++) { c.fillStyle = "#10242a"; c.fillRect(i * 64, 92, 40, 164); c.fillStyle = "#4b6d74"; c.fillRect(i * 64 + 44, 92, 14, 164); } }), w: 10, h: 5.4 },
+  }),
+  grama: (seca) => ({ tampo: { map: grama("#4fa045", "#76c457", "#3c8a3a"), w: 9, h: 9 }, frente: { map: seca ? terra("#8f7a55", "#b8a37a", "#5f4e34") : terra("#b8702f", "#d9954a", "#8a4c1c"), w: 11, h: 5.4 }, franja: "#4ba341" }),
+  asfalto: () => ({ tampo: { map: pedrinhas("#4b4a5e", "#57566c", "#403f52"), w: 10, h: 10, brilho: .7 }, frente: { map: terra("#6a4a5e", "#8a6478", "#4a3044"), w: 11, h: 5.4 } }),
+  rua: () => ({ tampo: { map: pedrinhas("#57506a", "#645c78", "#4a4460"), w: 10, h: 10, brilho: .65 }, frente: { map: terra("#5a4258", "#7a5c72", "#3f2c40"), w: 11, h: 5.4 } }),
+};

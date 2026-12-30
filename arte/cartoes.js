@@ -63,11 +63,11 @@ export const lombada = (cor, texto, tinta, fonte, corpo = 96) => (c, w, h) => { 
 // ---------- Jogos ----------
 // luz: sol, céu e reflexos da maquete. fundo: paisagem pintada atrás. montar: o que fica no chão e no ar. caixa: capa do jogo.
 
-const DIA = { sol: ["#fff2d8", 3.2, [-15, 24, 16]], ceu: ["#ffffff", "#9aa58a", .85], contra: ["#ffffff", 1.2, [14, 12, -18]] };
+export const DIA = { sol: ["#fff2d8", 3.2, [-15, 24, 16]], ceu: ["#ffffff", "#9aa58a", .85], contra: ["#ffffff", 1.2, [14, 12, -18]] };
 const radial = (c, w, h, x, y, r, dentro) => { const g = c.createRadialGradient(x, y, 20, x, y, r); g.addColorStop(0, dentro); g.addColorStop(1, dentro.slice(0, 7) + "00"); c.fillStyle = g; c.fillRect(0, 0, w, h); };
-const liso = (c, w, h, cor) => { c.fillStyle = cor; c.fillRect(0, 0, w, h); };
+const { liso } = O;
 
-const CARTOES = {
+export const CARTOES = {
   "river-raid": {
     luz: { ...DIA, ceu: ["#e8fff2", "#7fa07a", .85], reflexo: { parede: "#cfeedd", mesa: "#3f8f5a", teto: "#fffdf4", lado: "#fff4d8", outro: "#c8f0ff", forca: .5 } },
     fundo(g, w, h) { // faixas de cor, como o céu dos jogos do Atari
@@ -75,8 +75,7 @@ const CARTOES = {
       F.serra(g, 190, [[30, 34, 60], [120, 24, 50], [215, 38, 70], [280, 26, 44]], "#2f8f57", "#4bb06a");
     },
     montar(k, objeto, { console: con, controle: ctl, caixa }) {
-      const agua = textura(512, 512, (c) => { liso(c, 512, 512, "#2a6fe0"); for (let i = 0; i < 60; i++) { c.fillStyle = i % 3 ? "#5b9cf5" : "#b4dcff"; c.fillRect((i * 197) % 512, (i * 83) % 512, 40 + (i * 37) % 60, 7); } });
-      O.terreno(k, objeto(0, -.7, 0, { traco: 0 }), { tampo: { map: agua, w: 13, h: 13, brilho: .25 }, frente: { map: textura(256, 256, (c) => { liso(c, 256, 256, "#1d55bd"); for (let i = 0; i < 26; i++) { c.fillStyle = i % 2 ? "#4d8df0" : "#7fb6ff"; c.fillRect((i * 71) % 256, 0, 8 + i % 3 * 6, 60 + (i * 53) % 196); } }), w: 8, h: 5 } });
+      O.terreno(k, objeto(0, -.7, 0, { traco: 0 }), O.PISOS.agua());
       // Margens em degraus, como os blocos do jogo
       const margem = (pontos, semente) => { const s = new T.Shape(); pontos.forEach(([x, z], i) => (i ? s.lineTo(x, -z) : s.moveTo(x, -z))); const g = objeto(0, 0, 0, { traco: 1 }), verde = O.grama("#4bb155", "#74cf62", "#33944a", semente), solo = O.cor("#b98a45", .9); verde.wrapS = verde.wrapT = T.RepeatWrapping; verde.repeat.set(1 / 9, 1 / 9); k.laje(g, s, 4.5, solo, 0, -4.5, 0, null, 0); k.laje(g, s, .55, O.pintura(verde, .85), 0, -.5, 0, null, .05); };
       margem([[-20, -10], [-2.6, -10], [-2.6, -7.4], [-1, -7.4], [-1, -4], [-2.4, -4], [-2.4, .6], [-.4, .6], [-.4, 4.4], [1.4, 4.4], [1.4, 8.2], [-.4, 8.2], [-.4, 10.6], [-20, 10.6]], 1);
@@ -109,8 +108,7 @@ const CARTOES = {
       F.morro(g, 26, 196, 130, 92, "#4cbf52", "#8fe57c", "#2c9440"); F.morro(g, 176, 196, 120, 70, "#3aa94a", "#7ad968", "#238238"); F.morro(g, 274, 196, 120, 104, "#4cbf52", "#8fe57c", "#2c9440");
     },
     montar(k, objeto, { console: con, controle: ctl, caixa }) {
-      const bloco = textura(256, 256, (c) => { liso(c, 256, 256, "#7a3214"); c.fillStyle = "#d8733a"; c.fillRect(8, 8, 240, 240); c.fillStyle = "#ffb887"; c.fillRect(8, 8, 240, 16); c.fillRect(8, 8, 16, 240); c.fillStyle = "#a84f22"; c.fillRect(8, 232, 240, 16); c.fillRect(232, 8, 16, 240); c.fillStyle = "#8f3f1a"; [[60, 90, 60, 10], [110, 90, 10, 60], [110, 150, 70, 10], [170, 150, 10, 44], [150, 50, 10, 42]].forEach((q) => c.fillRect(...q)); });
-      O.terreno(k, objeto(0, 0, 0, { traco: 0 }), { tampo: { map: bloco, w: 3.4, h: 3.4, brilho: .8 }, frente: { map: bloco, w: 3.4, h: 3.4 } });
+      O.terreno(k, objeto(0, 0, 0, { traco: 0 }), O.PISOS.blocos());
       caixa(-7.7, -3.4, .4); con(6, .2, -.42, 1.1); ctl(-3.2, 8.1, -.12, 1.14);
       O.cano(k, objeto(11, 0, -6.9), 9.2); [["tijolo", .1], ["blocoSurpresa", 2.8], ["tijolo", 5.5], ["blocoSurpresa", 8.2]].forEach(([n, x]) => O[n](k, objeto(x, 13, -6.4)));
       [[2.8, 17.4, .5], [8.2, 17.1, -.5], [-.7, 8.4, .2]].forEach(([x, y, giro]) => O.moeda(k, objeto(x, y, -6.2, { giro, esc: 1.05 })));
@@ -164,7 +162,7 @@ const CARTOES = {
       for (let i = 0; i < 46; i++) { g.fillStyle = i % 3 ? "#9fd0ff" : "#ffffff"; g.fillRect((i * 67) % w, 166 + (i * 29) % 34, 5 + i % 4 * 3, 1); }
     },
     montar(k, objeto, { console: con, controle: ctl, caixa }) {
-      const barro = O.xadrez("#e39a4c", "#97501d"), relva = O.xadrez("#38923c", "#49a744"); O.terreno(k, objeto(0, 0, 0, { traco: 0 }), { tampo: { map: relva, w: 5.2, h: 5.2 }, frente: { map: barro, w: 3.9, h: 3.9 } });
+      O.terreno(k, objeto(0, 0, 0, { traco: 0 }), O.PISOS.xadrez());
       const g = objeto(0, 0, 0, { traco: 1 }), v = O.cor("#4cb848", .7); k.caixa(g, 40, .7, .5, v, 0, -.62, 10.95, null, .16); k.repetir(g, new T.ConeGeometry(.66, 1.5, 4), v, Array.from({ length: 31 }, (_, i) => [(i - 15) * 1.3, -1.2, 11.02, Math.PI / 4, 0, Math.PI]));
       caixa(-7.7, -3.4, .4); con(6.4, .3, -.42, 1.12); ctl(-3, 8.2, -.1, 1.06);
       O.looping(k, objeto(7.6, -.2, -7.2, { giro: -.2 }), 5.1); O.palmeira(k, objeto(-.6, 0, -8.4), 10.5); O.palmeira(k, objeto(14.2, 0, -5.4), 7.4);
@@ -218,9 +216,7 @@ const CARTOES = {
       g.fillStyle = "#0b3239"; [[52, 78], [150, 70], [204, 84]].forEach(([x, y]) => { g.fillRect(x, y, 2, 40); g.fillStyle = "#ff5a48"; g.fillRect(x, y - 2, 2, 2); g.fillStyle = "#0b3239"; });
     },
     montar(k, objeto, { console: con, controle: ctl, caixa }) {
-      const chapa = textura(256, 256, (c) => { liso(c, 256, 256, "#2b474e"); c.fillStyle = "#4b6d74"; c.fillRect(5, 5, 246, 246); c.fillStyle = "#6a8f94"; c.fillRect(5, 5, 246, 7); c.fillStyle = "#38575e"; for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) { c.save(); c.translate(38 + i * 45, 40 + j * 45); c.rotate((i + j) % 2 ? .78 : -.78); c.fillRect(-13, -3, 26, 6); c.restore(); } c.fillStyle = "#a8c4c4"; [[18, 20], [238, 20], [18, 238], [238, 238]].forEach(([x, y]) => { c.beginPath(); c.arc(x, y, 6, 0, 7); c.fill(); }); });
-      const lado = textura(512, 256, (c) => { liso(c, 512, 256, "#1d343b"); c.fillStyle = "#38575e"; c.fillRect(0, 0, 512, 44); c.fillStyle = "#5dffb8"; c.fillRect(0, 60, 512, 16); c.fillStyle = "#c9fff0"; c.fillRect(0, 64, 512, 5); for (let i = 0; i < 8; i++) { c.fillStyle = "#10242a"; c.fillRect(i * 64, 92, 40, 164); c.fillStyle = "#4b6d74"; c.fillRect(i * 64 + 44, 92, 14, 164); } });
-      O.terreno(k, objeto(0, 0, 0, { traco: 0 }), { tampo: { map: chapa, w: 5, h: 5, brilho: .45 }, frente: { map: lado, w: 10, h: 5.4 } });
+      O.terreno(k, objeto(0, 0, 0, { traco: 0 }), O.PISOS.metal());
       caixa(-7.7, -3.4, .4); con(6.6, .5, -.42, 1.14); ctl(-3, 8.3, -.1, 1.1);
       O.reator(k, objeto(12.2, 0, -8, { esc: 1.02 }), 14); const e = objeto(1.1, -.3, -6.2, { giro: .22, esc: 1.12 }); e.rotation.order = "YXZ"; e.rotation.z = -.13; O.espadao(k, e);
       [["#35e08a", 6.2, 13, 1.05], ["#ffd23f", 9.2, 9.6, .8], ["#e8443c", 5.2, 8.7, .72], ["#4f8bff", -13, 1.2, .95], ["#b45cf0", 12.6, .1, 1.05]].forEach(([c, x, y, t], i) => O.orbe(k, objeto(x, y, i < 3 ? -4 : i === 3 ? 6.6 : 8.4), c, t)); O.barril(k, objeto(-12.6, 0, -7.4), "#c2552c");
@@ -295,18 +291,18 @@ const CARTOES = {
 export const NOMES = [...Object.keys(CARTOES), "super-nintendo"];
 
 const liso2 = (c, x, y, w, h, cor) => { c.fillStyle = cor; c.fillRect(x, y, w, h); };
-const campina = (k, objeto, solo, x0 = -20, x1 = 20) => O.terreno(k, objeto((x0 + x1) / 2, 0, 0, { traco: 0 }), { larg: x1 - x0, tampo: { map: O.grama("#4fa045", "#76c457", "#3c8a3a"), w: 9, h: 9 }, frente: { map: solo ? O.terra("#8f7a55", "#b8a37a", "#5f4e34") : O.terra("#b8702f", "#d9954a", "#8a4c1c"), w: 11, h: 5.4 }, franja: "#4ba341" });
+const campina = (k, objeto, solo, x0 = -20, x1 = 20) => O.terreno(k, objeto((x0 + x1) / 2, 0, 0, { traco: 0 }), { larg: x1 - x0, ...O.PISOS.grama(solo) });
 /** Asfalto com faixa, linha de largada quadriculada e zebra na borda da frente. */
 const pista = (k, objeto, x0 = -20, x1 = 20) => {
-  const g = objeto(0, 0, 0, { traco: 0 }), larg = x1 - x0, m = (x0 + x1) / 2, asfalto = textura(512, 512, (c) => { liso(c, 512, 512, "#4b4a5e"); for (let i = 0; i < 900; i++) { c.fillStyle = i % 2 ? "#57566c" : "#403f52"; c.fillRect((i * 149) % 512, (i * 211) % 512, 7, 5); } });
-  O.terreno(k, g, { larg: larg, tampo: { map: asfalto, w: 10, h: 10, brilho: .7 }, frente: { map: O.terra("#6a4a5e", "#8a6478", "#4a3044"), w: 11, h: 5.4 } }); g.position.x = m;
+  const g = objeto(0, 0, 0, { traco: 0 }), larg = x1 - x0, m = (x0 + x1) / 2;
+  O.terreno(k, g, { larg, ...O.PISOS.asfalto() }); g.position.x = m;
   const e = objeto(m, 0, 0, { traco: 0 }), claro = O.cor("#fff6e4", .6), vermelho = O.cor("#e0392e", .5); for (let i = 0; i < larg / 2; i++) k.caixa(e, 2, .4, 1.1, i % 2 ? claro : vermelho, -larg / 2 + 1 + i * 2, -.12, 10.6, null, .08);
   for (let i = 0; i < larg / 4.4; i++) k.caixa(e, 2.5, .03, .4, O.cor("#ffe28a", .6), -larg / 2 + 2 + i * 4.4, 0, 4.9, null, .005); return g;
 };
 /** Rua com guia e calçada, para a cidade grande. */
 const calcada = (k, objeto) => {
-  const rua = textura(512, 512, (c) => { liso(c, 512, 512, "#57506a"); for (let i = 0; i < 900; i++) { c.fillStyle = i % 2 ? "#645c78" : "#4a4460"; c.fillRect((i * 149) % 512, (i * 211) % 512, 7, 5); } }), placa = textura(256, 256, (c) => { liso(c, 256, 256, "#a8929c"); c.fillStyle = "#cbb4b8"; c.fillRect(4, 4, 248, 248); c.fillStyle = "#dcc8c8"; c.fillRect(4, 4, 248, 8); });
-  O.terreno(k, objeto(0, -.3, 0, { traco: 0 }), { tampo: { map: rua, w: 10, h: 10, brilho: .65 }, frente: { map: O.terra("#5a4258", "#7a5c72", "#3f2c40"), w: 11, h: 5.4 } }); placa.wrapS = placa.wrapT = T.RepeatWrapping; placa.repeat.set(10, 3.4); const g = objeto(0, 0, 0, { traco: 1 }), t = k.por(g, new T.PlaneGeometry(40, 13.6), O.pintura(placa, .85), 0, .01, -3.2); t.rotation.x = -Math.PI / 2; k.caixa(g, 40, .5, .7, O.cor("#e6d6d2", .7), 0, -.48, 3.7, null, .1); for (let i = 0; i < 9; i++) k.caixa(g, 2.6, .03, .36, O.cor("#ffd83d", .6), -18 + i * 4.6, -.29, 9.9, null, .005);
+  const placa = textura(256, 256, (c) => { liso(c, 256, 256, "#a8929c"); c.fillStyle = "#cbb4b8"; c.fillRect(4, 4, 248, 248); c.fillStyle = "#dcc8c8"; c.fillRect(4, 4, 248, 8); });
+  O.terreno(k, objeto(0, -.3, 0, { traco: 0 }), O.PISOS.rua()); placa.wrapS = placa.wrapT = T.RepeatWrapping; placa.repeat.set(10, 3.4); const g = objeto(0, 0, 0, { traco: 1 }), t = k.por(g, new T.PlaneGeometry(40, 13.6), O.pintura(placa, .85), 0, .01, -3.2); t.rotation.x = -Math.PI / 2; k.caixa(g, 40, .5, .7, O.cor("#e6d6d2", .7), 0, -.48, 3.7, null, .1); for (let i = 0; i < 9; i++) k.caixa(g, 2.6, .03, .36, O.cor("#ffd83d", .6), -18 + i * 4.6, -.29, 9.9, null, .005);
 };
 function ninho(k, g) {
   const m = O.cor("#c98b3f", .8), e = O.cor("#8f5a22", .8);

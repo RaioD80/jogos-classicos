@@ -47,8 +47,9 @@ function telaDeTubo(map) {
 }
 
 const VERTICE = "varying vec2 u; void main() { u = uv; gl_Position = vec4(position.xy, 0., 1.); }";
-const DISTANCIA = `uniform sampler2D prof; uniform float perto, longe, foco, faixa, folga;
-  float dist(vec2 p) { float z = texture2D(prof, p).x; return perto * longe / (longe - z * (longe - perto)); }
+const DISTANCIA = `uniform sampler2D prof; uniform float perto, longe, foco, faixa, folga; uniform vec2 usado, fim;
+  vec2 em(vec2 p) { return min(p, fim) * usado; } // a foto pode ocupar só um canto da textura
+  float dist(vec2 p) { float z = texture2D(prof, em(p)).x; return perto * longe / (longe - z * (longe - perto)); }
   float borrao(vec2 p, float console) { return smoothstep(0., 1., (dist(p) - foco - console * folga) / faixa); }`;
 
 // Os materiais do cômodo gravam alfa zero, para a lente saber o que é cenário e o que é console.
@@ -60,25 +61,26 @@ const marcarCenario = (m) => Object.assign(m, m.transparent
 function criarLente(renderer) {
   const tela = new Scene(), camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1), folha = new Mesh(new PlaneGeometry(2, 2));
   folha.frustumCulled = false; tela.add(folha);
-  const comuns = { cor: { value: null }, prof: { value: null }, perto: { value: 1 }, longe: { value: 200 }, foco: { value: 40 }, faixa: { value: 20 }, folga: { value: 0 } };
+  const comuns = { cor: { value: null }, prof: { value: null }, perto: { value: 1 }, longe: { value: 200 }, foco: { value: 40 }, faixa: { value: 20 }, folga: { value: 0 }, usado: { value: new Vector2(1, 1) }, fim: { value: new Vector2(1, 1) } };
   const desfoque = new ShaderMaterial({
     uniforms: { ...comuns, passo: { value: new Vector2() } }, depthTest: false, depthWrite: false, vertexShader: VERTICE,
     fragmentShader: `varying vec2 u; uniform sampler2D cor; uniform vec2 passo; ${DISTANCIA}
       void main() {
-        vec4 meio = texture2D(cor, u); float c0 = borrao(u, meio.a), peso = 1.; vec3 soma = meio.rgb;
+        vec4 meio = texture2D(cor, em(u)); float c0 = borrao(u, meio.a), peso = 1.; vec3 soma = meio.rgb;
         if (c0 > .01) for (int i = 1; i < 44; i++) {
           float r = sqrt(float(i) / 44.) * c0, a = float(i) * 2.39996; vec2 p = u + vec2(cos(a), sin(a)) * r * passo;
-          vec4 s = texture2D(cor, p); float m = smoothstep(r - .14, r + .02, borrao(p, s.a));
+          vec4 s = texture2D(cor, em(p)); float m = smoothstep(r - .14, r + .02, borrao(p, s.a));
           soma += min(s.rgb, vec3(3.)) * m; peso += m;
         }
         gl_FragColor = vec4(soma / peso, c0);
       }`,
   });
   const revelar = new ShaderMaterial({
-    uniforms: { ...comuns, borrado: { value: null }, passo: { value: new Vector2() }, sombra: { value: .5 }, luz: { value: 1 } }, depthTest: false, depthWrite: false, vertexShader: VERTICE,
-    fragmentShader: `varying vec2 u; uniform sampler2D cor, borrado; uniform vec2 passo; uniform float sombra, luz; ${DISTANCIA}
+    uniforms: { ...comuns, borrado: { value: null }, usadoB: { value: new Vector2(1, 1) }, passo: { value: new Vector2() }, sombra: { value: .5 }, luz: { value: 1 } }, depthTest: false, depthWrite: false, vertexShader: VERTICE,
+    fragmentShader: `varying vec2 u; uniform sampler2D cor, borrado; uniform vec2 passo, usadoB; uniform float sombra, luz; ${DISTANCIA}
+      vec4 borrada(vec2 p) { return texture2D(borrado, min(p, 1. - passo * .5) * usadoB); }
       void main() {
-        vec4 b = (texture2D(borrado, u + passo * vec2(.7, .3)) + texture2D(borrado, u + passo * vec2(-.3, .7)) + texture2D(borrado, u - passo * vec2(.7, .3)) + texture2D(borrado, u + passo * vec2(.3, -.7))) / 4., n = texture2D(cor, u); float c = borrao(u, n.a);
+        vec4 b = (borrada(u + passo * vec2(.7, .3)) + borrada(u + passo * vec2(-.3, .7)) + borrada(u - passo * vec2(.7, .3)) + borrada(u + passo * vec2(.3, -.7))) / 4., n = texture2D(cor, em(u)); float c = borrao(u, n.a);
         vec3 nitido = mix(n.rgb, min(n.rgb, b.rgb * 1.4 + .03), smoothstep(.02, .1, c)); // sem pontinhos claros na borda do que está desfocado
         vec3 f = mix(nitido, b.rgb, smoothstep(.04, .3, c) * smoothstep(0., .5, b.a / max(c, .001)));
         vec2 q = u - .5; f *= luz * (1. - dot(q, q) * sombra);
@@ -94,9 +96,21 @@ function criarLente(renderer) {
       foto?.depthTexture.dispose(); foto?.dispose(); meia?.dispose();
       foto = new WebGLRenderTarget(w, h, { type: HalfFloatType, samples: 4, depthTexture: new DepthTexture(w, h) });
       meia = new WebGLRenderTarget(Math.ceil(w / 2), Math.ceil(h / 2), { type: HalfFloatType, depthBuffer: false });
-      revelar.uniforms.passo.value.set(2 / w, 2 / h);
     },
-    fotografar(cena, olho, { foco, faixa, folga, raio, sombra, luz }) {
+    // Prepara os programas da placa de vídeo sem segurar a página. O three.js precisa saber que o destino é uma foto.
+    preparar(cena, olho) {
+      const destino = new WebGLRenderTarget(1, 1);
+      renderer.setRenderTarget(destino);
+      const pronto = renderer.compileAsync(cena, olho);
+      renderer.setRenderTarget(null); destino.dispose();
+      return pronto;
+    },
+    // escala: parte da foto que é usada, de 0 a 1. Muda a qualquer momento, sem criar outra foto.
+    fotografar(cena, olho, { foco, faixa, folga, raio, sombra, luz, escala }) {
+      const w = Math.round(foto.width * escala), h = Math.round(foto.height * escala), mw = Math.ceil(w / 2), mh = Math.ceil(h / 2);
+      [[foto, w, h], [meia, mw, mh]].forEach(([f, a, b]) => { f.viewport.set(0, 0, a, b); f.scissor.set(0, 0, a, b); f.scissorTest = true; });
+      comuns.usado.value.set(w / foto.width, h / foto.height); comuns.fim.value.set(1 - .5 / w, 1 - .5 / h);
+      revelar.uniforms.usadoB.value.set(mw / meia.width, mh / meia.height); revelar.uniforms.passo.value.set(1 / mw, 1 / mh);
       comuns.cor.value = foto.texture; comuns.prof.value = foto.depthTexture;
       Object.assign(comuns.perto, { value: olho.near }); Object.assign(comuns.longe, { value: olho.far });
       comuns.foco.value = foco; comuns.faixa.value = faixa; comuns.folga.value = folga; revelar.uniforms.luz.value = luz;
@@ -109,7 +123,30 @@ function criarLente(renderer) {
   };
 }
 
+// Leva um fio que já existe para um caminho novo. Só troca os números: criar outro a cada quadro travava a abertura do console.
+const RUMO = new Vector3(), LADO = new Vector3(), CIMA = new Vector3();
+function estender(fio, curva, raio) {
+  const { tubularSegments: passos, radialSegments: faces } = fio.parameters, pos = fio.attributes.position, normal = fio.attributes.normal;
+  const pontos = Array.from({ length: passos + 1 }, (_, i) => curva.getPoint(i / passos));
+  LADO.set(0, 1, 0);
+  for (let i = 0, k = 0; i <= passos; i++) {
+    const { x, y, z } = pontos[i];
+    RUMO.subVectors(pontos[Math.min(passos, i + 1)], pontos[Math.max(0, i - 1)]).normalize();
+    // Mantém o lado do passo anterior, para o fio não torcer.
+    LADO.addScaledVector(RUMO, -LADO.dot(RUMO));
+    if (LADO.lengthSq() < 1e-6) LADO.set(RUMO.y, RUMO.z, RUMO.x).addScaledVector(RUMO, -RUMO.dot(LADO));
+    LADO.normalize(); CIMA.crossVectors(RUMO, LADO);
+    for (let j = 0; j <= faces; j++, k++) {
+      const a = (j / faces) * Math.PI * 2, s = Math.sin(a), c = -Math.cos(a);
+      const nx = c * LADO.x + s * CIMA.x, ny = c * LADO.y + s * CIMA.y, nz = c * LADO.z + s * CIMA.z;
+      normal.setXYZ(k, nx, ny, nz); pos.setXYZ(k, x + raio * nx, y + raio * ny, z + raio * nz);
+    }
+  }
+  pos.needsUpdate = normal.needsUpdate = true;
+}
+
 /**
+ * Monta a cena em etapas e devolve uma promessa, para a página continuar rolando enquanto o cômodo fica pronto.
  * montar(kit) cria as peças do console e devolve as medidas do enquadramento:
  * largo e alto (console montado), abre (altura extra ao desmontar), centro e sobe (altura do olhar), piso (base apoiada na mesa),
  * saida (tomada do cabo da TV, atrás) e porta (tomada do controle, na frente).
@@ -118,7 +155,7 @@ function criarLente(renderer) {
  * etiqueta: jogo impresso no cartucho, quando não é o jogo principal do console.
  * etiquetas: lista onde entram os nomes das camadas. letreiro: aviso que aponta para a peça escolhida.
  */
-export function criarModelo(canvas, { montar, comodo }, { tv, aoTocar, aoEscolher, etiquetas, letreiro, etiqueta, painel = () => 0 }) {
+export async function criarModelo(canvas, { montar, comodo }, { tv, aoTocar, aoEscolher, etiquetas, letreiro, etiqueta, painel = () => 0 }) {
   const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
   renderer.toneMapping = NeutralToneMapping;
   renderer.shadowMap.enabled = true;
@@ -141,11 +178,13 @@ export function criarModelo(canvas, { montar, comodo }, { tv, aoTocar, aoEscolhe
   sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); sol.shadow.radius = sala.sol.suave ?? 3.5; sol.shadow.bias = -.0004; sol.shadow.normalBias = .04;
   Object.assign(sol.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 70 });
   sol.shadow.camera.updateProjectionMatrix();
-  sol.position.copy(solDe); cena.add(sol, sol.target);
+  cena.add(sol, sol.target);
   (sala.pontos ?? []).forEach(([cor, forca, x, y, z, alcance]) => { const p = new PointLight(cor, forca, alcance, 1.7); p.position.set(x, y, z); cena.add(p); });
   // A TV ilumina a mesa com a cor média da imagem.
   const brilhoTv = new PointLight("#ffffff", 0, 34, 1.5), corMedia = criarMedia();
   brilhoTv.position.set(...sala.tv.frente); cena.add(brilhoTv);
+
+  await new Promise((ok) => setTimeout(ok)); // o navegador atende a rolagem antes da próxima etapa
 
   // ---------- Console ----------
   const modelo = new Group(); cena.add(modelo);
@@ -173,45 +212,50 @@ export function criarModelo(canvas, { montar, comodo }, { tv, aoTocar, aoEscolhe
   // Saem do console, contornam o que estiver no caminho e chegam ao destino. Quando o console abre, soltam da tomada.
   const eixo = new Vector3(0, 1, 0), contorno = Math.hypot(...medidas.piso) / 2 + .7;
   const cabos = [[sala.cabo, medidas.saida], [sala.controle, medidas.porta]].filter(([c, tomada]) => c && tomada).map(([c, tomada]) => {
-    const fio = new Mesh(new PlaneGeometry(), kitSala.plastico(c.cor ?? "#1d1c20", .55, .05)), plugue = new Group();
+    const raio = c.raio ?? .17, reta = new CatmullRomCurve3([new Vector3(), new Vector3(1, 0, 0)]);
+    const fio = new Mesh(new TubeGeometry(reta, 110, raio, 8), kitSala.plastico(c.cor ?? "#1d1c20", .55, .05)), plugue = new Group();
     kitSala.caixa(plugue, .62, .42, .9, kitSala.plastico(c.plugue ?? "#26252a", .5), 0, -.21, .3, null, .1);
     kitSala.tubo(plugue, .16, .7, kitSala.plastico(c.plugue ?? "#26252a", .5), 0, 0, .6).rotation.x = Math.PI / 2;
-    fio.castShadow = fio.receiveShadow = true; cena.add(fio, plugue);
-    return { ...c, tomada: new Vector3(...tomada), lado: Math.sign(tomada[2]), fio, plugue, raio: c.raio ?? .17, chave: "" };
+    fio.castShadow = fio.receiveShadow = true; fio.frustumCulled = false; cena.add(fio, plugue);
+    return { ...c, tomada: new Vector3(...tomada), lado: Math.sign(tomada[2]), fio, plugue, raio, chave: "" };
   });
   kitSala.materiais().forEach(marcarCenario); marcarCenario(mancha.material);
+  // GIRO: posição do console na mesa. Ao abrir, ele gira mais um pouco.
+  const parado = matchMedia("(prefers-reduced-motion: reduce)"), GIRO = medidas.giro ?? -.42, ABRE_GIRANDO = parado.matches ? 0 : .3;
   function passarCabos() {
+    // Solto da tomada, o cabo descansa sempre no mesmo lugar da mesa, mesmo que o console gire.
+    const solta = suave(.02, .3, abertura), giroCabo = mais(modelo.rotation.y, GIRO + ABRE_GIRANDO, solta), chave = `${giroCabo.toFixed(3)},${solta.toFixed(3)}`;
     cabos.forEach((c) => {
-      const chave = `${modelo.rotation.y.toFixed(3)},${abertura.toFixed(3)}`;
       if (c.chave === chave) return;
       c.chave = chave;
-      const fora = new Vector3(0, 0, c.lado).applyAxisAngle(eixo, modelo.rotation.y), solta = suave(.02, .3, abertura);
-      const p0 = c.tomada.clone().applyAxisAngle(eixo, modelo.rotation.y).addScaledVector(fora, solta * 3); p0.y = mais(c.tomada.y, .22, solta);
+      const fora = new Vector3(0, 0, c.lado).applyAxisAngle(eixo, giroCabo);
+      const p0 = c.tomada.clone().applyAxisAngle(eixo, giroCabo).addScaledVector(fora, solta * 3); p0.y = mais(c.tomada.y, .22, solta);
       c.plugue.position.copy(p0); c.plugue.rotation.y = Math.atan2(fora.x, fora.z);
       const y = c.raio + .02, p1 = p0.clone().addScaledVector(fora, 1.5), p2 = p0.clone().addScaledVector(fora, 2.7); p1.y = mais(p0.y, y, .35); p2.y = y;
       const [ax, , az] = c.caminho[0], raio = Math.max(contorno, Math.hypot(p2.x, p2.z)), de = Math.atan2(p2.z, p2.x);
       let volta = Math.atan2(az, ax) - de; volta -= Math.round(volta / (2 * Math.PI)) * 2 * Math.PI;
       const n = Math.floor(Math.abs(volta) / .7), arco = Array.from({ length: n }, (_, i) => { const a = de + volta * (i + 1) / (n + 1), r = mais(raio, Math.hypot(ax, az), (i + 1) / (n + 1)); return new Vector3(Math.cos(a) * r, y, Math.sin(a) * r); });
       const pontos = [p0.clone().addScaledVector(fora, 1.1), p1, p2, ...arco, ...c.caminho.map((q) => new Vector3(...q))];
-      c.fio.geometry.dispose();
-      c.fio.geometry = new TubeGeometry(new CatmullRomCurve3(pontos, false, "centripetal"), 130, c.raio, 8);
+      estender(c.fio.geometry, new CatmullRomCurve3(pontos, false, "centripetal"), c.raio);
     });
   }
 
   // ---------- Movimento ----------
   // chegada: 0 mostra o cômodo, 1 está diante do console. abertura: 0 montado, 1 em camadas. voo: 1 está perto de uma peça.
-  let giro = medidas.giro ?? -.42, abertura = 0, metaAbertura = 0, chegada = 0, metaChegada = 0, voo = 0, perto = null, destaque = null, tingido = false, teto = Infinity;
-  let mexeu = true, tvNova = true, arrasto = null, brilho = .22, largura = 0, altura = 0, antes = 0, visivel = true, qualidade = 1, lentos = 0, acesa = false, ajuste = true;
+  let giro = GIRO, abertura = 0, metaAbertura = 0, chegada = 0, metaChegada = 0, voo = 0, perto = null, destaque = null, tingido = false, teto = Infinity;
+  let mexeu = true, tvNova = true, sombraVelha = true, posicaoDaSombra = "", vez = 0, arrasto = null, brilho = .22, largura = 0, altura = 0, preso = 0, antes = 0, visivel = true, acesa = false, ajuste = true;
+  // Parte dos pixels em uso, para a cena parada e em movimento. tempos: duração dos últimos quadros, em segundos.
+  let parada = 1, andando = 1, espera = .8;
+  const tempos = [];
   const alvo = { x: 0, y: 0, z: 0, d: 20, elev: .52, raio: 5 }, LARANJA = new Color("#ff8a00"), foco = new Vector3(), caixaPeca = new Box3(), ponto = new Vector3();
-  const parado = matchMedia("(prefers-reduced-motion: reduce)");
 
   function ajustar() {
     largura = canvas.clientWidth; altura = canvas.clientHeight;
     if (!largura || !altura) return;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, largura * altura > 7e5 ? 1.5 : 2) * qualidade);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, largura * altura > 7e5 ? 1.5 : 2));
     renderer.setSize(largura, altura, false);
     const t = renderer.getDrawingBufferSize(new Vector2()); lente.tamanho(t.x, t.y);
-    camera.aspect = largura / altura;
+    camera.aspect = largura / altura; preso = parseFloat(getComputedStyle(canvas.parentElement).top) || 0;
     mexeu = true;
   }
   // Mudar o tamanho apaga o desenho. Por isso o ajuste espera o próximo quadro, que já desenha de novo.
@@ -220,7 +264,7 @@ export function criarModelo(canvas, { montar, comodo }, { tv, aoTocar, aoEscolhe
 
   function posicionar() {
     // A base fica na mesa e as outras camadas sobem.
-    modelo.rotation.y = giro + (parado.matches ? 0 : .3 * abertura); pe.rotation.y = modelo.rotation.y;
+    modelo.rotation.y = giro + ABRE_GIRANDO * abertura; pe.rotation.y = modelo.rotation.y;
     modelo.position.y = -Math.min(...camadas.map((c) => c.y + c.sobe * abertura));
     const sem = Math.sin(modelo.rotation.y), cos = Math.cos(modelo.rotation.y), y0 = modelo.position.y;
     // A camada escolhida vem para a mão: chega perto da câmera e o resto fica desfocado atrás.
@@ -257,12 +301,15 @@ export function criarModelo(canvas, { montar, comodo }, { tv, aoTocar, aoEscolhe
     // Na sala tudo fica nítido até a TV. Perto do console, o fundo desfoca logo atrás dele.
     foto.foco = r.d + mais(mais(v.nitido ?? 16, 1, perna), alvo.raio, f); foto.faixa = mais(mais(18, 11, perna), 9, f); foto.folga = 7 * perna * (1 - f);
     foto.raio = mais(mais(.006, .017, perna), .026, f); foto.sombra = mais(.55, .8, perna);
-    const luzY = r.y * perna;
-    sol.target.position.set(0, luzY, mais(-3, r.z, perna)); sol.position.copy(solDe).add(sol.target.position);
-    renderer.shadowMap.needsUpdate = true;
     passarCabos();
+    // A peça na mão fica longe da mesa, no ponto (0, 13, 15): a área da sombra vai com ela.
+    const naMao = suave(0, 1, Math.max(...camadas.map((c) => c.mao)));
+    sol.target.position.set(0, 13 * naMao, 18 * naMao - 3); sol.position.copy(solDe).add(sol.target.position);
+    // A câmera pode andar à vontade: a sombra só fica velha quando alguma peça muda de lugar.
+    const posicao = [abertura, modelo.rotation.y, ...camadas.flatMap((c) => [c.mao, c.fora])].map((n) => n.toFixed(4)).join();
+    if (posicao !== posicaoDaSombra) { posicaoDaSombra = posicao; sombraVelha = true; }
   }
-  const foto = { foco: 40, faixa: 20, folga: 0, raio: .01, sombra: .5, luz: 0 };
+  const foto = { foco: 40, faixa: 20, folga: 0, raio: .01, sombra: .5, luz: 0, escala: 1 };
 
   // O letreiro fica no alto, com um traço até a peça com defeito ou só com o nome da camada vista de perto.
   function apontar() {
@@ -273,7 +320,7 @@ export function criarModelo(canvas, { montar, comodo }, { tv, aoTocar, aoEscolhe
     if (destaque) ponto.set(foco.x, caixaPeca.max.y, foco.z).project(camera); else ponto.set(0, 0, 0);
     const x = (ponto.x + 1) / 2 * largura, y = (1 - ponto.y) / 2 * altura, esq = Math.max(12, Math.min(livre - w - 12, x - w * .5));
     // No fim da página o rodapé empurra a cena para cima: o letreiro desce junto para continuar na tela, sem passar da peça.
-    const espaco = Math.max(0, y - topo - h), desce = Math.min(Math.max(0, -canvas.getBoundingClientRect().top), destaque ? Math.max(0, espaco - 14) : altura - topo - h);
+    const espaco = Math.max(0, y - topo - h), desce = Math.min(Math.max(0, preso - canvas.getBoundingClientRect().top), destaque ? Math.max(0, espaco - 14) : altura - topo - h);
     letreiro.style.transform = `translate(${(destaque ? esq : 20).toFixed(1)}px, ${desce.toFixed(1)}px)`;
     traco.hidden = !destaque || espaco < 10;
     traco.style.left = `${Math.max(16, Math.min(w - 22, x - esq)).toFixed(1)}px`; traco.style.height = `${(espaco - desce).toFixed(1)}px`;
@@ -312,7 +359,7 @@ export function criarModelo(canvas, { montar, comodo }, { tv, aoTocar, aoEscolhe
       // tinta muda a cor da peça (plástico amarelado); sem ela, a peça brilha em laranja.
       if (peca && dela) { if (tinta) m.color.set(tinta); else m.emissive.copy(LARANJA); }
     });
-    mexeu = true;
+    mexeu = sombraVelha = true;
   }
 
   // Aproxima um valor da meta com a mesma velocidade em telas rápidas e lentas.
@@ -328,24 +375,38 @@ export function criarModelo(canvas, { montar, comodo }, { tv, aoTocar, aoEscolhe
     requestAnimationFrame(quadro);
     const dt = Math.min(.1, (agora - antes) / 1000); antes = agora;
     if (!visivel) return;
+    if (foto.luz > .4 && tempos.push(dt) > 5) tempos.shift(); // os primeiros quadros, com tudo ainda carregando, não contam
     if (ajuste) { ajuste = false; ajustar(); }
     if (!largura) return;
     chegada = seguir(chegada, metaChegada, 4, dt); abertura = seguir(abertura, metaAbertura, 7, dt); voo = seguir(voo, destaque || perto ? 1 : 0, 4.5, dt);
     camadas.forEach((c) => { c.mao = seguir(c.mao, c === perto ? 1 : 0, 5, dt); c.fora = seguir(c.fora, c.y + c.sobe > teto ? 1 : 0, 5, dt); });
     const pulsa = destaque && !tingido;
-    if (pulsa && !parado.matches) { brilho = .2 + Math.sin(agora / 420) * .16; tvNova = true; }
+    const pisca = pulsa && !parado.matches, moveu = mexeu;
+    if (pisca) brilho = .2 + Math.sin(agora / 420) * .16;
     foto.luz = parado.matches ? 1 : Math.min(1, foto.luz + dt * 1.4); // a sala acende aos poucos
-    if (!mexeu && !tvNova && foto.luz === 1 && acesa) return;
+    if (!mexeu && !tvNova && !pisca && !sombraVelha && foto.luz === 1 && acesa) return;
     acesa = foto.luz === 1;
     if (pulsa) kit.materiais().forEach((m) => { if (m.userData.peca === destaque) m.emissiveIntensity = brilho; });
     if (mexeu) posicionar();
+    if (tvNova) acenderTv();
     mexeu = tvNova = false;
-    acenderTv();
+    // Refazer a sombra dobra o trabalho do quadro. Durante o movimento, ela é refeita um quadro sim, outro não.
+    if (sombraVelha && (!moveu || vez++ % 2 === 0)) { renderer.shadowMap.needsUpdate = true; sombraVelha = false; }
     lente.fotografar(cena, camera, foto);
     etiquetar();
-    // Aparelho lento: desenha com menos pixels para o movimento continuar leve.
-    lentos = dt > .06 ? lentos + 1 : Math.max(0, lentos - 1);
-    if (lentos > 20 && qualidade > .55) { qualidade *= .8; lentos = 0; ajuste = true; }
+    acompanhar(moveu, dt);
+  }
+
+  // Aparelho que não acompanha desenha com menos pixels. Em movimento ninguém nota, e a imagem volta ao normal quando a cena para.
+  // As esperas são em segundos, não em quadros: o aparelho mais lento é o que precisa mudar antes.
+  function acompanhar(moveu, dt) {
+    // Vale o tempo do meio entre os últimos cinco, para um tropeço isolado não contar. A TV troca de imagem a cada 32 ms.
+    const ritmo = tempos.length < 5 ? 0 : [...tempos].sort((a, b) => a - b)[2], lento = ritmo > (moveu ? .02 : .038);
+    if (lento && andando > .6) { andando = Math.max(.6, andando * Math.sqrt(.018 / ritmo)); tempos.length = 0; }
+    espera = lento && !moveu ? espera - dt : .8; // a cena parada só perde nitidez se continuar lenta
+    if (espera < 0) { parada = Math.max(.6, parada * .85); espera = .8; }
+    const meta = moveu ? Math.min(andando, parada) : parada;
+    foto.escala = Math.abs(meta - foto.escala) < .02 ? meta : mais(foto.escala, meta, 1 - Math.exp(-dt * 22));
   }
 
   const girar = (d) => { giro += d; mexeu = true; };
@@ -371,6 +432,7 @@ export function criarModelo(canvas, { montar, comodo }, { tv, aoTocar, aoEscolhe
     if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); girar(e.key === "ArrowLeft" ? -.2 : .2); }
   });
 
+  await lente.preparar(cena, camera);
   requestAnimationFrame(quadro);
   return {
     // chegar: 0 mostra o cômodo e 1, o console. abrir: 0 montado e 1 em camadas.
