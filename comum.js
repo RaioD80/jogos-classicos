@@ -38,7 +38,7 @@ function criar(tag, classe, texto) {
   return el;
 }
 
-// Ícones do arquivo icones.svg: robo, controle, estrela, coracao, grade e seta.
+// Desenho do arquivo icones.svg, pelo nome.
 function icone(nome) {
   const NS = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(NS, "svg");

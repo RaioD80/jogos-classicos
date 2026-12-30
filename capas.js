@@ -3,24 +3,24 @@
 //
 // Para um jogo novo, acrescente uma linha com o nome igual ao do banco.
 // principal: jogo que representa o console na página inicial. Sem ele, vale o mais antigo.
-// cena e curiosidade: animação da TV (cenas.js) e texto da página do jogo. São opcionais.
+// faixa: cenário no alto dos cartões de texto da página do jogo. cena: animação da TV (cenas.js). curiosidade: texto. São opcionais.
 // Jogo fora desta lista usa a imagem cadastrada no banco ou, sem ela, um desenho de controle.
 const CAPAS = new Map([
-  ["River Raid", { imagem: "imagens/river-raid.webp", fundo: "imagens/river-raid-fundo.webp", cor: "#aaeabd", cena: "rio",
+  ["River Raid", { imagem: "imagens/river-raid.webp", fundo: "imagens/river-raid-fundo.webp", faixa: "imagens/cartoes/river-raid-faixa.webp", cor: "#aaeabd", cena: "rio",
     curiosidade: "Carol Shaw criou o jogo sozinha na Activision. O rio não estava desenhado no cartucho: uma conta matemática montava cada trecho na hora, e por isso tudo coube em 4 KB." }],
-  ["Super Mario Bros.", { imagem: "imagens/super-mario-bros.webp", fundo: "imagens/super-mario-bros-fundo.webp", cor: "#82d3ff", cena: "blocos",
+  ["Super Mario Bros.", { imagem: "imagens/super-mario-bros.webp", fundo: "imagens/super-mario-bros-fundo.webp", faixa: "imagens/cartoes/super-mario-bros-faixa.webp", cor: "#82d3ff", cena: "blocos",
     curiosidade: "As nuvens e os arbustos são o mesmo desenho, só muda a cor. Foi um dos truques para o jogo inteiro caber em 40 KB." }],
-  ["Super Mario World", { imagem: "imagens/super-mario-world.webp", fundo: "imagens/super-mario-world-fundo.webp", cor: "#ffe28a", principal: true, cena: "ovo",
+  ["Super Mario World", { imagem: "imagens/super-mario-world.webp", fundo: "imagens/super-mario-world-fundo.webp", faixa: "imagens/cartoes/super-mario-world-faixa.webp", cor: "#ffe28a", principal: true, cena: "ovo",
     curiosidade: "A ideia de o Mario montar em um dinossauro era antiga, mas o Nintendo de 8 bits não dava conta. O Yoshi só virou realidade no Super Nintendo." }],
-  ["Sonic the Hedgehog", { imagem: "imagens/sonic.webp", fundo: "imagens/sonic-fundo.webp", cor: "#8eabfa", cena: "looping",
+  ["Sonic the Hedgehog", { imagem: "imagens/sonic.webp", fundo: "imagens/sonic-fundo.webp", faixa: "imagens/cartoes/sonic-faixa.webp", cor: "#8eabfa", cena: "looping",
     curiosidade: "O programador Yuji Naka gostava de terminar a primeira fase de Super Mario Bros. o mais rápido possível. Daí veio a ideia de um jogo feito para correr." }],
-  ["Top Gear", { imagem: "imagens/top-gear.webp", fundo: "imagens/top-gear-fundo.webp", cor: "#ffc5a6", cena: "corrida", etiqueta: { titulo: "TOP GEAR", fundo: "#1d1838", cor: "#ffd83d" },
+  ["Top Gear", { imagem: "imagens/top-gear.webp", fundo: "imagens/top-gear-fundo.webp", faixa: "imagens/cartoes/top-gear-faixa.webp", cor: "#ffc5a6", cena: "corrida", etiqueta: { titulo: "TOP GEAR", fundo: "#1d1838", cor: "#ffd83d" },
     curiosidade: "A trilha é de Barry Leitch, que reaproveitou temas dos jogos de corrida da Lotus. Anos depois, ele fez também a música de Horizon Chase, jogo brasileiro inspirado em Top Gear." }],
-  ["Final Fantasy VII", { imagem: "imagens/final-fantasy-vii.webp", fundo: "imagens/final-fantasy-vii-fundo.webp", cor: "#9ce9ef", cena: "reator",
+  ["Final Fantasy VII", { imagem: "imagens/final-fantasy-vii.webp", fundo: "imagens/final-fantasy-vii-fundo.webp", faixa: "imagens/cartoes/final-fantasy-vii-faixa.webp", cor: "#9ce9ef", cena: "reator",
     curiosidade: "O jogo ocupa três CDs. A série nasceu nos consoles da Nintendo e mudou de casa porque tanto vídeo não caberia em um cartucho." }],
-  ["The Legend of Zelda: Ocarina of Time", { imagem: "imagens/zelda.webp", fundo: "imagens/zelda-fundo.webp", cor: "#ffec9a", cena: "campo",
+  ["The Legend of Zelda: Ocarina of Time", { imagem: "imagens/zelda.webp", fundo: "imagens/zelda-fundo.webp", faixa: "imagens/cartoes/zelda-faixa.webp", cor: "#ffec9a", cena: "campo",
     curiosidade: "A mira que trava no inimigo virou padrão nos jogos em 3D. A equipe teve a ideia vendo uma apresentação de ninjas em um parque de Quioto." }],
-  ["GTA: San Andreas", { imagem: "imagens/gta-san-andreas.webp", fundo: "imagens/gta-san-andreas-fundo.webp", cor: "#f4a1c2", cena: "praia",
+  ["GTA: San Andreas", { imagem: "imagens/gta-san-andreas.webp", fundo: "imagens/gta-san-andreas-fundo.webp", faixa: "imagens/cartoes/gta-san-andreas-faixa.webp", cor: "#f4a1c2", cena: "praia",
     curiosidade: "É o jogo mais vendido do PlayStation 2. O mapa tem três cidades, com campo e deserto entre elas, e dá para cruzar tudo sem tela de carregamento." }],
 ]);
 

@@ -1,13 +1,13 @@
 // Página de um jogo: jogo.html?id=3
-// Cômodo e modelo 3D de cada console, pelo nome cadastrado no banco.
+// Nome de cada console no banco e nome dos arquivos dele: o cômodo em 3D (pasta oficinas) e as figuras (pasta imagens/cartoes).
 const OFICINAS = {
-  "Atari 2600": "./oficinas/atari.js",
-  "Nintendo (NES)": "./oficinas/nes.js",
-  "Mega Drive": "./oficinas/mega.js",
-  "Super Nintendo": "./oficinas/snes.js",
-  "PlayStation": "./oficinas/ps1.js",
-  "Nintendo 64": "./oficinas/n64.js",
-  "PlayStation 2": "./oficinas/ps2.js",
+  "Atari 2600": "atari",
+  "Nintendo (NES)": "nes",
+  "Mega Drive": "mega",
+  "Super Nintendo": "snes",
+  "PlayStation": "ps1",
+  "Nintendo 64": "n64",
+  "PlayStation 2": "ps2",
 };
 
 const pegar = (id) => document.getElementById(id);
@@ -36,7 +36,7 @@ function mostrarOutros(jogo, todos, nomeConsole) {
 async function mostrarJogo(jogo, todos) {
   document.title = jogo.nome;
   const nomeConsole = consoleDe(jogo), arquivo = OFICINAS[nomeConsole];
-  const { cena, curiosidade, cor, etiqueta } = CAPAS.get(jogo.nome) ?? {};
+  const { cena, curiosidade, cor, faixa, etiqueta } = CAPAS.get(jogo.nome) ?? {};
   mostrarOutros(jogo, todos, nomeConsole);
   if (!arquivo) return mostrarFicha(jogo);
 
@@ -47,10 +47,13 @@ async function mostrarJogo(jogo, todos) {
   pegar("jogo-curiosidade").textContent = curiosidade ?? "";
   pegar("jogo-curiosidade").hidden = !curiosidade;
   if (cor) pegar("oficina").style.setProperty("--cor", cor);
+  if (faixa) document.querySelectorAll(".faixa").forEach((f) => { f.style.backgroundImage = `url("${faixa}")`; f.classList.add("mundo"); });
+  pegar("figura-console").src = `imagens/cartoes/${arquivo}.webp`;
+  pegar("figura-placa").src = `imagens/cartoes/${arquivo}-placa.webp`;
   pegar("pagina").hidden = true;
   pegar("oficina").hidden = false;
   try {
-    const [{ abrirOficina }, { default: oficina }] = await Promise.all([import("./oficina.js"), import(arquivo)]);
+    const [{ abrirOficina }, { default: oficina }] = await Promise.all([import("./oficina.js"), import(`./oficinas/${arquivo}.js`)]);
     await abrirOficina(oficina, nomeConsole, cena ?? oficina.cena, etiqueta && { cena, ...etiqueta });
   } catch (erro) {
     window.console.error("Não foi possível abrir o console em 3D:", erro);

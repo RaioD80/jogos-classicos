@@ -14,9 +14,14 @@
   <link rel="stylesheet" href="jogo.css">
 </head>
 <body>
+  <!-- Barra presa no alto: o botão de voltar fica sempre à vista -->
+  <header class="cabecalho">
+    <a class="botao voltar" href="./"><svg class="icone icone-voltar" aria-hidden="true"><use href="icones.svg#voltar"/></svg>Voltar ao início</a>
+    <a class="marca" href="./" tabindex="-1" aria-hidden="true">Jogos que <span>marcaram <b>época</b></span></a>
+  </header>
+
   <!-- Jogo de um console que ainda não tem modelo 3D. Também mostra os avisos. -->
   <div id="pagina" class="pagina">
-    <a class="voltar" href="./">Voltar para todos os consoles</a>
     <article id="ficha" class="ficha" aria-live="polite"></article>
   </div>
 
@@ -37,35 +42,43 @@
 
     <div class="roteiro" id="roteiro">
       <section>
-        <div class="painel painel-jogo">
-          <a class="voltar" href="./">Voltar para todos os consoles</a>
-          <p id="jogo-ano" class="ano"></p>
-          <h1 id="jogo-nome"></h1>
-          <p id="jogo-descricao" class="descricao"></p>
-          <p id="jogo-curiosidade" class="curiosidade"></p>
-          <a id="ir-outros" class="ir-outros" href="#outros" hidden></a>
+        <div class="painel">
+          <div class="faixa faixa-jogo"><p id="jogo-ano" class="ano"></p></div>
+          <div class="painel-texto">
+            <h1 id="jogo-nome"></h1>
+            <p id="jogo-descricao" class="descricao"></p>
+            <p id="jogo-curiosidade" class="curiosidade"></p>
+            <a id="ir-outros" class="botao ir-outros" href="#outros" hidden></a>
+          </div>
         </div>
       </section>
       <section id="sobre">
         <div class="painel">
-          <h2 id="oficina-nome"></h2>
-          <p id="oficina-sobre"></p>
-          <dl id="oficina-ficha" class="tecnica"></dl>
+          <div class="faixa"><h2 id="oficina-nome"></h2><img id="figura-console" class="figura" alt=""></div>
+          <div class="painel-texto">
+            <p id="oficina-sobre"></p>
+            <dl id="oficina-ficha" class="tecnica"></dl>
+          </div>
         </div>
       </section>
       <section id="aberto">
         <div class="painel">
-          <h2>O que tem dentro</h2>
-          <p class="dica so3d">Toque no nome de uma parte para ver de perto.</p>
+          <div class="faixa"><h2>O que tem dentro</h2><img id="figura-placa" class="figura" alt=""></div>
+          <div class="painel-texto">
+            <p class="dica so3d"><svg class="icone icone-mao" aria-hidden="true"><use href="icones.svg#mao"/></svg>Toque para ver de perto</p>
+            <div id="partes" class="partes so3d"></div>
+          </div>
         </div>
       </section>
       <section>
         <div class="painel">
-          <h2>E se der defeito?</h2>
-          <p>Escolha um problema<span class="so3d">, ou toque em uma peça,</span> para ver onde ele nasce e como aparece na TV.</p>
-          <div id="defeitos" class="defeitos"></div>
-          <button type="button" id="montar" class="montar">Montar e ligar o console</button>
-          <p>Vai abrir um de verdade? Tire a fonte da tomada antes.</p>
+          <div class="faixa"><h2>E se der defeito?</h2><img class="figura" src="imagens/cartoes/ferramentas.webp" alt=""></div>
+          <div class="painel-texto">
+            <p>Escolha um problema<span class="so3d">, ou toque em uma peça,</span> para ver onde ele nasce e como aparece na TV.</p>
+            <div id="defeitos" class="defeitos"></div>
+            <button type="button" id="montar" class="montar">Montar e ligar o console</button>
+            <p>Vai abrir um de verdade? Tire a fonte da tomada antes.</p>
+          </div>
         </div>
       </section>
     </div>

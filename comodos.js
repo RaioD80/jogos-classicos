@@ -1,7 +1,7 @@
 // Cômodos onde os consoles viviam: parede, mesa, TV e objetos de cada época, com desenhos próprios.
 // Medidas iguais às dos consoles (1 unidade tem uns 2 cm). A mesa fica em y = 0 e o console, no centro.
 import { Group, Mesh, PlaneGeometry, LatheGeometry, SphereGeometry, ShapeGeometry, CylinderGeometry, TorusGeometry, IcosahedronGeometry, mergeGeometries, MeshStandardMaterial, RepeatWrapping, Shape, Vector2, Vector3, DoubleSide } from "./lib/three.js";
-import { textura, redondo, circulo, comFuros, sorteio } from "./pecas.js";
+import { textura, esfumado, redondo, circulo, comFuros, sorteio } from "./pecas.js";
 import * as CONTROLES from "./controles.js";
 
 const FONTE = "Gabarito, system-ui, sans-serif", mais = (a, b, v) => a + (b - a) * v;
@@ -56,7 +56,7 @@ function mobilia(k) {
   const chapa = (pai, w, h, m, x, y, z, { rx = 0, ry = 0, rz = 0, sombra = false } = {}) => { const c = por(pai, new PlaneGeometry(w, h), m, x, y, z); c.rotation.set(rx, ry, rz); c.castShadow = sombra; return c; };
   const bloco = (pai, w, h, d, m, x, y, z, u = 24, r = .12) => por(pai, medida(gCaixa(w, h, d, r), u), m, x, y, z);
   // Mancha de sombra onde o objeto encosta.
-  const mancha = mapa(textura(128, 128, (g, w) => { g.filter = "blur(11px)"; g.fillStyle = "#0b0503"; g.fillRect(24, 24, w - 48, w - 48); }), 1, { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 });
+  const mancha = mapa(esfumado(128, 24, 11, "#0b0503"), 1, { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 });
   const encostar = (pai, w, d, x, z, giro = 0, y = .01) => chapa(pai, w * 1.55, d * 1.55, mancha, x, y, z, { rx: -Math.PI / 2, rz: giro });
 
   const parede = (pai, map, { z = -23, u = 24, v = u, rough = .92 } = {}) => { const m = por(pai, medida(new PlaneGeometry(150, 70), u, v), mapa(map, rough), 0, 28, z); m.castShadow = false; return m; };

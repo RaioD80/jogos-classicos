@@ -18,6 +18,7 @@
   <script type="module">
     import { cartao, NOMES } from "./cartoes.js";
     import { topo } from "./topo.js";
+    import { faixa, figura, JOGOS, FIGURAS } from "./faixas.js";
     const fontes = ["400 20px 'Bowlby One'", "400 20px Bungee", "700 20px Cinzel", "900 20px Cinzel", "800 20px Gabarito", "900 20px Gabarito", "400 20px 'Luckiest Guy'", "400 20px 'Permanent Marker'", "400 20px 'Racing Sans One'"];
     await Promise.all(fontes.map((f) => document.fonts.load(f)));
     const so = new URLSearchParams(location.search).get("so")?.split(",");
@@ -26,6 +27,11 @@
       if (so && !so.includes(nome)) continue;
       const [fundo, frente] = await cartao(nome);
       Object.entries({ [nome]: frente, [nome + "-fundo"]: fundo }).forEach(([n, c]) => { document.body.append(c); window.prontas[n] = c.toDataURL(); });
+    }
+    // Página do jogo: cenário dos cartões de texto e figuras. Vão para a pasta "imagens/cartoes".
+    for (const [fazer, nomes, fim] of [[faixa, JOGOS, "-faixa"], [figura, FIGURAS, ""]]) for (const nome of nomes) {
+      if (so && !so.includes(nome + fim)) continue;
+      const c = await fazer(nome); document.body.append(c); window.prontas["cartoes/" + nome + fim] = c.toDataURL();
     }
     if (!so || so.includes("topo")) {
       const { frente, brilho, tv } = await topo();

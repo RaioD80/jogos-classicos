@@ -83,6 +83,19 @@ export function textura(w, h, desenhar) {
   return t;
 }
 
+/** Quadrado de bordas esfumadas. A conta é feita ponto a ponto porque o Safari não tem o desfoque do canvas. */
+export function esfumado(lado, borda, desfoque, cor) {
+  // Quanto do quadrado chega a cada ponto da linha: a integral da curva normal.
+  const erf = (x) => Math.sign(x) * Math.sqrt(1 - Math.exp(-x * x * 4 / Math.PI));
+  const linha = Array.from({ length: lado }, (_, i) => (erf((i + .5 - borda) / desfoque / Math.SQRT2) + erf((lado - borda - i - .5) / desfoque / Math.SQRT2)) / 2);
+  return textura(lado, lado, (g) => {
+    g.fillStyle = cor; g.fillRect(0, 0, lado, lado);
+    const imagem = g.getImageData(0, 0, lado, lado);
+    for (let i = 0; i < lado * lado; i++) imagem.data[i * 4 + 3] = 255 * linha[i % lado] * linha[Math.floor(i / lado)];
+    g.putImageData(imagem, 0, 0);
+  });
+}
+
 const FONTE = "Gabarito, system-ui, sans-serif";
 
 // Papel do cartucho ou do disco: a cena do jogo com uma faixa de título.
@@ -399,4 +412,4 @@ export function criarKit(modelo) {
 }
 
 // Mancha escura onde um objeto encosta na mesa.
-export const contato = () => textura(256, 256, (g, w) => { g.filter = "blur(20px)"; g.fillStyle = "#3a2408"; g.fillRect(46, 46, w - 92, w - 92); });
+export const contato = () => esfumado(256, 46, 20, "#3a2408");

@@ -49,7 +49,7 @@ export function criarMedia() {
 
 // placar: falso para desenhar só a cena, como nas etiquetas dos cartuchos.
 export function criarTela(canvas, nomeCena = "rio", placar = true) {
-  const g = canvas.getContext("2d"), lapis = criarLapis(g), { ret } = lapis;
+  const g = canvas.getContext("2d", { willReadFrequently: true }), lapis = criarLapis(g), { ret } = lapis;
   const cena = CENAS[nomeCena](lapis);
 
   // Os efeitos mudam devagar de propósito, para não piscar.
@@ -65,7 +65,6 @@ export function criarTela(canvas, nomeCena = "rio", placar = true) {
 
   function pintar(t, defeito, aviso) {
     g.setTransform(1, 0, 0, 1, 0, 0);
-    g.filter = "none";
     if (defeito === "apagado") { ret("#08090c", 0, 0, L, A); return; }
     if (defeito === "blocos") {
       const passo = Math.floor(t / 1.5);
