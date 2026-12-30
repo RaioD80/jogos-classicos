@@ -244,8 +244,9 @@ export async function criarModelo(canvas, { montar, comodo }, { tv, aoTocar, aoE
   // chegada: 0 mostra o cômodo, 1 está diante do console. abertura: 0 montado, 1 em camadas. voo: 1 está perto de uma peça.
   let giro = GIRO, abertura = 0, metaAbertura = 0, chegada = 0, metaChegada = 0, voo = 0, perto = null, destaque = null, tingido = false, teto = Infinity;
   let mexeu = true, tvNova = true, sombraVelha = true, posicaoDaSombra = "", vez = 0, arrasto = null, brilho = .22, largura = 0, altura = 0, preso = 0, antes = 0, visivel = true, acesa = false, ajuste = true;
-  // Parte dos pixels em uso, para a cena parada e em movimento. ritmo: milissegundos entre os quadros, em média.
-  let parada = 1, andando = 1, ritmo = 16, espera = 30;
+  // Parte dos pixels em uso, para a cena parada e em movimento. tempos: duração dos últimos quadros, em segundos.
+  let parada = 1, andando = 1, espera = .8;
+  const tempos = [];
   const alvo = { x: 0, y: 0, z: 0, d: 20, elev: .52, raio: 5 }, LARANJA = new Color("#ff8a00"), foco = new Vector3(), caixaPeca = new Box3(), ponto = new Vector3();
 
   function ajustar() {
@@ -374,7 +375,7 @@ export async function criarModelo(canvas, { montar, comodo }, { tv, aoTocar, aoE
     requestAnimationFrame(quadro);
     const dt = Math.min(.1, (agora - antes) / 1000); antes = agora;
     if (!visivel) return;
-    ritmo = mais(ritmo, dt * 1000, .15);
+    if (foto.luz > .4 && tempos.push(dt) > 5) tempos.shift(); // os primeiros quadros, com tudo ainda carregando, não contam
     if (ajuste) { ajuste = false; ajustar(); }
     if (!largura) return;
     chegada = seguir(chegada, metaChegada, 4, dt); abertura = seguir(abertura, metaAbertura, 7, dt); voo = seguir(voo, destaque || perto ? 1 : 0, 4.5, dt);
@@ -393,16 +394,19 @@ export async function criarModelo(canvas, { montar, comodo }, { tv, aoTocar, aoE
     if (sombraVelha && (!moveu || vez++ % 2 === 0)) { renderer.shadowMap.needsUpdate = true; sombraVelha = false; }
     lente.fotografar(cena, camera, foto);
     etiquetar();
-    acompanhar(moveu);
+    acompanhar(moveu, dt);
   }
 
   // Aparelho que não acompanha desenha com menos pixels. Em movimento ninguém nota, e a imagem volta ao normal quando a cena para.
-  function acompanhar(moveu) {
-    if (espera) espera--;
-    else if (moveu && ritmo > 20 && andando > .6) { andando = Math.max(.6, andando * .88); espera = 5; }
-    else if (!moveu && ritmo > 28 && parada > .6) { parada = Math.max(.6, parada * .85); espera = 20; }
+  // As esperas são em segundos, não em quadros: o aparelho mais lento é o que precisa mudar antes.
+  function acompanhar(moveu, dt) {
+    // Vale o tempo do meio entre os últimos cinco, para um tropeço isolado não contar. A TV troca de imagem a cada 32 ms.
+    const ritmo = tempos.length < 5 ? 0 : [...tempos].sort((a, b) => a - b)[2], lento = ritmo > (moveu ? .02 : .038);
+    if (lento && andando > .6) { andando = Math.max(.6, andando * Math.sqrt(.018 / ritmo)); tempos.length = 0; }
+    espera = lento && !moveu ? espera - dt : .8; // a cena parada só perde nitidez se continuar lenta
+    if (espera < 0) { parada = Math.max(.6, parada * .85); espera = .8; }
     const meta = moveu ? Math.min(andando, parada) : parada;
-    foto.escala = Math.abs(meta - foto.escala) < .02 ? meta : mais(foto.escala, meta, .3);
+    foto.escala = Math.abs(meta - foto.escala) < .02 ? meta : mais(foto.escala, meta, 1 - Math.exp(-dt * 22));
   }
 
   const girar = (d) => { giro += d; mexeu = true; };
