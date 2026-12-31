@@ -4,20 +4,8 @@ import comodo from "../comodos/snes.js";
 
 const LARG = 9.4, PROF = 9.6;
 
-// etiqueta: outro jogo no cartucho, com cena, titulo, fundo e cor.
-function montar({ camada, repetir, caixa, tubo, laje, perfil, letreiro, adesivo, bandeja, blindagem, encaixe, tomada, placa, plastico, liso, metal, luz, gCaixa }, { cena = "ovo", titulo = "SUPER MARIO WORLD", fundo = "#c42a22", cor = "#ffd93b" } = {}) {
-  const claro = plastico("#a8a7af", .5), medio = plastico("#7f7d89", .5), escuro = plastico("#5d5a68", .55), vao = liso("#0d0c11", .9), roxo = plastico("#5b45a3", .38, .06);
-
-  // Base, com as duas entradas de controle e a luz
-  const base = camada(0, -2.7, { nome: "Base" }), f = PROF / 2;
-  bandeja(base, LARG, PROF, .3, 1.12, medio);
-  [-1.75, 1.75].forEach((x) => {
-    caixa(base, 2.5, .84, .1, escuro, x, .2, f, null, .04);
-    tomada(base, 2.1, .56, x, .34, f + .05, [-.78, -.56, -.34, -.12, .32, .54, .76].map((a) => [a, 0]), { r: .2 });
-  });
-  letreiro(base, "1", .24, "#d8d4dc", -3.3, .62, f + .015, { de: "frente" }); letreiro(base, "2", .24, "#d8d4dc", 3.3, .62, f + .015, { de: "frente" });
-  caixa(base, .3, .14, .06, luz("#ff3b26"), -4.05, .58, f + .01, null, .03);
-
+/** Placa-mãe e blindagem, iguais às do Super Famicom. */
+export function miolo({ camada, repetir, caixa, tubo, adesivo, blindagem, encaixe, placa, plastico, liso, metal, gCaixa }) {
   // Placa
   const nivel = camada(.5, -.6, { nome: "Placa-mãe" }), p = placa(nivel, 8.4, 8.4, 0, 0, { semente: 11 });
   encaixe(nivel, 5.4, 0, -1.5);
@@ -44,6 +32,24 @@ function montar({ camada, repetir, caixa, tubo, laje, perfil, letreiro, adesivo,
   // Blindagem, com janela para o cartucho
   const blind = camada(.62, 1.9, { nome: "Blindagem" });
   blindagem(blind, 8, 7.9, .44, [redondo(5.8, 1.1, .1, 0, -1.5), redondo(1.9, 3, .1, 2.9, 1.45)], [[-3.4, .5, 9, 3], [-3.4, 2.3, 12, 2]]);
+}
+
+// etiqueta: outro jogo no cartucho, com cena, titulo, fundo e cor.
+function montar(kit, { cena = "ovo", titulo = "SUPER MARIO WORLD", fundo = "#c42a22", cor = "#ffd93b" } = {}) {
+  const { camada, repetir, caixa, laje, perfil, letreiro, adesivo, bandeja, tomada, plastico, liso, luz, gCaixa } = kit;
+  const claro = plastico("#a8a7af", .5), medio = plastico("#7f7d89", .5), escuro = plastico("#5d5a68", .55), vao = liso("#0d0c11", .9), roxo = plastico("#5b45a3", .38, .06);
+
+  // Base, com as duas entradas de controle e a luz
+  const base = camada(0, -2.7, { nome: "Base" }), f = PROF / 2;
+  bandeja(base, LARG, PROF, .3, 1.12, medio);
+  [-1.75, 1.75].forEach((x) => {
+    caixa(base, 2.5, .84, .1, escuro, x, .2, f, null, .04);
+    tomada(base, 2.1, .56, x, .34, f + .05, [-.78, -.56, -.34, -.12, .32, .54, .76].map((a) => [a, 0]), { r: .2 });
+  });
+  letreiro(base, "1", .24, "#d8d4dc", -3.3, .62, f + .015, { de: "frente" }); letreiro(base, "2", .24, "#d8d4dc", 3.3, .62, f + .015, { de: "frente" });
+  caixa(base, .3, .14, .06, luz("#ff3b26"), -4.05, .58, f + .01, null, .03);
+
+  miolo(kit);
 
   // Tampa: corpo baixo, bloco alto do cartucho e a faixa das chaves
   const tampa = camada(1.12, 5.1, { nome: "Tampa" }), t = "tampa";

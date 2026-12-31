@@ -10,7 +10,7 @@ export const XL = -1.75, XV = 2.85, ZV = -1.5; // XL: centro do leitor. XV e ZV:
 
 export const controlePreto = (k, g) => CONTROLES.x360(k, g, { preto: true });
 /** Preto brilhante. Reflete menos o cômodo, senão a luz da janela deixa a tampa azul. */
-export const pretoBrilhante = ({ liso }) => Object.assign(liso("#0c0c10", .11), { envMapIntensity: .42 });
+export const pretoBrilhante = ({ liso }) => Object.assign(liso("#0c0c10", .11), { envMapIntensity: .24 });
 
 // Vista de frente: as pontas são altas e o meio afina em quinas retas.
 function ampulheta(w, y0, y1, funda) {

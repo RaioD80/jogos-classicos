@@ -29,7 +29,7 @@ export async function abrirOficina({ modelos, inicial, cena, etiqueta }) {
     el("oficina-nome").textContent = semQuebra(escolhido.nome);
     el("figura-console").src = `imagens/cartoes/${escolhido.arquivo}.webp`;
     el("figura-placa").src = `imagens/cartoes/${escolhido.arquivo}-placa.webp`;
-    el("oficina-sobre").textContent = oficina.sobre;
+    el("oficina-sobre").textContent = oficina.sobre; el("legenda").textContent = oficina.legenda ?? "Na TV fica assim";
     el("oficina-ficha").replaceChildren(...oficina.ficha.flatMap(([nome, valor]) => {
       const dt = novo("dt", nome);
       dt.prepend(icone(/^(CD|DVD|Blu-ray|Disco|Minidisco)/.test(valor) ? "disco" : ICONES[nome] ?? "estrela"));

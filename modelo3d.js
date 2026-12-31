@@ -432,11 +432,11 @@ export async function criarModelo(canvas, oficina, { tv, aoTocar, aoEscolher, et
     });
   }
 
-  // tinta: cor que a peça ganha (plástico amarelado). tira: parte que some para a peça de dentro aparecer.
+  // tinta: cor que a peça ganha (plástico amarelado). tira: parte que some para a peça de dentro aparecer. Pode ser uma lista.
   function destacar(peca, { tinta, tira } = {}) {
     destaque = peca; tingido = !!tinta;
     const donas = camadas.filter((c) => { let tem = false; c.g.traverse((m) => { tem ||= !!peca && m.userData.peca === peca; }); return tem; });
-    alvos.forEach((m) => { m.visible = m.userData.peca === peca || (!escondida(m) && (!tira || m.userData.peca !== tira)); });
+    alvos.forEach((m) => { m.visible = m.userData.peca === peca || (!escondida(m) && ![].concat(tira ?? []).includes(m.userData.peca)); });
     teto = donas.some((c) => !c.solta) ? Math.max(...donas.map((c) => c.y + c.sobe)) : Infinity;
     kit.materiais().forEach((m) => {
       const { cor, brilho: emite, forca } = m.userData, dela = m.userData.peca === peca, some = !!peca && !dela;

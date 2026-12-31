@@ -1,15 +1,19 @@
 // Partes comuns das imagens dos cartões: console e controle em 3D, caixa do jogo, títulos e recortes.
 import { T, maquete, pixelar, tela, textura } from "./base.js";
 import { criarKit } from "../pecas.js";
+import { pintarCena, tamanhoDa } from "../tela.js";
 import * as O from "./objetos.js";
 import * as ANTIGOS from "../controles.js";
 import * as MODERNOS from "../controles-modernos.js";
 
 const CONTROLES = { ...ANTIGOS, ...MODERNOS };
 
+/** Tela dos portáteis: um instante parado do jogo. Na página, quem anima essa imagem é o modelo3d.js. */
+export const telaParada = (cena) => () => { const [w, h] = tamanhoDa(cena); return new T.MeshStandardMaterial({ color: "#000000", emissive: "#ffffff", emissiveMap: textura(w * 4, h * 4, (g, L, A) => pintarCena(g, L, A, cena, 2)), emissiveIntensity: 1 }); };
+
 // comoNaMesa: na mesma posição do modelo 3D da página. Sem isso, o PlayStation 2 fica em pé.
 export async function console3d(g, nome, etiqueta, comoNaMesa = false) {
-  const { default: { montar } } = await import(`../oficinas/${nome}.js`), kit = criarKit(g), medidas = montar(kit, etiqueta), { pose, escala } = medidas;
+  const { default: { montar, cena } } = await import(`../oficinas/${nome}.js`), kit = criarKit(g), medidas = montar(kit, etiqueta, telaParada(cena)), { pose, escala } = medidas;
   medidas.escondidas?.forEach((p) => g.traverse((m) => { if (m.userData.peca === p) m.visible = false; }));
   const dele = kit.camadas.filter((c) => c.nome !== "Fonte de fora" || void c.g.removeFromParent()); // a fonte que fica na mesa não aparece
   if (pose || escala) {

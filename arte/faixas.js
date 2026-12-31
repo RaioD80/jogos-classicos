@@ -5,7 +5,7 @@
 import { T, maquete, pixelar, reduzir, tela } from "./base.js";
 import { redondo, comFuros, circulo, Shape } from "../pecas.js";
 import { CARTOES } from "./cartoes.js";
-import { A, CHAO, DIA, L, PX, console3d, espalhar, espelhar, piso } from "./partes.js";
+import { A, CHAO, DIA, L, PX, console3d, espalhar, espelhar, piso, telaParada } from "./partes.js";
 import { MODERNAS } from "./faixas-modernas.js";
 import * as O from "./objetos.js";
 import * as F from "./fundos.js";
@@ -167,7 +167,7 @@ export async function figura(nome) {
   if (nome === "ferramentas") ferramentas(k, g);
   else if (!placa) await console3d(g, quem);
   else {
-    const { default: { montar } } = await import(`../oficinas/${quem}.js`), { criarKit } = await import("../pecas.js"), kit = criarKit(g); montar(kit);
+    const { default: { montar, cena: jogo } } = await import(`../oficinas/${quem}.js`), { criarKit } = await import("../pecas.js"), kit = criarKit(g); montar(kit, undefined, telaParada(jogo));
     kit.camadas.forEach((c) => { if (!/^Placa(-mãe| do processador)/.test(c.nome)) c.g.removeFromParent(); });
   }
   const vista = enquadrar(cena, g);
@@ -177,7 +177,7 @@ export async function figura(nome) {
 export async function miniaturas(nome) {
   const { arquivo, versoes } = [...CONSOLES.values()].find((c) => c.arquivo === nome), feitas = [];
   for (const m of [arquivo, ...versoes.map(([outro]) => outro)]) {
-    const { cena, objeto } = maquete(LUZ), g = objeto(0, 0, 0, { giro: -.42, traco: 1.4 }); await console3d(g, m, null, true);
+    const { cena, objeto } = maquete(LUZ), g = objeto(0, 0, 0, { giro: -.42, traco: 1.4 }); await console3d(g, m, undefined, true);
     feitas.push({ m, cena, vista: enquadrar(cena, g) });
   }
   const px = Math.min(78 / Math.max(...feitas.map(({ vista }) => vista.largo)), 58 / Math.max(...feitas.map(({ vista }) => vista.alto)));

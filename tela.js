@@ -3,7 +3,7 @@ import { CENAS, PLACARES, sorte } from "./cenas.js";
 import { LARGAS } from "./cenas-largas.js";
 
 // Pontos da imagem: quase quadrada na TV de tubo e, de 2005 em diante, larga e com mais detalhe.
-const tamanhoDa = (nomeCena) => (nomeCena in LARGAS ? [240, 135] : [160, 120]);
+export const tamanhoDa = (nomeCena) => (nomeCena in LARGAS ? [240, 135] : [160, 120]);
 const CORES = { y: "#f3d03e", k: "#161616", r: "#c8402f", w: "#fffdf0", s: "#dcd4bd", b: "#7a4a1c" };
 
 // Letras de 3 x 5 pixels: cada algarismo é uma linha, de 0 (vazia) a 7 (cheia).

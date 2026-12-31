@@ -5,7 +5,7 @@ import * as CONTROLES from "../controles.js";
 
 function montar(kit) {
   const { camada, repetir, caixa, tubo, laje, cabo, letreiro, adesivo, bandeja, encaixe, placa, plastico, liso, metal, ouro, luz, gCaixa, gTubo } = kit;
-  const carvao = plastico("#3d3c42", .46), fundo = plastico("#333238", .5), cinza = plastico("#9a989f", .45), medio = plastico("#6c6a72", .45), vao = liso("#070708", .95), CLARO = "#d5d3da";
+  const carvao = plastico("#3d3c42", .46), fundo = plastico("#333238", .5), cinza = plastico("#9a989e", .45), medio = plastico("#6c6a72", .45), vao = liso("#070708", .95), CLARO = "#d5d3da";
   const emPe = (m) => { m.rotation.x = Math.PI / 2; return m; }; // vira a forma para a frente
 
   // Base, com as quatro entradas de controle

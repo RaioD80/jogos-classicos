@@ -6,13 +6,14 @@ import comodo from "../comodos/wii.js";
 const LARG = 5.9, PROF = 8.1, ALTO = 1.66, INCLINA = .17, SUPORTE = .36; // medidas deitado. INCLINA: em pé, a frente fica mais alta.
 const suave = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
 
-function montar(kit) {
+/** Desenha o Wii. familia: o modelo que fica deitado, sem as entradas do GameCube. */
+export function wii(kit, { familia = false } = {}) {
   const { camada, repetir, caixa, tubo, laje, perfil, letreiro, impresso, disco, leitorOtico, placa, parafusos, plastico, liso, metal, prateado, luz, gCaixa, gTubo, frontal, botao, nucleo, memoria, miudezas, regulagem, aletas, ventoinha, usb, forca, avMultipla, respiro, plano } = modernas(kit);
   const branco = liso("#eceae3", .2), fosco = plastico("#e2e0d8", .45, .05), cinza = plastico("#b3b6bb", .42), escuro = plastico("#1b1c20", .55), vao = liso("#0a0b0d", .9), chapa = metal("#bcc1c8", .34), azul = luz("#53c6ff", 2), f = PROF / 2;
 
   // Suporte: uma rampa cinza que segura o console em pé
-  const suporte = camada(0, 0, { solta: true, mover: (v, total) => { const s = suave(0, .42, total); return [4.4 * s, 0, -5.2 * s]; } }), corSup = plastico("#9a9da3", .4), rampa = (h) => [[-2.9, 0], [2.9, 0], [2.9, h + 1.02], [-2.9, h]];
-  laje(suporte, redondo(3.6, 6.4, .3), .2, corSup, 0, 0, 0, null, .07, 3); perfil(suporte, rampa(.5), 1.7, plastico("#85888e", .5), 0, .04, 0, null, .03); [-1, 1].forEach((l) => perfil(suporte, rampa(1.06), .26, corSup, l * (ALTO / 2 + .16), .04, 0, null, .09)); perfil(suporte, [[2.7, .1], [3, .1], [3, 1.9], [2.7, 1.86]], 1.9, corSup, 0, .04, 0, null, .08);
+  if (!familia) { const suporte = camada(0, 0, { solta: true, mover: (v, total) => { const s = suave(0, .42, total); return [4.4 * s, 0, -5.2 * s]; } }), corSup = plastico("#9a9da3", .4), rampa = (h) => [[-2.9, 0], [2.9, 0], [2.9, h + 1.02], [-2.9, h]];
+  laje(suporte, redondo(3.6, 6.4, .3), .2, corSup, 0, 0, 0, null, .07, 3); perfil(suporte, rampa(.5), 1.7, plastico("#85888e", .5), 0, .04, 0, null, .03); [-1, 1].forEach((l) => perfil(suporte, rampa(1.06), .26, corSup, l * (ALTO / 2 + .16), .04, 0, null, .09)); perfil(suporte, [[2.7, .1], [3, .1], [3, 1.9], [2.7, 1.86]], 1.9, corSup, 0, .04, 0, null, .08); }
 
   // Base
   const base = camada(0, -1.7, { nome: "Base" });
@@ -51,9 +52,12 @@ function montar(kit) {
   impresso(tampa, textura(256, 64, (g, w, h) => { for (let i = 0; i < 24; i++) { g.fillStyle = `rgba(255,255,255,${.012 + i * .0022})`; g.beginPath(); g.roundRect(i * 1.6, i * 1.3, w - i * 3.2, h - i * 2.6, 30 - i); g.fill(); } }), 5.4, .84, "#38b2ff", -.1, -.12, f + .004, { de: "frente" });
   botao(tampa, .15, .05, cinza, -2.55, .62, f - .01); caixa(tampa, .1, .1, .03, luz("#6fe04a", 1.6), -2.2, .57, f - .005, null, .02); botao(tampa, .12, .05, cinza, -1.5, .62, f - .01); botao(tampa, .15, .05, cinza, 2.05, .62, f - .01);
   caixa(tampa, 1.86, .44, .015, cinza, .25, .4, f - .008, null, .005); caixa(tampa, 1.82, .4, .03, branco, .25, .42, f - .006, null, .012);
-  const nome = letreiro(tampa, "Wii", .52, "#9da1a8", 2.6, -.1, f + .006, { de: "frente", peso: 700 }); nome.rotation.z = Math.PI / 2; [["POWER", -2.55], ["RESET", -1.5], ["EJECT", 2.05]].forEach(([l, x]) => { const m = letreiro(tampa, l, .12, "#8b8f96", x + .28, .62, f + .004, { de: "frente", peso: 700 }); m.rotation.z = Math.PI / 2; });
+  // As letras acompanham a posição: em pé no suporte ou deitado
+  if (familia) { letreiro(tampa, "Wii", .4, "#9da1a8", 2.42, -.36, f + .006, { de: "frente", peso: 700 }); [["POWER", -2.5], ["RESET", -1.5], ["EJECT", 2.05]].forEach(([l, x]) => letreiro(tampa, l, .11, "#8b8f96", x, .36, f + .004, { de: "frente", peso: 700 })); }
+  else { const nome = letreiro(tampa, "Wii", .52, "#9da1a8", 2.6, -.1, f + .006, { de: "frente", peso: 700 }); nome.rotation.z = Math.PI / 2; [["POWER", -2.55], ["RESET", -1.5], ["EJECT", 2.05]].forEach(([l, x]) => { const m = letreiro(tampa, l, .12, "#8b8f96", x + .28, .62, f + .004, { de: "frente", peso: 700 }); m.rotation.z = Math.PI / 2; }); }
   // Em cima, quando ele está em pé, ficam as portinhas dos controles e cartões do GameCube
-  [[1.35, 3.6], [-2.1, 2.2]].forEach(([z, d]) => { caixa(tampa, .02, .86, d + .05, cinza, -LARG / 2, .06, z, null, .005); caixa(tampa, .035, .82, d, branco, -LARG / 2 - .002, .08, z, null, .012); }); respiro(tampa, 9, 3, .24, -1.6, .6, -f - .002, { r: .08 });
+  if (!familia) [[1.35, 3.6], [-2.1, 2.2]].forEach(([z, d]) => { caixa(tampa, .02, .86, d + .05, cinza, -LARG / 2, .06, z, null, .005); caixa(tampa, .035, .82, d, branco, -LARG / 2 - .002, .08, z, null, .012); }); respiro(tampa, 9, 3, .24, -1.6, .6, -f - .002, { r: .08 });
+  if (familia) return { saida: [.75, .5, -f + .1], piso: [LARG, PROF], largo: 12.4, alto: 6.6, abre: 6.4, centro: .7, sobe: 2.2 };
 
   // Em pé: o lado esquerdo vira para cima e a frente sobe um pouco. No caminho, o console levanta para sair do suporte.
   const pose = (v) => { const t = v * Math.PI / 2, s = Math.sin(t), i = INCLINA * v; return { rz: -t, rx: -i, x: -ALTO / 2 * s, y: LARG / 2 * s * Math.cos(i) + f * Math.sin(i) + SUPORTE * v + Math.sin(v * Math.PI) * 1.5 }; };
@@ -62,7 +66,7 @@ function montar(kit) {
 
 export default {
   comodo,
-  montar,
+  montar: (kit) => wii(kit),
   cena: "boliche",
   sobre: "Lançado em 2006, trocou os botões pelo movimento do braço e fez a família inteira jogar. Vendeu mais de 101 milhões de unidades. Role a página para desmontar o console e arraste para girar.",
   ficha: [["Lançamento", "2006"], ["Processador", "IBM Broadway, 729 MHz"], ["Memória", "88 MB"], ["Jogo", "Disco óptico de 4,7 GB"], ["Vendidos", "101,6 milhões"]],
