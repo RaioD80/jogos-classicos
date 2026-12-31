@@ -28,7 +28,7 @@ export default function salaClara(kit, tela) {
     ["#8fd06a", "#6cb84e"].forEach((cor, j) => { g.fillStyle = cor; g.beginPath(); g.moveTo(0, h); g.lineTo(0, 610 + j * 70); g.quadraticCurveTo(w * (.3 + j * .4), 520 + j * 80, w, 640 + j * 50); g.lineTo(w, h); g.fill(); });
   }), { cor: "#fbf8ef", forca: 1.12 });
   [-19.6, -1.6].forEach((x) => k.cortina(c, 3.6, 19, x, 5.6, -21.5, plastico("#f0703a", .85, .1), { pregas: 4 })); const vara = k.tubo(c, .26, 24, metal("#d9dce0", .25), -22.6, 24.4, -21.4); vara.rotation.z = -Math.PI / 2;
-  [[desenho(0), 17.6, 18.6, .05], [desenho(1), 18.8, 11.4, -.06]].forEach(([m, x, y, r]) => { const q = k.quadro(c, 7.4, 5.8, m, x, y, -22.8, { giro: r }); [-1, 1].forEach((l) => k.chapa(q, 1.5, .6, k.mapa(pintura("#8fe0c8", 3), .5), l * 3.2, 2.7, .16, { rz: l * -.7 })); });
+  [[desenho(0), 17.8, 16.7, .05], [desenho(1), 19.2, 10.2, -.06]].forEach(([m, x, y, r]) => { const q = k.quadro(c, 7.4, 5.8, m, x, y, -22.8, { giro: r }); [-1, 1].forEach((l) => k.chapa(q, 1.5, .6, k.mapa(pintura("#8fe0c8", 3), .5), l * 3.2, 2.7, .16, { rz: l * -.7 })); });
   // TV de moldura clara, com a barra de sensor em cima
   const t = k.tvFina(c, tela, { x: T[0], z: T[1], giro: -.05, w: 21.6, borda: .95, queixo: 1.7, d: 2.2, cor: "#dfe1e2", aspero: .22, corpo: "#c9ccd0", corPe: "#c9ccd0" }), topo = t.base + t.H;
   k.caixa(t.g, 5.4, .42, .6, plastico("#1b1c20", .4), -.4, topo - .01, -.3, null, .1); k.caixa(t.g, 5, .22, .04, liso("#0a0a0c", .1), -.4, topo + .09, .01, null, .02); k.cabo(t.g, [[-3.1, topo + .2, -.4], [-4.6, topo + .16, -.5], [-6, topo + .1, -.9], [-6.4, topo - 1.6, -1.6]], .06, plastico("#1b1c20", .6));
