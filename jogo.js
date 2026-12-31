@@ -1,26 +1,4 @@
 // Página de um jogo: jogo.html?id=3
-// Nome de cada console no banco e nome dos arquivos dele: o cômodo em 3D (pasta oficinas) e as figuras (pasta imagens/cartoes).
-const OFICINAS = {
-  "Atari 2600": "atari",
-  "Nintendo (NES)": "nes",
-  "Mega Drive": "mega",
-  "Super Nintendo": "snes",
-  "PlayStation": "ps1",
-  "Nintendo 64": "n64",
-  "PlayStation 2": "ps2",
-  "Xbox": "xbox",
-  "GameCube": "gc",
-  "Xbox 360": "x360",
-  "Wii": "wii",
-  "PlayStation 3": "ps3",
-  "Wii U": "wiiu",
-  "PlayStation 4": "ps4",
-  "Xbox One": "xone",
-  "Nintendo Switch": "switch",
-  "Xbox Series X": "xsx",
-  "PlayStation 5": "ps5",
-  "Nintendo Switch 2": "switch2",
-};
 
 const pegar = (id) => document.getElementById(id);
 
@@ -47,7 +25,7 @@ function mostrarOutros(jogo, todos, nomeConsole) {
 
 async function mostrarJogo(jogo, todos) {
   document.title = jogo.nome;
-  const nomeConsole = consoleDe(jogo), arquivo = OFICINAS[nomeConsole];
+  const nomeConsole = consoleDe(jogo), arquivo = CONSOLES.get(nomeConsole)?.arquivo;
   const { cena, curiosidade, cor, faixa, etiqueta } = CAPAS.get(jogo.nome) ?? {};
   mostrarOutros(jogo, todos, nomeConsole);
   if (!arquivo) return mostrarFicha(jogo);

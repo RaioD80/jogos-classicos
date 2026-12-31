@@ -74,24 +74,17 @@ function icone(nome) {
   return svg;
 }
 
-// Uma camada da arte. larga: imagem usada quando o cartão ocupa duas colunas.
-function criarCamada(classe, endereco, larga) {
-  const quadro = criar("picture", classe), img = criar("img");
-  if (larga) {
-    const fonte = criar("source");
-    fonte.media = "(min-width: 620px)";
-    fonte.srcset = larga;
-    quadro.append(fonte);
-  }
+// Uma camada da arte.
+function criarCamada(classe, endereco) {
+  const img = criar("img", classe);
   img.alt = "";
   img.loading = "lazy";
   img.src = endereco;
-  quadro.append(img);
-  return quadro;
+  return img;
 }
 
-// Arte do jogo em duas camadas. A imagem cadastrada no banco vale mais que a do site.
-function criarArte(jogo, dupla) {
+// Arte do jogo em duas camadas. A imagem cadastrada no banco vale mais que a do site. par: imagens do cartão com dois jogos.
+function criarArte(jogo, par) {
   const capa = CAPAS.get(jogo.nome);
   const arte = criar("div", "arte");
   const cor = capa?.cor ?? jogo.consoles?.cor;
@@ -101,9 +94,9 @@ function criarArte(jogo, dupla) {
     arte.append(icone("controle"));
     return arte;
   }
-  if (!jogo.imagem_url && capa.fundo) arte.append(criarCamada("fundo", capa.fundo, dupla?.fundo));
-  const frente = criarCamada("frente", endereco, dupla?.imagem);
-  frente.lastChild.onerror = () => frente.replaceWith(icone("controle"));
+  if (!jogo.imagem_url && capa.fundo) arte.append(criarCamada("fundo", par?.fundo ?? capa.fundo));
+  const frente = criarCamada("frente", par?.imagem ?? endereco);
+  frente.onerror = () => frente.replaceWith(icone("controle"));
   arte.append(frente);
   return arte;
 }
@@ -119,12 +112,10 @@ function criarCartao(jogo, outros = []) {
 
   const arte = criarArte(jogo, parceiro && par);
   arte.append(criar("p", "ano", jogo.ano));
-  if (parceiro) {
-    // No cartão largo, o ano do segundo jogo fica em cima dele. Na tela estreita, a imagem é a de um jogo só.
-    cartao.classList.add("largo");
-    arte.append(criar("p", "ano ano-direita so-largo", outros.length === 1 ? parceiro.ano : contarJogos(outros.length)));
-  }
-  if (outros.length) arte.append(criar("p", `ano ano-direita mais${parceiro ? " so-estreito" : ""}`, contarJogos(outros.length)));
+  if (parceiro) cartao.classList.add("largo");
+  // No cartão largo, o ano do segundo jogo fica em cima dele.
+  if (parceiro && outros.length === 1) arte.append(criar("p", "ano ano-direita", parceiro.ano));
+  else if (outros.length) arte.append(criar("p", "ano ano-direita mais", contarJogos(outros.length)));
 
   const titulo = criar("h2");
   const link = criar("a", "", parceiro ? `${jogo.nome} e ${parceiro.nome}` : jogo.nome);

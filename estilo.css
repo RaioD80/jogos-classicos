@@ -157,8 +157,7 @@ main { max-width: 1274px; margin: 0 auto; padding: 32px 16px 48px; }
   background: var(--cor, #cfc4e6);
 }
 .arte > .icone-controle { position: relative; width: 45%; height: 45%; opacity: .55; }
-.arte picture, .arte img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.arte img { object-fit: cover; }
+.arte img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 /* A paisagem é um pouco maior que o cartão, para ter folga quando se move com o mouse. */
 .arte .fundo { transition: transform .25s ease-out; }
 .cartao:hover .fundo { transform: scale(1.07) translate(calc(var(--px, 0) * -4%), calc(var(--py, 0) * -3%)); }
@@ -176,7 +175,6 @@ main { max-width: 1274px; margin: 0 auto; padding: 32px 16px 48px; }
 .arte .ano { position: absolute; top: 12px; left: 12px; }
 .arte .ano-direita { right: 12px; left: auto; }
 .arte .mais { background: var(--amarelo); }
-.so-largo { display: none; }
 
 .dados { display: flex; flex: 1; flex-direction: column; justify-content: space-between; gap: 8px; padding: 14px 16px 16px; }
 .dados h2 { margin: 0; font-size: 1.5rem; font-weight: 800; line-height: 1.1; letter-spacing: -.01em; }
@@ -189,28 +187,34 @@ main { max-width: 1274px; margin: 0 auto; padding: 32px 16px 48px; }
 .cartao a:focus-visible { outline: none; }
 
 /* Dois jogos do mesmo console: o cartão ocupa duas colunas e a imagem mostra os dois. */
-@media (min-width: 620px) {
-  .largo { grid-column: span 2; }
-  .largo .arte { aspect-ratio: 604 / 304; }
-  .so-largo { display: block; }
-  .so-estreito { display: none; }
-}
+.largo { grid-column: span 2; }
+.largo .arte { aspect-ratio: 604 / 304; }
 
 /* ---------- Por dentro do console ---------- */
 
 .dentro { margin-top: 24px; background: var(--noite); color: var(--creme-claro); }
-.dentro-caixa { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 9fr); align-items: center; gap: 32px 56px; max-width: 1274px; margin: 0 auto; padding: 72px 16px; }
-.dentro h2 { margin: 0; font: 400 clamp(2.2rem, 4.2vw, 3.5rem)/1 var(--titulo); text-wrap: balance; }
-.dentro-texto > p { max-width: 26em; margin: 16px 0 0; font-size: 1.15rem; }
-/* Lista como o menu de um jogo: o cursor aponta para o escolhido. */
-.dentro-lista { display: flex; flex-direction: column; align-items: flex-start; margin: 22px 0 26px; }
-.dentro-lista button { position: relative; min-height: 44px; padding: 6px 12px 6px 30px; border: 0; border-radius: 8px; background: none; color: inherit; font: 700 1.3rem/1.2 var(--texto); text-align: left; cursor: pointer; }
-.dentro-lista button:hover { background: #ffffff14; }
-.dentro-lista button[aria-pressed="true"] { color: var(--amarelo); }
-.dentro-lista button[aria-pressed="true"]::before { content: ""; position: absolute; top: 50%; left: 6px; width: 12px; height: 20px; margin-top: -10px; background: currentColor; clip-path: polygon(0 0, 33.4% 0, 33.4% 20%, 66.7% 20%, 66.7% 40%, 100% 40%, 100% 60%, 66.7% 60%, 66.7% 80%, 33.4% 80%, 33.4% 100%, 0 100%); }
-.dentro-foto { position: relative; margin: 0; }
+.dentro-caixa {
+  display: grid;
+  grid-template: "texto lista" auto "foto lista" auto "botao lista" 1fr / minmax(0, 1fr) auto;
+  gap: 28px 40px;
+  max-width: 1274px;
+  margin: 0 auto;
+  padding: 64px 16px;
+}
+.dentro-texto { grid-area: texto; }
+.dentro h2 { margin: 0; font: 400 clamp(2.2rem, 4.4vw, 3.5rem)/1 var(--titulo); text-wrap: balance; }
+.dentro-texto p { max-width: 38em; margin: 14px 0 0; font-size: 1.15rem; text-wrap: pretty; }
+/* A margem guarda o lugar de uma legenda de duas linhas, para nada pular quando muda o console. */
+.dentro-foto { position: relative; grid-area: foto; margin: 0 0 calc(2.6em + 2px); }
 .dentro-foto img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; border-radius: 14px; background: #1c1258; object-fit: cover; }
-.dentro-foto figcaption { position: absolute; top: calc(100% - 26px); left: 24px; max-width: min(30em, 100% - 48px); padding: 10px 16px 12px; border: 3px solid var(--tinta); border-radius: 12px; background: var(--creme-claro); color: var(--tinta); line-height: 1.3; text-wrap: pretty; }
+.dentro-foto figcaption { position: absolute; top: calc(100% - 26px); left: 24px; max-width: min(36em, 100% - 48px); padding: 10px 16px 12px; border: 3px solid var(--tinta); border-radius: 12px; background: var(--creme-claro); color: var(--tinta); line-height: 1.3; text-wrap: pretty; }
+.dentro .botao { grid-area: botao; place-self: start; }
+/* Quadro com a figura de cada console. O tamanho da figura é o do desenho, para os pixels continuarem nítidos. */
+.dentro-lista { position: relative; grid-area: lista; display: grid; grid-template-columns: repeat(4, 128px); align-content: start; gap: 10px; }
+.dentro-lista button { display: grid; grid-template-rows: 98px auto; place-items: center; gap: 4px; padding: 7px 2px 9px; border: 0; border-radius: 10px; background: var(--creme-claro); color: var(--tinta); font: 700 .9rem/1.2 var(--texto); cursor: pointer; }
+.dentro-lista img { display: block; image-rendering: pixelated; }
+.dentro-lista button:hover { background: #ffeeb8; }
+.dentro-lista button[aria-pressed="true"] { background: var(--amarelo); box-shadow: 0 0 0 3px var(--noite), 0 0 0 6px var(--amarelo); }
 
 /* ---------- Rodapé ---------- */
 
@@ -222,7 +226,9 @@ main { max-width: 1274px; margin: 0 auto; padding: 32px 16px 48px; }
 /* Tela média: a cena diminui para a TV e o console caberem ao lado do título. */
 @media (max-width: 1240px) {
   .topo { --z: 1.5; min-height: 480px; }
-  .dentro-caixa { gap: 28px 36px; padding: 56px 16px; }
+  .dentro-caixa { grid-template: "texto foto" auto "botao foto" 1fr "lista lista" auto / minmax(0, 2fr) minmax(0, 3fr); gap: 24px 36px; padding: 56px 16px; }
+  .dentro-foto { margin-bottom: calc(3.9em + 2px); }
+  .dentro-lista { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); }
 }
 
 /* Tela estreita: título, cena e botões, um embaixo do outro. */
@@ -239,24 +245,34 @@ main { max-width: 1274px; margin: 0 auto; padding: 32px 16px 48px; }
 }
 
 @media (max-width: 760px) {
-  .barra { gap: 8px; }
-  .filtros { gap: 8px; }
+  /* O último filtro cai para a linha de baixo: o total de consoles divide a linha com ele. */
+  .barra { justify-content: flex-start; gap: 8px; }
+  .filtros { display: contents; }
   .filtros button { min-height: 46px; padding: 6px 14px; font-size: 1.05rem; }
-  .total { padding: 6px 0; }
-  .dentro-caixa { display: flex; flex-direction: column; align-items: stretch; }
-  .dentro-texto { display: contents; }
-  .dentro-texto > p { margin: -14px 0 0; }
-  .dentro-foto { order: 1; }
-  .dentro-lista { order: 2; margin: 0; }
-  .dentro .botao { order: 3; align-self: flex-start; }
-  .dentro-foto figcaption { position: static; max-width: none; margin-top: 12px; }
+  .total { padding: 6px 0; margin-left: auto; }
+  .dentro-caixa { grid-template: "texto" "foto" "lista" "botao" / minmax(0, 1fr); gap: 22px; }
+  .dentro-foto { margin-bottom: calc(3.9em + 40px); }
+  .dentro-foto figcaption { top: calc(100% + 12px); left: 0; width: 100%; max-width: none; }
+  /* As figuras ficam em uma fila que rola de lado, e a foto continua à vista. */
+  .dentro-lista { display: flex; margin: 0 -16px; padding: 6px 16px; overflow-x: auto; scrollbar-width: none; }
+  .dentro-lista button { flex: 0 0 124px; }
 }
 
-/* No celular o último filtro cai para a segunda linha: o total de consoles divide a linha com ele. */
+/* Celular: dois cartões por linha. */
+@media (max-width: 619px) {
+  .prateleira { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 13px; }
+  .prateleira > :only-child { grid-column: 1 / -1; }
+  .cartao { box-shadow: 3px 4px 0 var(--tinta); }
+  .arte .ano { top: 8px; left: 8px; padding: 0 9px; border-width: 2px; border-radius: 8px; font-size: .95rem; }
+  .arte .ano-direita { right: 8px; left: auto; }
+  .dados { gap: 4px; padding: 10px 11px 12px; }
+  .dados h2 { font-size: 1.15rem; }
+  .dados .console { padding: 0; font-size: .95rem; }
+  .dados .icone { display: none; }
+}
+
 @media (max-width: 460px) {
-  .barra { justify-content: flex-start; }
-  .filtros { display: contents; }
-  .total { margin-left: auto; font-size: 1.1rem; }
+  .total { font-size: 1.1rem; }
   .tv-controles { gap: 10px; }
   .tv-controles button { padding: 8px 15px; font-size: 1.05rem; }
 }

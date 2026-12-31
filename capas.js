@@ -57,25 +57,26 @@ const DUPLAS = new Map([
   ["Super Nintendo", { jogos: ["Super Mario World", "Top Gear"], imagem: "imagens/super-nintendo.webp", fundo: "imagens/super-nintendo-fundo.webp" }],
 ]);
 
-// Foto de cada console aberto, na faixa "Por dentro do console" da página inicial.
-const POR_DENTRO = new Map([
-  ["Atari 2600", { foto: "imagens/dentro-atari.webp", falha: "os contatos do cartucho, sujos ou oxidados." }],
-  ["Nintendo (NES)", { foto: "imagens/dentro-nes.webp", falha: "o conector de 72 contatos, que fazia a tela piscar sem parar." }],
-  ["Super Nintendo", { foto: "imagens/dentro-snes.webp", falha: "o plástico cinza, que ficava amarelo com o tempo." }],
-  ["Mega Drive", { foto: "imagens/dentro-mega.webp", falha: "o botão de volume do fone, que chiava de tanta poeira." }],
-  ["PlayStation", { foto: "imagens/dentro-ps1.webp", falha: "o trilho do leitor, que gastava. Muita gente virava o console de ponta-cabeça para o jogo rodar." }],
-  ["Nintendo 64", { foto: "imagens/dentro-n64.webp", falha: "a alavanca do controle, que ficava mole de tanto jogar." }],
-  ["PlayStation 2", { foto: "imagens/dentro-ps2.webp", falha: "a lente do leitor, que parava de reconhecer os discos." }],
-  ["Xbox", { foto: "imagens/dentro-xbox.webp", falha: "o capacitor do relógio, que vazava e corroía a placa." }],
-  ["GameCube", { foto: "imagens/dentro-gc.webp", falha: "a lente do leitor, que cansava e parava de ler os minidiscos." }],
-  ["Xbox 360", { foto: "imagens/dentro-x360.webp", falha: "a solda do chip de vídeo, que rachava com o calor e acendia as três luzes vermelhas." }],
-  ["Wii", { foto: "imagens/dentro-wii.webp", falha: "o chip de vídeo, que cansava com o calor e enchia a imagem de pontinhos." }],
-  ["PlayStation 3", { foto: "imagens/dentro-ps3.webp", falha: "os capacitores do chip de vídeo, que gastavam e acendiam a luz amarela." }],
-  ["Wii U", { foto: "imagens/dentro-wiiu.webp", falha: "a memória interna, que se corrompia e travava tudo com o erro 160-0103." }],
-  ["PlayStation 4", { foto: "imagens/dentro-ps4.webp", falha: "o botão de ejetar, que disparava sozinho e soltava o disco no meio do jogo." }],
-  ["Xbox One", { foto: "imagens/dentro-xone.webp", falha: "os roletes do leitor, que gastam e deixam o disco preso lá dentro." }],
-  ["Nintendo Switch", { foto: "imagens/dentro-switch.webp", falha: "a alavanca do Joy-Con, que gasta e faz o personagem andar sozinho." }],
-  ["Xbox Series X", { foto: "imagens/dentro-xsx.webp", falha: "a saída HDMI, que entorta com um puxão no cabo e deixa a TV sem sinal." }],
-  ["PlayStation 5", { foto: "imagens/dentro-ps5.webp", falha: "o metal líquido do chip, que seca ou sai do lugar e faz o console desligar." }],
-  ["Nintendo Switch 2", { foto: "imagens/dentro-switch2.webp", falha: "a película da tela, que muita gente arranca sem saber que faz parte do console." }],
+// Consoles que abrem em 3D, com o nome igual ao do banco. falha: o defeito mais famoso, que aparece na página inicial.
+// arquivo: nome usado em oficinas/ (o modelo), imagens/dentro- (a foto) e imagens/cartoes/ (as figuras do console e da placa).
+const CONSOLES = new Map([
+  ["Atari 2600", { arquivo: "atari", falha: "os contatos do cartucho, sujos ou oxidados." }],
+  ["Nintendo (NES)", { arquivo: "nes", falha: "o conector de 72 contatos, que fazia a tela piscar sem parar." }],
+  ["Super Nintendo", { arquivo: "snes", falha: "o plástico cinza, que ficava amarelo com o tempo." }],
+  ["Mega Drive", { arquivo: "mega", falha: "o botão de volume do fone, que chiava de tanta poeira." }],
+  ["PlayStation", { arquivo: "ps1", falha: "o trilho do leitor, que gastava. Muita gente virava o console de ponta-cabeça para o jogo rodar." }],
+  ["Nintendo 64", { arquivo: "n64", falha: "a alavanca do controle, que ficava mole de tanto jogar." }],
+  ["PlayStation 2", { arquivo: "ps2", falha: "a lente do leitor, que parava de reconhecer os discos." }],
+  ["Xbox", { arquivo: "xbox", falha: "o capacitor do relógio, que vazava e corroía a placa." }],
+  ["GameCube", { arquivo: "gc", falha: "a lente do leitor, que cansava e parava de ler os minidiscos." }],
+  ["Xbox 360", { arquivo: "x360", falha: "a solda do chip de vídeo, que rachava com o calor e acendia as três luzes vermelhas." }],
+  ["Wii", { arquivo: "wii", falha: "o chip de vídeo, que cansava com o calor e enchia a imagem de pontinhos." }],
+  ["PlayStation 3", { arquivo: "ps3", falha: "os capacitores do chip de vídeo, que gastavam e acendiam a luz amarela." }],
+  ["Wii U", { arquivo: "wiiu", falha: "a memória interna, que se corrompia e travava tudo com o erro 160-0103." }],
+  ["PlayStation 4", { arquivo: "ps4", falha: "o botão de ejetar, que disparava sozinho e soltava o disco no meio do jogo." }],
+  ["Xbox One", { arquivo: "xone", falha: "os roletes do leitor, que gastam e deixam o disco preso lá dentro." }],
+  ["Nintendo Switch", { arquivo: "switch", falha: "a alavanca do Joy-Con, que gasta e faz o personagem andar sozinho." }],
+  ["Xbox Series X", { arquivo: "xsx", falha: "a saída HDMI, que entorta com um puxão no cabo e deixa a TV sem sinal." }],
+  ["PlayStation 5", { arquivo: "ps5", falha: "o metal líquido do chip, que seca ou sai do lugar e faz o console desligar." }],
+  ["Nintendo Switch 2", { arquivo: "switch2", falha: "a película da tela, que muita gente arranca sem saber que faz parte do console." }],
 ]);
