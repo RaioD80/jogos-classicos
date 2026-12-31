@@ -63,12 +63,13 @@ const gPerfil = (pontos, larg, quina = .05) => {
   const g = new ExtrudeGeometry(s, { depth: larg - quina * 2, bevelEnabled: quina > 0, bevelSize: quina, bevelThickness: quina, bevelOffset: -quina, bevelSegments: quina > .1 ? 5 : 2 });
   return alisar(g.translate(0, 0, quina - larg / 2).rotateY(-Math.PI / 2));
 };
-// Cilindro com a borda de cima arredondada.
+// Cilindro com a borda de cima arredondada. Nos furinhos, que são centenas, a curva não apareceria: a borda é reta.
 const gTubo = (r, h, r2 = r, quina = Math.min(.04, r * .3, h * .3)) => {
   const p = [new Vector2(0, 0), new Vector2(r2, 0)];
-  for (let i = 0; i <= 4; i++) { const a = i / 4 * Math.PI / 2; p.push(new Vector2(r - quina + Math.cos(a) * quina, h - quina + Math.sin(a) * quina)); }
+  if (quina < .013) p.push(new Vector2(r, h));
+  else for (let i = 0; i <= 4; i++) { const a = i / 4 * Math.PI / 2; p.push(new Vector2(r - quina + Math.cos(a) * quina, h - quina + Math.sin(a) * quina)); }
   p.push(new Vector2(0, h));
-  return alisar(new LatheGeometry(p, r > .5 ? 64 : r > .2 ? 32 : 18).toNonIndexed());
+  return alisar(new LatheGeometry(p, r > .5 ? 64 : r > .2 ? 32 : r > .1 ? 18 : 12).toNonIndexed());
 };
 
 // ---------- Texturas ----------

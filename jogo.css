@@ -178,7 +178,7 @@ html { scroll-padding-top: calc(var(--barra) + 14px); }
   .faixa { --px: 1.5px; height: 98px; padding: 0 14px 12px; }
   .faixa-jogo { height: 138px; }
   .figura { right: 12px; bottom: 10px; }
-  .defeito { scroll-margin-top: var(--alto); }
+  .defeito { scroll-margin-top: calc(var(--alto) - 8px); }
   .etiquetas button { margin-left: 8px; padding: 3px 7px; font-size: .84rem; }
   .letreiro { top: 22px; padding: 8px 12px 9px; border-width: 2.5px; }
   .letreiro strong { margin: -20px 0 5px -2px; padding: 1px 9px; border-width: 2.5px; font-size: .92rem; }
