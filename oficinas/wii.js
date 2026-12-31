@@ -1,5 +1,5 @@
 // Wii, em pé no suporte. Para abrir, ele sai do suporte e deita.
-import { redondo, circulo, comFuros, rotuloDisco, textura } from "../pecas.js";
+import { redondo, comFuros, rotuloDisco, textura } from "../pecas.js";
 import { modernas, etiquetaTecnica, abertura } from "../pecas-modernas.js";
 import comodo from "../comodos/wii.js";
 

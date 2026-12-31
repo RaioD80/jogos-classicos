@@ -1,5 +1,5 @@
 // Wii U preto, deitado, por dentro e por fora.
-import { Shape, redondo, circulo, comFuros, rotuloDisco } from "../pecas.js";
+import { Shape, redondo, comFuros, rotuloDisco } from "../pecas.js";
 import { modernas, etiquetaTecnica, abertura } from "../pecas-modernas.js";
 import comodo from "../comodos/wiiu.js";
 

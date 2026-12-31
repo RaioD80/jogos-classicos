@@ -1,4 +1,4 @@
-import { pintura, tabuas, impressao, escrever, cidade, cartaz, liso2, modernos } from "../moveis-modernos.js";
+import { tabuas, impressao, escrever, cidade, cartaz, liso2, modernos } from "../moveis-modernos.js";
 import * as CONTROLES from "../controles-modernos.js";
 
 // Tijolos aparentes, com a massa clara entre eles.

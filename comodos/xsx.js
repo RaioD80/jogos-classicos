@@ -1,6 +1,6 @@
 import { TorusGeometry, CylinderGeometry, SphereGeometry, MeshStandardMaterial, DoubleSide } from "../lib/three.js";
-import { Shape, redondo, circulo, comFuros, sorteio } from "../pecas.js";
-import { pintura, tabuas, impressao, escrever, liso2, modernos } from "../moveis-modernos.js";
+import { Shape, comFuros } from "../pecas.js";
+import { pintura, tabuas, impressao, liso2, modernos } from "../moveis-modernos.js";
 import * as CONTROLES from "../controles-modernos.js";
 
 // Bandeirinhas de papel recortado, penduradas em um barbante.

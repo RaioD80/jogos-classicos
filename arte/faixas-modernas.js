@@ -1,5 +1,5 @@
 // Faixas dos jogos de 2001 em diante. Mesmo formato do faixas.js: paisagem pintada, enfeites pequenos e, à direita, os objetos do jogo.
-import { T, acaso } from "./base.js";
+import { acaso } from "./base.js";
 import * as O from "./objetos.js";
 import * as N from "./objetos-modernos.js";
 import * as F from "./fundos.js";

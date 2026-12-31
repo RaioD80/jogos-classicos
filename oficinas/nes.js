@@ -1,5 +1,5 @@
 // Nintendo de 8 bits (NES), por dentro e por fora.
-import { Group, redondo, comFuros, rotulo } from "../pecas.js";
+import { redondo, comFuros, rotulo } from "../pecas.js";
 import comodo from "../comodos/nes.js";
 
 const LARG = 9.6, PROF = 7.6;

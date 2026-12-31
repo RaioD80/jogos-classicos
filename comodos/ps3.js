@@ -1,5 +1,5 @@
-import { Shape, circulo, comFuros, curvas } from "../pecas.js";
-import { pintura, tabuas, impressao, escrever, modernos } from "../moveis-modernos.js";
+import { circulo, comFuros, curvas } from "../pecas.js";
+import { pintura, tabuas, impressao, modernos } from "../moveis-modernos.js";
 import * as CONTROLES from "../controles.js";
 
 // Violão pequeno encostado na parede.

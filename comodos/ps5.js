@@ -1,6 +1,6 @@
-import { IcosahedronGeometry, MeshStandardMaterial, CylinderGeometry, DoubleSide } from "../lib/three.js";
-import { Shape, sorteio } from "../pecas.js";
-import { pintura, tabuas, impressao, escrever, liso2, modernos } from "../moveis-modernos.js";
+import { IcosahedronGeometry, MeshStandardMaterial, CylinderGeometry } from "../lib/three.js";
+import { sorteio } from "../pecas.js";
+import { pintura, impressao, escrever, liso2, modernos } from "../moveis-modernos.js";
 import * as CONTROLES from "../controles-modernos.js";
 
 // Mármore preto com veios dourados.

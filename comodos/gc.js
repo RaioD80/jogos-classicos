@@ -1,5 +1,5 @@
 import { ShapeGeometry, TorusGeometry, CylinderGeometry, MeshStandardMaterial, DoubleSide } from "../lib/three.js";
-import { Shape, redondo, circulo, comFuros, sorteio } from "../pecas.js";
+import { Shape, circulo, comFuros, sorteio } from "../pecas.js";
 import { tabuas, impressao, escrever, liso2, mobilia } from "../moveis.js";
 import * as CONTROLES from "../controles.js";
 

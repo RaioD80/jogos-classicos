@@ -1,5 +1,5 @@
 // Móveis e objetos de 2005 em diante: TV de tela fina, luz atrás da TV, barra de som, caixas de jogos, plantas e latas.
-import { PlaneGeometry, LatheGeometry, SphereGeometry, CylinderGeometry, TorusGeometry, ShapeGeometry, MeshStandardMaterial, Shape, Vector2, DoubleSide } from "./lib/three.js";
+import { LatheGeometry, SphereGeometry, CylinderGeometry, TorusGeometry, ShapeGeometry, MeshStandardMaterial, Shape, Vector2, DoubleSide } from "./lib/three.js";
 import { textura, redondo, comFuros, sorteio } from "./pecas.js";
 import { mobilia, impressao, escrever } from "./moveis.js";
 

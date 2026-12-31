@@ -1,7 +1,7 @@
 // Objetos dos jogos de 2001 em diante, modelados como os do objetos.js: base em y = 0, e k é o kit de peças.
 import { T, textura, acaso } from "./base.js";
 import { redondo, circulo, comFuros, curvas, Shape } from "../pecas.js";
-import { cor, pintura, esfera, grupo, emPe, torno, roda, elipse, estrela, grama, terra, liso, pedrinhas } from "./objetos.js";
+import { cor, pintura, esfera, grupo, emPe, torno, roda, elipse, estrela, grama, terra, liso } from "./objetos.js";
 
 const TAU = Math.PI * 2;
 export const brilho = (c, forca = 1, r = .3) => cor(c, r, { emissive: c, emissiveIntensity: forca });

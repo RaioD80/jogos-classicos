@@ -1,5 +1,5 @@
 // PlayStation (primeiro modelo), por dentro e por fora.
-import { Group, redondo, circulo, comFuros, rotulo, rotuloDisco } from "../pecas.js";
+import { redondo, circulo, comFuros, rotulo, rotuloDisco } from "../pecas.js";
 import comodo from "../comodos/ps1.js";
 
 const LARG = 10.6, PROF = 7.6, Z0 = -.5; // Z0: centro do disco

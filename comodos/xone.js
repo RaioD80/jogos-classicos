@@ -1,5 +1,5 @@
 import { MeshStandardMaterial, LatheGeometry, CylinderGeometry, Vector2, DoubleSide } from "../lib/three.js";
-import { Shape, redondo, circulo, comFuros } from "../pecas.js";
+import { Shape, circulo, comFuros } from "../pecas.js";
 import { tabuas, impressao, escrever, modernos } from "../moveis-modernos.js";
 import * as CONTROLES from "../controles-modernos.js";
 

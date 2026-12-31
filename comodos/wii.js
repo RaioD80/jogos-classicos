@@ -1,5 +1,4 @@
 import { SphereGeometry, TorusGeometry, LatheGeometry, Vector2 } from "../lib/three.js";
-import { redondo, comFuros } from "../pecas.js";
 import { pintura, impressao, escrever, modernos } from "../moveis-modernos.js";
 import * as CONTROLES from "../controles-modernos.js";
 

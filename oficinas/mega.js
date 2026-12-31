@@ -1,5 +1,5 @@
 // Mega Drive (primeiro modelo), por dentro e por fora.
-import { Group, redondo, circulo, comFuros, textura, rotulo } from "../pecas.js";
+import { redondo, circulo, comFuros, textura, rotulo } from "../pecas.js";
 import comodo from "../comodos/mega.js";
 
 const LARG = 10.8, PROF = 8.2, XC = .7, ZC = -.55; // XC e ZC: centro do círculo da tampa

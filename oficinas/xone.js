@@ -1,5 +1,5 @@
 // Xbox One (primeiro modelo), deitado, por dentro e por fora.
-import { redondo, circulo, comFuros, rotuloDisco, textura } from "../pecas.js";
+import { redondo, comFuros, rotuloDisco, textura } from "../pecas.js";
 import { modernas, etiquetaTecnica, abertura } from "../pecas-modernas.js";
 import comodo from "../comodos/xone.js";
 

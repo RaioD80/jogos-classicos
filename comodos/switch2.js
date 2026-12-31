@@ -1,5 +1,5 @@
 import { TorusGeometry, SphereGeometry } from "../lib/three.js";
-import { Shape, redondo, circulo, comFuros } from "../pecas.js";
+import { Shape, redondo, circulo } from "../pecas.js";
 import { pintura, impressao, escrever, liso2, modernos } from "../moveis-modernos.js";
 import * as CONTROLES from "../controles-modernos.js";
 
