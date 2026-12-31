@@ -102,3 +102,15 @@ export function gc(k, g, { cor = "#574c9e" } = {}) {
   const curvo = (de, ate) => { const f = new Shape(); f.absarc(0, 0, 1.08, de, ate, false); f.absarc(0, 0, .74, ate, de, true); return f; }; [[-.42, .62, "X", .1], [.95, 1.98, "Y", 1.46]].forEach(([a, b, l, m]) => { k.laje(g, curvo(a, b), .24, cinza, 2.45, 1.12, -.35, null, .08, 4); k.letreiro(g, l, .26, "#4a4956", 2.45 + Math.cos(m) * .91, 1.365, -.35 - Math.sin(m) * .91, { peso: 800 }); });
   k.tubo(g, .17, .1, claro, 0, 1.15, -.25, null, .17, .04); k.letreiro(g, "START", .15, "#d9d5f2", 0, 1.178, -.62, { espaco: 2 }); k.letreiro(g, "GAMECUBE", .22, "#d9d5f2", 0, 1.178, .28, { peso: 800, espaco: 1 }); k.tubo(g, .2, .6, k.plastico("#3a3470", .5), 0, .5, -1.4).rotation.x = -Math.PI / 2; k.encostar(g, 8.6, 5, 0, .4);
 }
+
+// Primeiro Xbox: enorme, com a joia verde no meio.
+export function xbox(k, g) {
+  const corpo = k.plastico("#242529", .46), fosco = k.plastico("#17181b", .5), cinza = k.plastico("#3a3c43", .42), vao = k.liso("#070708", .9);
+  const s = curvas([-2.4, 1.8], [-1.2, 2.3, 1.2, 2.3, 2.4, 1.8], [4.2, 2, 5, .8, 4.85, -1], [4.75, -3.4, 3.4, -4.3, 2.7, -3], [2.2, -2.3, 1.6, -2.6, 0, -2.6], [-1.6, -2.6, -2.2, -2.3, -2.7, -3], [-3.4, -4.3, -4.75, -3.4, -4.85, -1], [-5, .8, -4.2, 2, -2.4, 1.8]);
+  k.laje(g, s, 1.4, corpo, 0, .02, 0, null, .5, 8); [-1, 1].forEach((l) => { const t = k.caixa(g, 1.9, .7, .8, fosco, l * 2.9, .46, -1.86, null, .26); t.rotation.y = -l * .14; });
+  k.tubo(g, 1.42, .1, corpo, 0, 1.36, -.1, null, 1.5, .06); k.laje(g, comFuros(circulo(1.24, 0, .1), circulo(1.02, 0, .1)), .1, k.liso("#0f1013", .2), 0, 1.44, 0, null, .04); k.tubo(g, 1.03, .16, k.liso("#4fa61f", .12), 0, 1.4, -.1, null, 1.03, .14); [1, -1].forEach((l) => { const b = k.caixa(g, 1.5, .02, .18, k.liso("#b9f08a", .25), 0, 1.555, -.1, null, .008); b.rotation.y = l * Math.PI / 4; });
+  const vara = (x, z) => { k.tubo(g, .98, .1, corpo, x, 1.34, z, null, 1.04, .05); k.tubo(g, .72, .02, vao, x, 1.432, z); k.tubo(g, .2, .5, cinza, x, 1.4, z); k.tubo(g, .6, .2, k.borracha("#2b2c31"), x, 1.8, z, null, .54, .09); k.laje(g, comFuros(circulo(.46), circulo(.38)), .03, k.borracha("#17181b"), x, 1.99, z, null, .01); }; vara(-3, -.7); vara(1.95, 1.35);
+  k.tubo(g, .86, .08, fosco, -1.95, 1.36, 1.35, null, .9, .04); cruz(k, g, cinza, -1.95, 1.4, 1.35, 1.24, .2);
+  [[2.35, -.25, .3, "#2f62c4", "X"], [2.95, -.95, .3, "#e8b21c", "Y"], [3.55, -.35, .3, "#d3392b", "B"], [2.98, .32, .3, "#3f9a3a", "A"], [3.95, -1.1, .2, "#e9e9ec", ""], [3.55, -1.55, .2, "#101114", ""]].forEach(([x, z, r, cor, l]) => { k.tubo(g, r, .24, k.plastico(cor, .22, .02), x, 1.34, z, null, r, .1); if (l) k.letreiro(g, l, .3, "#ffffff", x, 1.585, z, { peso: 800 }); }); [-3.35, -2.75].forEach((x, i) => { k.caixa(g, .42, .1, .2, cinza, x, 1.36, .72 + i * .2, null, .05); });
+  k.tubo(g, .22, .6, fosco, 0, .6, -1.9).rotation.x = -Math.PI / 2; k.encostar(g, 9.6, 5.4, 0, .4);
+}
