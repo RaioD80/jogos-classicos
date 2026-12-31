@@ -1,6 +1,7 @@
 // Game Gear, por dentro e por fora.
 import { redondo, circulo, comFuros, curvas, rotulo } from "../pecas.js";
 import { modernas, etiquetaTecnica, apoiado } from "../pecas-modernas.js";
+import { inteira } from "../pecas-portateis.js";
 import "../cenas/columns.js";
 import comodo from "../comodos/carro.js";
 
@@ -9,7 +10,7 @@ const F = PROF / 2, SX = -.04, SZ = -.46; // SX e SZ: centro da tela
 const suave = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
 export const contorno = (f = 0) => { const w = LARG / 2 - f, h = F - f; return curvas([-w + .42, h - .05], [-1.5, h + .04, 1.5, h + .04, w - .42, h - .05], [w - .1, h - .1, w, h - .3, w, h - .75], [w + .02, .2, w, -.3, w - .05, -h + 1.25], [w - .14, -h + .45, w - .6, -h + .12, w - 1.3, -h + .08], [1.3, -h - .03, -1.3, -h - .03, -w + 1.3, -h + .08], [-w + .6, -h + .12, -w + .14, -h + .45, -w + .05, -h + 1.25], [-w, -.3, -w - .02, .2, -w, h - .75], [-w, h - .3, -w + .1, h - .1, -w + .42, h - .05]); };
 export const moldura = (f = 0) => curvas([-2.42 - f, 1.86 + f], [-1, 1.92 + f, 1, 1.92 + f, 2.42 + f, 1.86 + f], [2.62 + f, 1.84 + f, 2.62 + f, 1.6, 2.54 + f, 1.4], [2.3 + f, .8, 2.1 + f, .1, 1.94 + f, -.42 - f * .4], [1.82 + f, -.78 - f, 1.66, -.86 - f, 1.3, -.88 - f], [.5, -.93 - f, -.5, -.93 - f, -1.3, -.88 - f], [-1.66, -.86 - f, -1.82 - f, -.78 - f, -1.94 - f, -.42 - f * .4], [-2.1 - f, .1, -2.3 - f, .8, -2.54 - f, 1.4], [-2.62 - f, 1.6, -2.62 - f, 1.84 + f, -2.42 - f, 1.86 + f]);
-export const inteira = (m) => { const u = m.geometry.attributes.uv, p = m.geometry.attributes.position; m.geometry.computeBoundingBox(); const { min, max } = m.geometry.boundingBox; for (let i = 0; i < u.count; i++) u.setXY(i, (p.getX(i) - min.x) / (max.x - min.x), (p.getY(i) - min.y) / (max.y - min.y)); return m; }; // a imagem toda, sem cortar
+export { inteira };
 
 /** A frente: moldura preta brilhante, direcional redondo, botões e o alto-falante. Y: altura da face. alto: quanto ela desce. */
 export function rosto({ caixa, tubo, laje, repetir, letreiro, plastico, liso, luz, gTubo }, frente, Y, alto, cores) {

@@ -104,5 +104,15 @@ export function novos(kit) {
     const g = grupo(pai, x, 0, z, giro), fita = plastico(cor, .8, .3), cinza = plastico("#5b5d66", .5); encostar(pai, comp, 1.8, x, z, giro); caixa(g, comp, .1, 1.6, fita, -comp / 2, .04, 0, null, .04); [-.52, .52].forEach((d) => caixa(g, comp, .02, .05, plastico("#4a4c56", .8), -comp / 2, .13, d));
     caixa(g, 1.5, .08, 1.5, metal("#c9ccd2", .3), .5, .1, 0, null, .03); caixa(g, 2.9, .72, 1.76, cinza, 2.2, .02, 0, null, .24); caixa(g, .9, .2, 1.2, plastico("#e0301e", .4), 3.1, .62, 0, null, .08); k.letreiro(g, "PRESS", .24, "#ffffff", 3.1, .83, 0, { peso: 800 }).rotation.z = Math.PI / 2; caixa(g, 3.4, .1, 1.2, fita, 5, .05, 0, null, .04); return g;
   };
-  return { ...k, almofada, mapaDobrado, salgadinho, cachorrinho, cinto, dePe, arvoreDeNatal, presente, gorro, panetone, prancha, coco, oculos, taxi, futebol, bandeirinhas, pipa, botoes, trave, album, figurinhas, filtro, estrela, PlaneGeometry, SphereGeometry, laje, metal };
+  // Lanterna deitada e acesa. O facho aponta para a direita do grupo.
+  const lanterna = (pai, x, z, giro, cor = "#d8302a") => {
+    const g = grupo(pai, x, 0, z, giro), m = plastico(cor, .32, .03), preto = plastico("#1b1b20", .6, .2), eixo = grupo(g, 0, 1.02, 0); eixo.rotation.z = -Math.PI / 2 - .05; encostar(pai, 8.6, 2, x, z, giro);
+    k.torno(eixo, [[0, -4], [.62, -4], [.74, -3.8], [.74, 1.2], [.84, 1.5], [1.3, 2.5], [1.36, 2.7], [1.36, 3.5], [1.24, 3.6], [1.16, 3.5], [1.1, 3.1], [0, 2.9]], m); [-3.2, -2.9, -2.6, .3, .6].forEach((y) => tubo(eixo, .79, .13, preto, 0, y, 0, null, .79, .04)); k.torno(eixo, [[1.38, 2.75], [1.44, 2.8], [1.44, 3.3], [1.38, 3.4]], metal("#c9ccd2", .25)); tubo(eixo, 1.12, .04, k.luz("#fff3cf", 2.6), 0, 3.42, 0); caixa(eixo, .34, .9, .5, preto, -.72, -1.4, 0, null, .12); return g;
+  };
+  // Revista aberta: as duas folhas sobem perto da dobra e descem até a beirada
+  const revista = (pai, x, z, giro, map, { w = 11, h = 7.6 } = {}) => {
+    const g = grupo(pai, x, 0, z, giro), geo = new PlaneGeometry(w, h, 48, 1), p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const a = p.getX(i), u = Math.abs(a) / (w / 2); p.setXYZ(i, a, .1 + .5 * Math.sin(Math.min(1, u * 4) * Math.PI / 2) * (1 - u * u * .8), -p.getY(i)); }
+    geo.computeVertexNormals(); por(g, geo, mapa(map, .55)); caixa(g, w + .1, .1, h + .06, liso("#efe6d2", .8), 0, .01, 0, null, .02); encostar(pai, w, h, x, z, giro); return g;
+  };
+  return { ...k, lanterna, revista, almofada, mapaDobrado, salgadinho, cachorrinho, cinto, dePe, arvoreDeNatal, presente, gorro, panetone, prancha, coco, oculos, taxi, futebol, bandeirinhas, pipa, botoes, trave, album, figurinhas, filtro, estrela, PlaneGeometry, SphereGeometry, laje, metal };
 }
