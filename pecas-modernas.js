@@ -69,6 +69,17 @@ export function modernas(k) {
     const emX = fila === "x", l = (emX ? w : d) - grosso;
     repetir(pai, gCaixa(emX ? grosso : w, h - base, emX ? d : grosso, .008), m, Array.from({ length: n }, (_, i) => { const o = -l / 2 + i * l / (n - 1); return [x + (emX ? o : 0), y + base, z + (emX ? 0 : o)]; }), peca);
   };
+  // Chapa curva com a borda arredondada. forma: contorno visto de cima. altura(x, z): quanto cada ponto sobe.
+  const casca = (pai, forma, altura, esp, m, x, y, z, peca = null, { n = 120, inverte = false } = {}) => {
+    const borda = forma.getSpacedPoints(n).map((p) => [p.x, -p.y]), r = esp / 2, meias = Array.from({ length: 20 }, (_, i) => i / 20.6), voltas = 6;
+    const aneis = [...meias.map((s) => [s, -1]), ...Array.from({ length: voltas + 1 }, (_, i) => [null, -Math.PI / 2 + i * Math.PI / voltas]), ...[...meias].reverse().map((s) => [s, 1])];
+    const geo = new PlaneGeometry(1, 1, n, aneis.length - 1), p = geo.attributes.position, q = geo.attributes.normal;
+    aneis.forEach(([s, a], k) => { for (let i = 0; i <= n; i++) { const [bx, bz] = borda[inverte ? n - i : i], l = Math.hypot(bx, bz), e = s === null ? 1 - r * (1 - Math.cos(a)) / l : s * (1 - r / l), px = bx * e, pz = bz * e; p.setXYZ(k * (n + 1) + i, px, altura(px, pz) + (s === null ? r * Math.sin(a) : r * a), pz); } });
+    geo.computeVertexNormals();
+    if (q.getY((aneis.length - 4) * (n + 1) + 2) < 0) return casca(pai, forma, altura, esp, m, x, y, z, peca, { n, inverte: true });
+    for (let k = 0; k < aneis.length; k++) { const a = k * (n + 1), b = a + n, v = [q.getX(a) + q.getX(b), q.getY(a) + q.getY(b), q.getZ(a) + q.getZ(b)], l = Math.hypot(...v) || 1; [a, b].forEach((i) => q.setXYZ(i, ...v.map((c) => c / l))); }
+    return por(pai, geo, m, x, y, z, peca);
+  };
   const cobre = () => metal("#c47a4a", .24);
   const tuboDeCalor = (pai, pontos, r = .16, peca = null) => cabo(pai, pontos, r, cobre(), peca);
 
@@ -122,5 +133,5 @@ export function modernas(k) {
   // Grade de respiro: furos redondos em linhas alternadas. de: "cima", "tras", "frente" ou "lado".
   const respiro = (pai, nx, ny, passo, x, y, z, { de = "tras", r = passo * .36, peca = null } = {}) => { const geo = new CylinderGeometry(r, r, .02, 6); repetir(pai, geo, vao(), Array.from({ length: nx * ny }, (_, i) => { const l = Math.floor(i / nx), a = (i % nx - (nx - 1) / 2 + (l % 2) * .5 - .25) * passo, b = (l - (ny - 1) / 2) * passo * .87; return de === "cima" ? [x + a, y, z + b] : de === "lado" ? [x, y + b, z + a, 0, 0, Math.PI / 2] : [x + a, y + b, z, 0, Math.PI / 2]; }), peca).castShadow = false; };
 
-  return { ...k, frontal, botao, nucleo, memoria, miudezas, regulagem, aletas, tuboDeCalor, cobre, ventoinha, hd, leitorFechado, fonte, hdmi, usb, rede, forca, avMultipla, respiro, plano, gravado, deitar, borracha, ouro, estampa };
+  return { ...k, casca, frontal, botao, nucleo, memoria, miudezas, regulagem, aletas, tuboDeCalor, cobre, ventoinha, hd, leitorFechado, fonte, hdmi, usb, rede, forca, avMultipla, respiro, plano, gravado, deitar, borracha, ouro, estampa };
 }

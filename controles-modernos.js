@@ -1,4 +1,5 @@
 // Controles de 2005 em diante, para a mesa. Cada função monta o controle no centro do grupo.
+import { IcosahedronGeometry } from "./lib/three.js";
 import { Shape, redondo, circulo, comFuros, curvas } from "./pecas.js";
 
 const cruz = (k, g, m, x, y, z, t, alto = .2) => { [[t, t * .34], [t * .34, t]].forEach(([w, d]) => k.caixa(g, w, alto, d, m, x, y, z, null, .06)); };
@@ -64,6 +65,12 @@ export function xone(k, g, { cor = "#1b1b1f", luzCor = "#f2f6ff" } = {}) {
   k.tubo(g, .36, .08, k.luz(luzCor, .9), 0, 1.12, -1.15, null, .36, .04); [-1, 1].forEach((l) => k.letreiro(g, "|", .4, "#1b1b1f", 0, 1.202, -1.15, { peso: 800 }).rotation.set(-Math.PI / 2, 0, l * .7)); [-1, 1].forEach((l) => k.tubo(g, .13, .08, tecla, l * .46, 1.08, -.36, null, .13, .04)); k.encostar(g, 8.2, 5, 0, .4);
 }
 
+// Xbox Series: como o do Xbox One, com a cruz dentro de um disco e o botão de compartilhar no meio.
+export function xsx(k, g) {
+  xone(k, g, { cor: "#1d1d21" }); const brilho = k.liso("#0f0f12", .12); k.laje(g, comFuros(circulo(.82), circulo(.6)), .1, brilho, -1.2, 1.1, .74, null, .03, 3);
+  const s = k.caixa(g, .42, .09, .22, k.plastico("#34343b", .36), 0, 1.09, -.1, null, .04); s.castShadow = false; k.repetir(g, new IcosahedronGeometry(.035, 0), k.plastico("#2c2c32", .5), [-1, 1].flatMap((l) => Array.from({ length: 26 }, (_, i) => [l * (3.1 + (i % 4) * .2), .98 - (i % 4) * .06, 1 + Math.floor(i / 4) * .26])));
+}
+
 // Controle grande dos consoles da Nintendo de 2017 em diante: preto, com as letras claras e a cruz.
 export function pro(k, g, { cor = "#212126", anel = null, tampa = "#2c2c33" } = {}) {
   const corpo = k.plastico(cor, .46), tecla = k.plastico(tampa, .34), fosco = k.plastico("#17171b", .6);
@@ -72,4 +79,16 @@ export function pro(k, g, { cor = "#212126", anel = null, tampa = "#2c2c33" } = 
   alavanca(k, g, -2.5, 1.08, -.66, corpo, { r: .56, topo: "#26262b", anel }); alavanca(k, g, 1.25, 1.08, .7, corpo, { r: .56, topo: "#26262b", anel }); k.tubo(g, .86, .04, fosco, -1.25, 1.08, .7, null, .88, .02); cruz(k, g, tecla, -1.25, 1.1, .7, 1.3);
   botoes(k, g, 2.55, 1.1, -.6, .56, .31, [[0, -1, tampa, "X", "#e9ebf0"], [1, 0, tampa, "A", "#e9ebf0"], [0, 1, tampa, "B", "#e9ebf0"], [-1, 0, tampa, "Y", "#e9ebf0"]], { aspero: .3 });
   [[-1.05, -1.02, "-"], [1.05, -1.02, "+"]].forEach(([x, z, l]) => { k.tubo(g, .19, .1, tecla, x, 1.1, z, null, .19, .04); k.letreiro(g, l, .34, "#e9ebf0", x, 1.202, z, { peso: 800 }); }); k.caixa(g, .3, .1, .3, tecla, -.5, 1.1, -.42, null, .05); k.tubo(g, .2, .1, tecla, .5, 1.1, -.42, null, .2, .04); k.laje(g, comFuros(circulo(.27), circulo(.21)), .02, k.prateado("#aeb2ba"), .5, 1.1, -.42, null, .005); k.encostar(g, 8.2, 5, 0, .4);
+}
+
+// PlayStation 5: branco, com o miolo preto e a luz azul em volta da área de toque.
+export function ps5(k, g) {
+  const branco = k.plastico("#e6e6ea", .4, .08), preto = k.plastico("#1b1b20", .42), claro = k.liso("#d9dae0", .25), risco = k.liso("#7d8290", .4);
+  const s = curvas([-2.2, 1.85], [-1, 1.8, 1, 1.8, 2.2, 1.85], [3.7, 2, 4.2, .9, 4.35, -.6], [4.55, -2.4, 4.2, -3.9, 3.4, -3.75], [2.7, -3.6, 2.4, -2.2, 1.7, -1.75], [1, -1.45, -1, -1.45, -1.7, -1.75], [-2.4, -2.2, -2.7, -3.6, -3.4, -3.75], [-4.2, -3.9, -4.55, -2.4, -4.35, -.6], [-4.2, .9, -3.7, 2, -2.2, 1.85]);
+  k.laje(g, s, 1.18, branco, 0, 0, 0, null, .46, 8); const m = curvas([-2.55, .1], [-1.7, -.3, 1.7, -.3, 2.55, .1], [2.5, -.9, 2.35, -1.5, 1.75, -1.72], [1, -1.42, -1, -1.42, -1.75, -1.72], [-2.35, -1.5, -2.5, -.9, -2.55, .1]); k.laje(g, m, .16, preto, 0, 1.06, 0, null, .06, 3); k.laje(g, curvas([-1.6, -1.2], [-1, -1.35, 1, -1.35, 1.6, -1.2], [2, -1.6, 2.2, -2, 1.9, -1.9], [1.2, -1.75, -1.2, -1.75, -1.9, -1.9], [-2.2, -2, -2, -1.6, -1.6, -1.2]), .8, preto, 0, .2, 0, null, .2, 4);
+  [-1, 1].forEach((l) => { k.caixa(g, 1.3, .3, .4, preto, l * 2.85, .66, -1.78, null, .12); k.caixa(g, 1.15, .5, .8, preto, l * 2.85, .16, -1.86, null, .18).rotation.x = -.3; k.caixa(g, .16, .07, .34, claro, l * 1.68, 1.15, -1.32, null, .04); });
+  const t = curvas([-1.45, 1.72], [-.6, 1.68, .6, 1.68, 1.45, 1.72], [1.5, 1, 1.4, .5, 1.22, .22], [.6, .1, -.6, .1, -1.22, .22], [-1.4, .5, -1.5, 1, -1.45, 1.72]); const a = k.laje(g, t, .05, k.luz("#3f8cff", 2.2), 0, 1.12, 0, null, .01); a.scale.set(1.05, 1, 1.03); k.laje(g, t, .12, k.plastico("#dfdfe4", .5, .16), 0, 1.12, 0, null, .04, 3);
+  k.tubo(g, 1, .05, branco, -2.85, 1.14, -.4, null, 1.04, .03); [[0, -.44, 0], [.44, 0, Math.PI / 2], [0, .44, 0], [-.44, 0, Math.PI / 2]].forEach(([x, z, r]) => { k.caixa(g, .36, .16, .5, claro, -2.85 + x, 1.16, -.4 + z, null, .08).rotation.y = r; });
+  [["t", 0, -.58], ["o", .58, 0], ["x", 0, .58], ["q", -.58, 0]].forEach(([f, x, z]) => { k.tubo(g, .3, .18, claro, 2.85 + x, 1.14, -.4 + z, null, .3, .07); simbolo(k, g, f, risco, 2.85 + x, 1.322, -.4 + z, .15); });
+  [-1.32, 1.32].forEach((x) => alavanca(k, g, x, 1.18, .78, preto, { r: .55, topo: "#26262c" })); k.letreiro(g, "PS", .3, "#8a8f9c", 0, 1.225, .5, { peso: 800 }); k.caixa(g, .42, .06, .13, preto, 0, 1.2, 1, null, .03); k.encostar(g, 8.4, 5.2, 0, .8);
 }
