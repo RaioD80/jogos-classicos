@@ -26,7 +26,7 @@ export const criar = (cores, nome) => function montar(kit) {
   [[-.55, "PAUSE"], [.65, "POWER"]].forEach(([x, n]) => { laje(frente, redondo(.7, .26, .1, x, -.55), .12, n === "PAUSE" ? tecla : liso(cores.faixa, .4), 0, Y - .01, 0, Q, .04); letreiro(frente, n, .13, cores.letra, x, Y + .01, -.24, { espaco: 1 }).userData.peca = Q; });
   laje(frente, comFuros(redondo(4.6, 1, .14), redondo(4.12, .76, .06)), .12, escuro, 0, Y - .02, -1.45, Q, .03); caixa(frente, 4.12, .02, .76, vao, 0, Y + .06, -1.45, Q, .005); repetir(frente, gCaixa(.06, .03, .5, .01), vao, Array.from({ length: 7 }, (_, i) => [3.5 + i * .13, Y - .012, -1.2]), Q);
   // Antena de metal, puxada para cima
-  const haste = camada(1.04, 3.9, { nome: "Antena" }); [[.1, 2.2, 0], [.075, 2.1, 2.1], [.05, 2, 4.1]].forEach(([r, h, y]) => { tubo(haste, r, h, metal("#d5d9de", .2), -3.1, y, -2.05, A, r, .02); }); tubo(haste, .1, .18, metal("#d5d9de", .2), -3.1, 6.1, -2.05, A, .1, .06); tubo(haste, .24, .34, escuro, -3.1, -.1, -2.05, A, .24, .06);
+  const haste = camada(1.04, 3.9, { nome: "Antena" }); [[.13, 2.2, 0], [.11, 2.1, 2.1], [.09, 2, 4.1]].forEach(([r, h, y]) => { tubo(haste, r, h, metal("#d5d9de", .2), -3.1, y, -2.05, A, r, .02); }); tubo(haste, .14, .2, metal("#d5d9de", .2), -3.1, 6.1, -2.05, A, .14, .06); tubo(haste, .24, .34, escuro, -3.1, -.1, -2.05, A, .24, .06);
 
   const cart = camada(1.2, 5.2, { nome: "Cartucho" }); cartucho(kit, cart, 0, -1.45); parafusos(base, [[-3.9, 1.6], [3.9, 1.6], [-3.4, -1.6], [3.4, -1.6]], .18);
   return { piso: [LARG, PROF], largo: 13, alto: 8.6, abre: 7, centro: 2, sobe: 1.5 };

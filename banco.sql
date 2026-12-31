@@ -50,7 +50,11 @@ insert into public.consoles (nome, ano, cor) values
   ('Nintendo Switch', 2017, '#c92c1c'),
   ('Xbox Series X', 2020, '#1d5a2a'),
   ('PlayStation 5', 2020, '#2b5fc9'),
-  ('Nintendo Switch 2', 2025, '#b8202a');
+  ('Nintendo Switch 2', 2025, '#b8202a'),
+  ('Master System', 1985, '#9c2230'),
+  ('Sega Saturn', 1994, '#3a3f8f'),
+  ('Dreamcast', 1998, '#bf5713'),
+  ('Game Gear', 1990, '#2b3a55');
 
 insert into public.jogos (nome, ano, descricao, console_id)
 select v.nome, v.ano, v.descricao, c.id
@@ -74,6 +78,10 @@ from (values
   ('Animal Crossing: New Horizons', 2020, 'Uma ilha só sua, no ritmo que você quiser.', 'Nintendo Switch'),
   ('Forza Horizon 5', 2021, 'O México inteiro para acelerar, do deserto ao vulcão.', 'Xbox Series X'),
   ('Elden Ring', 2022, 'Um mundo enorme, perigoso e cheio de segredos.', 'PlayStation 5'),
-  ('Mario Kart World', 2025, 'Corridas com 24 pilotos em um mundo todo ligado por estradas.', 'Nintendo Switch 2')
+  ('Mario Kart World', 2025, 'Corridas com 24 pilotos em um mundo todo ligado por estradas.', 'Nintendo Switch 2'),
+  ('Alex Kidd in Miracle World', 1986, 'Pedra, papel e tesoura para vencer os chefes.', 'Master System'),
+  ('NiGHTS into Dreams', 1996, 'Voar pelos sonhos, de argola em argola.', 'Sega Saturn'),
+  ('Crazy Taxi', 2000, 'Levar o passageiro a tempo, pela rua ou por cima dela.', 'Dreamcast'),
+  ('Columns', 1990, 'Três pedras da mesma cor em linha, e elas somem.', 'Game Gear')
 ) as v (nome, ano, descricao, console)
 join public.consoles c on c.nome = v.console;

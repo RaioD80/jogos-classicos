@@ -6,7 +6,7 @@ const [capacitores, som, energia, pilhas, contatos, lampada] = original.defeitos
 export default {
   ...original,
   montar: criar({ corpo: "#22409e", tecla: "#1b1b22", start: "#5f8df0", letra: "#eef0fa" }),
-  sobre: "Edição azul vendida só na América do Norte, em caixas que já vinham com um jogo: O Rei Leão ou beisebol. Ficou à venda por pouco tempo, por isso é mais difícil de achar que o preto.",
+  sobre: "Edição azul vendida só na América do Norte, em caixas que já vinham com um jogo: O Rei Leão ou beisebol. Ficou à venda por pouco tempo, por isso aparece bem menos que o preto.",
   ficha: [["Lançamento", "1994"], ...original.ficha.slice(0, 3), ["Mudou", "Só a cor. Por dentro é igual"]],
   defeitos: [
     capacitores,

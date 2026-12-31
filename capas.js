@@ -50,6 +50,14 @@ const CAPAS = new Map([
     curiosidade: "A história antiga desse mundo foi escrita por George R. R. Martin, o autor de Game of Thrones. Depois, a equipe do jogo transformou os personagens dele em monstros." }],
   ["Mario Kart World", { ...imagensDe("mario-kart-world"), cor: "#ffa79c", cena: "kart",
     curiosidade: "O jogo começou a ser feito em 2017, ainda para o primeiro Switch. A vaca, que só enfeitava as pistas, virou piloto por causa do rascunho de um dos criadores." }],
+  ["Alex Kidd in Miracle World", { ...imagensDe("alex-kidd"), cor: "#ffc48a", cena: "kidd",
+    curiosidade: "O jogo começou como uma aventura de Dragon Ball. A Sega perdeu a licença no meio do caminho e trocou o herói pelo Alex Kidd." }],
+  ["NiGHTS into Dreams", { ...imagensDe("nights"), cor: "#cdb6ff", cena: "sonho",
+    curiosidade: "É da mesma equipe do Sonic. O controle com alavanca do Saturn foi criado junto com o jogo, para o voo ficar bem macio." }],
+  ["Crazy Taxi", { ...imagensDe("crazy-taxi"), cor: "#ffda6b", cena: "taxi",
+    curiosidade: "Kenji Kanno teve a ideia preso em um engarrafamento. O jogo nasceu no fliperama, em 1999, com músicas de The Offspring e Bad Religion." }],
+  ["Columns", { ...imagensDe("columns"), cor: "#f3bfe6", cena: "columns",
+    curiosidade: "Jay Geertsen criou o jogo em 1989, na HP, para treinar programação. A Sega comprou os direitos no ano seguinte e fez dele a sua resposta ao Tetris." }],
 ]);
 
 // Dois jogos do mesmo console em um cartão largo. Só vale quando os dois estão cadastrados.
@@ -80,4 +88,8 @@ const CONSOLES = new Map([
   ["Xbox Series X", { arquivo: "xsx", ano: 2020, versoes: [["xss", "Xbox Series S", 2020], ["xsx25", "Xbox Series X25", 2026]], falha: "a saída HDMI, que entorta com um puxão no cabo e deixa a TV sem sinal." }],
   ["PlayStation 5", { arquivo: "ps5", ano: 2020, versoes: [["ps5slim", "PlayStation 5 Slim", 2023], ["ps5pro", "PlayStation 5 Pro", 2024]], falha: "o metal líquido do chip, que seca ou sai do lugar e faz o console desligar." }],
   ["Nintendo Switch 2", { arquivo: "switch2", falha: "a película da tela, que muita gente arranca sem saber que faz parte do console." }],
+  ["Master System", { arquivo: "master", ano: 1986, versoes: [["master2", "Master System 2", 1990], ["masterportatil", "Super Compact", 1994], ["mastergirl", "Master System Girl", 1994]], falha: "os contatos do cartucho, sujos: a TV mostrava a mensagem “software error” e nada de jogo." }],
+  ["Sega Saturn", { arquivo: "saturn", ano: 1995, versoes: [["saturnjp", "Saturn japonês", 1994], ["saturn2", "Saturn 2", 1996], ["saturnbranco", "Saturn branco", 1996]], falha: "a lente do leitor, que cansava: o disco estava ali e o console dizia que não havia nenhum." }],
+  ["Dreamcast", { arquivo: "dreamcast", ano: 1998, versoes: [["dreamcastpreto", "Dreamcast preto", 2000], ["divers", "Divers 2000", 2000]], falha: "os pinos da fonte, que oxidavam e faziam o console reiniciar sozinho no meio do jogo." }],
+  ["Game Gear", { arquivo: "gamegear", ano: 1990, versoes: [["gamegearbranco", "Game Gear branco", 1991], ["gamegearazul", "Game Gear azul", 1994], ["gamegearmicro", "Game Gear Micro", 2020]], falha: "os capacitores, que vazavam e deixavam a tela quase apagada." }],
 ]);

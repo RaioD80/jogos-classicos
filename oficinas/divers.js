@@ -46,7 +46,7 @@ function montar(kit, _, telaPropria) {
   // Câmera que vinha junto, presa no alto
   const cam = camada(8.84, 9, { frente: 1.4, nome: "Câmera" }); caixa(cam, .9, .3, .7, branco, 0, 0, 2.75, "camera", .1); const olho = por(cam, new SphereGeometry(.62, 28, 20), branco, 0, .72, 2.8, "camera"); olho.castShadow = true; botao(cam, .3, .12, escuro, 0, .72, 3.32, "camera"); botao(cam, .16, .05, liso("#2a3f7a", .06), 0, .72, 3.43, "camera");
 
-  return { semTv: true, saida: [0, .6, -F], porta: [-1.74, .72, F], piso: [LARG, PROF], largo: 13, alto: 12.4, abre: 11, centro: 4.6, sobe: 3.4 };
+  return { semTv: true, cascaFechada: true, saida: [0, .6, -F], porta: [-1.74, .72, F], piso: [LARG, PROF], largo: 13, alto: 12.4, abre: 11, centro: 4.6, sobe: 3.4 };
 }
 
 const [, , lente, bateria, ventoinha] = original.defeitos;

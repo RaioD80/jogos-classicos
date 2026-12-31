@@ -21,6 +21,10 @@ const CONSOLES_EXEMPLO = {
   xsx: { nome: "Xbox Series X", cor: "#1d5a2a" },
   ps5: { nome: "PlayStation 5", cor: "#2b5fc9" },
   switch2: { nome: "Nintendo Switch 2", cor: "#b8202a" },
+  master: { nome: "Master System", cor: "#9c2230" },
+  saturn: { nome: "Sega Saturn", cor: "#3a3f8f" },
+  dreamcast: { nome: "Dreamcast", cor: "#bf5713" },
+  gamegear: { nome: "Game Gear", cor: "#2b3a55" },
 };
 
 const JOGOS_EXEMPLO = [
@@ -44,6 +48,10 @@ const JOGOS_EXEMPLO = [
   ["Forza Horizon 5", 2021, "xsx", "O México inteiro para acelerar, do deserto ao vulcão."],
   ["Elden Ring", 2022, "ps5", "Um mundo enorme, perigoso e cheio de segredos."],
   ["Mario Kart World", 2025, "switch2", "Corridas com 24 pilotos em um mundo todo ligado por estradas."],
+  ["Alex Kidd in Miracle World", 1986, "master", "Pedra, papel e tesoura para vencer os chefes."],
+  ["NiGHTS into Dreams", 1996, "saturn", "Voar pelos sonhos, de argola em argola."],
+  ["Crazy Taxi", 2000, "dreamcast", "Levar o passageiro a tempo, pela rua ou por cima dela."],
+  ["Columns", 1990, "gamegear", "Três pedras da mesma cor em linha, e elas somem."],
 ].map(([nome, ano, console, descricao], i) => ({
   id: i + 1, nome, ano, descricao, imagem_url: null, consoles: CONSOLES_EXEMPLO[console],
 }));
