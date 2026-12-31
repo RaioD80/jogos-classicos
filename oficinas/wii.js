@@ -71,7 +71,7 @@ export default {
     "O console é pouco maior que três caixas de DVD empilhadas. Ele gasta tão pouca energia que uma ventoinha pequena dá conta de tudo.",
   ],
   defeitos: [
-    { titulo: "O disco não é lido", nome: "Lente do leitor", falha: "Suja ou gasta", peca: "lente", tela: "aviso", aviso: ["NAO FOI POSSIVEL", "LER O DISCO"],
+    { titulo: "O disco não é lido", nome: "Lente do leitor", falha: "Suja ou gasta", peca: "lente", tela: "aviso", aviso: ["NÃO FOI POSSÍVEL", "LER O DISCO"],
       texto: "É a queixa mais comum. Poeira e fumaça sujam a lente. Os jogos em disco de duas camadas são os primeiros a falhar.",
       conserto: "Use um disco de limpeza próprio ou limpe a lente com cotonete e álcool isopropílico. Se não resolver, troque o leitor." },
     { titulo: "O disco não entra ou não sai", nome: "Roletes do leitor", falha: "Presos ou gastos", peca: "roletes", tela: "aviso", aviso: ["INSIRA UM DISCO"],

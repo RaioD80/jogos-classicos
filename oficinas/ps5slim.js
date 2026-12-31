@@ -1,6 +1,6 @@
 // PlayStation 5 Slim, em pé no aro de metal. Para abrir, ele sai do suporte e deita. O leitor é uma peça que sai inteira.
 import { Shape, redondo, circulo, comFuros, rotuloDisco } from "../pecas.js";
-import { modernas, etiquetaTecnica } from "../pecas-modernas.js";
+import { modernas, etiquetaTecnica, deitarParaAbrir } from "../pecas-modernas.js";
 import comodo from "../comodos/ps5.js";
 
 const suave = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
@@ -20,8 +20,6 @@ export function suporteDeMetal({ camada, tubo, laje, metal, borracha }, recua) {
   const s = camada(0, 0, { solta: true, mover: (v, total) => { const t = suave(0, .42, total); return [recua[0] * t, 0, recua[1] * t]; } }), aco = metal("#c9ccd2", .24);
   laje(s, comFuros(circulo(2.7), circulo(2.36)), .14, aco, 0, .06, 0, null, .05, 4); tubo(s, 2.6, .06, borracha("#1a1a1d"), 0, 0, 0, null, 2.66); laje(s, circulo(2.4), .05, borracha("#26262b"), 0, .06, 0, null, .01); tubo(s, .2, .3, aco, 0, .1, 0, null, .2, .05);
 }
-/** Fica em pé fechado e deita para abrir. */
-export const deitarParaAbrir = (alto, lado, chao) => (v) => { const t = v * Math.PI / 2, s = Math.sin(t), noAr = Math.sin(v * Math.PI) * 1.8; return { rz: -t, x: -lado / 2 * s, y: (alto / 2 + chao) * s + noAr, noAr }; };
 
 // ---------- Slim ----------
 const ALTO = 13.5, LADO = 3.6, F = 3.8, CHAO = .2, XL = 3.35, ZL = .92; // F: frente do miolo preto. XL e ZL: centro do leitor.

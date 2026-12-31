@@ -15,6 +15,9 @@ export const etiquetaTecnica = (w, h, linhas, { fundo = "#eceae4", tinta = "#232
   g.globalAlpha = .9; if (barras) for (let x = w * .06, i = 0; x < w * .6; i++) { const l = 2 + (i * 7 % 5); if (i % 2) g.fillRect(x, h * .84, l, h * .11); x += l + 1; }
 });
 
+/** Pose do console que fica em pé fechado e deita para abrir. alto: comprimento. lado: grossura. chao: altura do suporte. */
+export const deitarParaAbrir = (alto, lado, chao = 0, pulo = 1.8) => (v) => { const t = v * Math.PI / 2, s = Math.sin(t), noAr = Math.sin(v * Math.PI) * pulo; return { rz: -t, x: -lado / 2 * s, y: (alto / 2 + chao) * s + noAr, noAr }; };
+
 /** Junta as partes modernas em volta do kit de peças. */
 export function modernas(k) {
   const { por, repetir, caixa, tubo, laje, cabo, plastico, liso, metal, ouro, borracha, estampa, gCaixa, gTubo } = k;

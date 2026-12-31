@@ -67,7 +67,7 @@ export default {
     "Tudo é empilhado para caber no cubo. O ar entra por um lado, passa pelo dissipador e sai pelo outro. A fonte fica do lado de fora, no meio do cabo.",
   ],
   defeitos: [
-    { titulo: "O disco não é lido", nome: "Lente do leitor", falha: "Suja ou cansada", peca: "lente", tela: "aviso", aviso: ["O DISCO NAO", "PODE SER LIDO"],
+    { titulo: "O disco não é lido", nome: "Lente do leitor", falha: "Suja ou cansada", peca: "lente", tela: "aviso", aviso: ["O DISCO NÃO", "PODE SER LIDO"],
       texto: "É o defeito mais comum dele. Com os anos o laser perde força, e o disco pequeno exige uma leitura bem precisa. O console gira o disco e mostra um aviso.",
       conserto: "Limpe a lente com cotonete e álcool isopropílico. Se não bastar, um técnico pode regular a força do laser ou trocar o leitor." },
     { titulo: "Perde a data e a hora", nome: "Bateria do relógio", falha: "Descarregada", peca: "bateria", tela: "aviso", aviso: ["AJUSTE A DATA", "E A HORA"],
@@ -76,7 +76,7 @@ export default {
     { titulo: "O controle não responde", nome: "Entrada do controle", falha: "Contatos gastos", peca: "porta", tela: "controle",
       texto: "Encaixar e puxar o plugue por anos gasta e afrouxa os contatos. O controle falha quando o fio mexe, ou só funciona em outra entrada.",
       conserto: "Teste o mesmo controle nas outras três entradas. Limpe os contatos com álcool isopropílico. A placa das entradas sai inteira e pode ser trocada." },
-    { titulo: "O jogo salvo some", nome: "Cartão de memória", falha: "Mau contato", peca: "memoria", tela: "aviso", aviso: ["CARTAO NAO", "ENCONTRADO"],
+    { titulo: "O jogo salvo some", nome: "Cartão de memória", falha: "Mau contato", peca: "memoria", tela: "aviso", aviso: ["CARTÃO NÃO", "ENCONTRADO"],
       texto: "O cartão guarda todos os jogos salvos. Com sujeira nos contatos, ou se for tirado durante a gravação, o console deixa de reconhecê-lo.",
       conserto: "Limpe os contatos dourados do cartão e teste na outra entrada. Se o console pedir para formatar, pare: formatar apaga tudo." },
     { titulo: "Esquenta e trava", nome: "Ventoinha", falha: "Poeira ou desgaste", peca: "ventoinha", tela: "parado",

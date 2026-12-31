@@ -2,7 +2,7 @@
 // Medidas: x para a direita, y para cima, z para a frente. Em todas as peças, y é a base.
 import {
   Group, Mesh, InstancedMesh, Object3D, Matrix4, BoxGeometry, CylinderGeometry, ExtrudeGeometry, LatheGeometry, TubeGeometry, PlaneGeometry, Shape, CatmullRomCurve3,
-  MeshStandardMaterial, CanvasTexture, SRGBColorSpace, RepeatWrapping, Vector2, Vector3, RoundedBoxGeometry, mergeGeometries,
+  MeshBasicMaterial, MeshStandardMaterial, CanvasTexture, SRGBColorSpace, RepeatWrapping, Vector2, Vector3, RoundedBoxGeometry, mergeGeometries,
 } from "./lib/three.js";
 import { pintarCena } from "./tela.js";
 export { Group, Shape, Vector3 };
@@ -199,6 +199,8 @@ export function criarKit(modelo) {
   const ouro = guardar(() => new MeshStandardMaterial({ color: "#e3b04b", roughness: .28, metalness: 1 }));
   const luz = guardar((color, forca = .8) => new MeshStandardMaterial({ color, emissive: color, emissiveIntensity: forca, roughness: .3 }));
   const estampa = (map, roughness = .45) => new MeshStandardMaterial({ map, roughness });
+  // Plástico que deixa ver o que há dentro. opacity: de 0, vidro, a 1, fechado.
+  const translucido = guardar((color, opacity = .4, roughness = .16) => new MeshStandardMaterial({ color, opacity, roughness, transparent: true, depthWrite: false }));
 
   // Uma cópia do material por peça, para destacar só ela.
   const daPeca = (m, peca) => {
@@ -389,6 +391,7 @@ export function criarKit(modelo) {
   };
 
   // Junta as peças de mesmo material em cada camada, para o celular desenhar menos objetos.
+  const soDistancia = new MeshBasicMaterial({ transparent: true, colorWrite: false });
   const fundir = () => {
     modelo.updateMatrixWorld(true);
     const m4 = new Matrix4(), inv = new Matrix4();
@@ -407,13 +410,15 @@ export function criarKit(modelo) {
         const junto = new Mesh(mergeGeometries(geos), material);
         junto.castShadow = castShadow; junto.receiveShadow = true; Object.assign(junto.userData, { peca, fio });
         g.add(junto);
+        // O plástico transparente não esconde o que está atrás dele, mas a lente precisa saber a que distância ele está.
+        if (material.opacity < 1 && !material.map) { const longe = new Mesh(junto.geometry, soDistancia); longe.renderOrder = 1; g.add(longe); }
       });
     });
     alvos.length = 0;
     modelo.traverse((m) => { if (m.isMesh && m.userData.peca) alvos.push(m); });
   };
 
-  return { camadas, alvos, materiais, fundir, camada, por, repetir, caixa, tubo, laje, perfil, cabo, mola, letreiro, impresso, adesivo, bandeja, parafusos, blindagem, encaixe, tomada, nove, disco, leitorOtico, placa, plastico, liso, borracha, metal, prateado, ouro, luz, estampa, gCaixa, gTubo };
+  return { camadas, alvos, materiais, fundir, camada, por, repetir, caixa, tubo, laje, perfil, cabo, mola, letreiro, impresso, adesivo, bandeja, parafusos, blindagem, encaixe, tomada, nove, disco, leitorOtico, placa, plastico, liso, borracha, metal, prateado, ouro, luz, estampa, translucido, gCaixa, gTubo };
 }
 
 // Mancha escura onde um objeto encosta na mesa.

@@ -72,7 +72,7 @@ export default {
     { titulo: "O disco fica preso", nome: "Roletes do leitor", falha: "Gastos", peca: "roletes", tela: "aviso", aviso: ["RETIRE O", "DISCO"],
       texto: "São os roletes de borracha que puxam o disco para dentro. Lisos ou tortos, eles rodam sem força e o disco não entra nem sai.",
       conserto: "Tire da tomada e empurre um clipe de papel aberto no furinho da lateral esquerda, entre as ripas. O disco sai um pouco e você termina de puxar com a mão." },
-    { titulo: "Desliga no meio do jogo", nome: "Ventoinha e dissipador", falha: "Ar bloqueado", peca: "ventoinha", tela: "aviso", aviso: ["VENTILACAO", "INSUFICIENTE"],
+    { titulo: "Desliga no meio do jogo", nome: "Ventoinha e dissipador", falha: "Ar bloqueado", peca: "ventoinha", tela: "aviso", aviso: ["VENTILAÇÃO", "INSUFICIENTE"],
       texto: "O ar sai pela grade de cima. Com poeira nas lâminas, ou com alguma coisa em cima do console, o calor volta e ele se desliga para se proteger.",
       conserto: "Deixe a parte de cima livre e longe de paredes. Aspire a grade e, se não bastar, peça uma limpeza com pasta térmica nova." },
     { titulo: "A tela inicial não carrega", nome: "Disco rígido", falha: "Falhando", peca: "hd", tela: "parado",

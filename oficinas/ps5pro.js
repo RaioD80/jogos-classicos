@@ -1,7 +1,7 @@
 // PlayStation 5 Pro, em pé no aro de metal. Não tem leitor de disco e leva três lâminas pretas no meio.
 import { Shape, redondo, circulo, comFuros } from "../pecas.js";
-import { modernas, etiquetaTecnica } from "../pecas-modernas.js";
-import { painelDuplo, suporteDeMetal, deitarParaAbrir } from "./ps5slim.js";
+import { modernas, etiquetaTecnica, deitarParaAbrir } from "../pecas-modernas.js";
+import { painelDuplo, suporteDeMetal } from "./ps5slim.js";
 import comodo from "../comodos/ps5.js";
 
 const ALTO = 14.6, LADO = 3.4, F = 3.8, CHAO = .2, CORTE = -.3; // Deitado, o topo dele fica à esquerda. CORTE: meio das três lâminas.

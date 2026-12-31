@@ -42,8 +42,8 @@ export default function casaDePraia(kit, tela) {
   leme(k, c, 20.6, 14, -22.6, .92);
   const t = k.tvFina(c, tela, { x: T[0], z: T[1], giro: -.05, w: 22.6, borda: .5, queixo: .9, d: 1.1, cor: "#0b0b0e", pe: "pes", y: 1.7, canto: .2 }); k.caixa(t.g, .3, .1, .04, luz("#e8f2ff", 1), 0, t.base + .36, .01, null, .02);
   // Fonte do console, com a luz branca, e os cabos dela
-  const f = k.grupo(c, -9.8, 0, -6.6, .4), fm = plastico("#1b1b1e", .5); k.caixa(f, 3, 1.9, 6.2, fm, 0, 0, 0, null, .26); k.repetir(f, k.gCaixa(2.2, .03, .1, .01), liso("#050506", .9), Array.from({ length: 12 }, (_, i) => [0, 1.89, -2.2 + i * .3])); k.caixa(f, .3, .12, .06, luz("#f2f6ff", 2), .8, 1.1, 3.08, null, .03); k.encostar(c, 3.2, 6.4, -9.8, -6.6, .4);
-  k.cabo(c, [[-8.6, .8, -3.8], [-8, .3, -3], [-6.9, .22, -3.6], [-6.2, .22, -6.4], [-5.4, .5, -7.4], [-4.5, .8, -6.6]], .16, plastico("#17171a", .5)); k.caixa(c, .95, .6, 1.2, plastico("#17171a", .5), -4.4, .52, -6.5, null, .12).rotation.y = .85;
+  const fonte = k.camada(0, 0), f = k.grupo(fonte, -9.8, 0, -6.6, .4), fm = plastico("#1b1b1e", .5); k.caixa(f, 3, 1.9, 6.2, fm, 0, 0, 0, null, .26); k.repetir(f, k.gCaixa(2.2, .03, .1, .01), liso("#050506", .9), Array.from({ length: 12 }, (_, i) => [0, 1.89, -2.2 + i * .3])); k.caixa(f, .3, .12, .06, luz("#f2f6ff", 2), .8, 1.1, 3.08, null, .03); k.encostar(fonte, 3.2, 6.4, -9.8, -6.6, .4);
+  k.cabo(fonte, [[-8.6, .8, -3.8], [-8, .3, -3], [-6.9, .22, -3.6], [-6.2, .22, -6.4], [-5.4, .5, -7.4], [-4.5, .8, -6.6]], .16, plastico("#17171a", .5)); k.caixa(fonte, .95, .6, 1.2, plastico("#17171a", .5), -4.4, .52, -6.5, null, .12).rotation.y = .85;
   k.costela(c, -16.8, -12.4, "#c9694a", { t: 1, n: 10, semente: 8 }); k.capas(c, 14.6, -11.4, -.24, [["#1f7f8c", "MAR DE LADRÕES"], ["#c8452f", "TESOURO"], ["#2f5f3a", "SELVA"], ["#d99a2e", "TURBO"], ["#3a3f5a", "CASTELO", -.12]], { cor: "#5fb83a", tarja: "#e9ebee", alto: 6.4 });
   garrafa(k, c, 14.4, -4.2, -.32);
   // Mapa do tesouro com a bússola e a luneta em cima
@@ -55,7 +55,7 @@ export default function casaDePraia(kit, tela) {
   const n = k.grupo(c, 12.6, .5, 1.2, .9); n.rotation.z = 1.35; k.torno(n, [[0, -1.4], [.35, -1.1], [.5, -.7], [.95, -.4], [.85, -.1], [.62, .1], [.72, .3], [.5, .6], [.52, .75], [.3, 1.05], [.3, 1.2], [0, 1.7]], plastico("#f3d6bd", .4, .1)); k.encostar(c, 3, 1.6, 12.6, 1.2, .9);
   k.controle(c, CONTROLES.xone, 7.4, 7.4, -.22, .84, [0, 0]);
   return {
-    fundo: "#3f8f92", ceu: ["#fff0d2", "#b08858", .74], sol: { cor: "#ffd9a0", forca: 2.7, de: [-11, 15, 9], suave: 4 },
+    fonte, fundo: "#3f8f92", ceu: ["#fff0d2", "#b08858", .74], sol: { cor: "#ffd9a0", forca: 2.7, de: [-11, 15, 9], suave: 4 },
     pontos: [["#ffb35e", 220, -15, 13, -12, 36], ["#ffd9a0", 130, 19, 15, -12, 28], ["#ffffff", 6, -9, 2, -2, 6]],
     reflexo: { parede: "#6fc0b8", mesa: "#c79f6e", teto: "#fff0cf", lado: "#ffc87a", outro: "#a8e6e0", forca: .5 },
     vista: { x: .8, y: 7, z: -4, alto: 27.5, largo: 28, elev: .27, nitido: 15 },

@@ -75,7 +75,7 @@ export default {
     { titulo: "O disco não é reconhecido", nome: "Lente do leitor", falha: "Suja ou gasta", peca: "lente", tela: "aviso", aviso: ["INSIRA UM", "DISCO"],
       texto: "O disco entra e o console continua pedindo um disco. Também acontece de ele fazer barulho ou devolver o disco sozinho.",
       conserto: "Limpe o disco e teste outro. Se nenhum funcionar, o leitor precisa de conserto, e a placa dele é casada com a do console." },
-    { titulo: "Avisa que falta ventilação", nome: "Ventoinha", falha: "Poeira ou saída tapada", peca: "ventoinha", tela: "aviso", aviso: ["O XBOX PRECISA", "DE VENTILACAO"],
+    { titulo: "Avisa que falta ventilação", nome: "Ventoinha", falha: "Poeira ou saída tapada", peca: "ventoinha", tela: "aviso", aviso: ["O XBOX PRECISA", "DE VENTILAÇÃO"],
       texto: "Todo o ar quente sai pela grade de cima. Um pano, um livro ou muita poeira ali já bastam para o console esquentar e se desligar.",
       conserto: "Deixe a grade livre e um palmo de espaço em volta. Desligado da tomada, aspire a poeira por cima e pelos furos de trás." },
     { titulo: "Mostra um código de erro ao ligar", nome: "Memória SSD", falha: "Dados corrompidos ou chip com defeito", peca: "ssd", tela: "aviso", aviso: ["ALGO DEU", "ERRADO  E105"],

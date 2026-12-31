@@ -71,7 +71,7 @@ export default {
     "O disco rígido de 8 GB guarda os jogos salvos, então ele não precisa de cartão de memória. Pesa quase quatro quilos.",
   ],
   defeitos: [
-    { titulo: "Perde a hora e a placa é corroída", nome: "Capacitor do relógio", falha: "Vazando", peca: "capacitor", tela: "aviso", aviso: ["AJUSTE O", "RELOGIO"],
+    { titulo: "Perde a hora e a placa é corroída", nome: "Capacitor do relógio", falha: "Vazando", peca: "capacitor", tela: "aviso", aviso: ["AJUSTE O", "RELÓGIO"],
       texto: "Uma pecinha guarda a hora quando ele está desligado. Com os anos ela vaza um líquido que corrói as trilhas da placa. É o defeito mais grave, porque avança com o console guardado.",
       conserto: "Leve para retirar o capacitor antes que estrague a placa. Na maioria dos modelos ele funciona sem a peça: só esquece a hora fora da tomada." },
     { titulo: "A gaveta não abre", nome: "Correia da gaveta", falha: "Gasta", peca: "correia", tela: "aviso", aviso: ["COLOQUE", "UM DISCO"],
@@ -80,7 +80,7 @@ export default {
     { titulo: "O disco não é lido", nome: "Lente do leitor", falha: "Suja ou cansada", peca: "lente", tela: "aviso", aviso: ["DISCO SUJO", "OU RISCADO"],
       texto: "O laser perde força e o console avisa que o disco está sujo ou estragado, mesmo com discos bons. Alguns modelos de leitor falham mais que outros.",
       conserto: "Limpe a lente com cotonete e álcool isopropílico. Se não bastar, troque o leitor por outro da mesma marca." },
-    { titulo: "Aparece um pedido de assistência", nome: "Disco rígido", falha: "Falhando", peca: "hd", tela: "aviso", aviso: ["PROCURE A", "ASSISTENCIA"],
+    { titulo: "Aparece um pedido de assistência", nome: "Disco rígido", falha: "Falhando", peca: "hd", tela: "aviso", aviso: ["PROCURE A", "ASSISTÊNCIA"],
       texto: "Sem o disco rígido o console não liga até o fim. Quando ele falha ou o cabo chato solta, a tela mostra um aviso com um número de erro.",
       conserto: "Encaixe de novo o cabo chato. O disco é travado com uma senha para cada console: trocar exige um técnico que saiba copiar essa senha." },
     { titulo: "O cabo de força esquenta", nome: "Fonte e cabo de força", falha: "Risco de incêndio", peca: "fonte", tela: "apagado",

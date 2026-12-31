@@ -64,10 +64,10 @@ export default {
     "O GamePad recebe a imagem por um rádio só dele, quase sem atraso. A bateria dele dura de três a cinco horas; quando cansa, a troca é simples.",
   ],
   defeitos: [
-    { titulo: "Aparece o erro 160-0103", nome: "Memória interna", falha: "Dados corrompidos", peca: "nand", tela: "aviso", aviso: ["CODIGO DE ERRO", "160-0103"],
+    { titulo: "Aparece o erro 160-0103", nome: "Memória interna", falha: "Dados corrompidos", peca: "nand", tela: "aviso", aviso: ["CÓDIGO DE ERRO", "160-0103"],
       texto: "O sistema mora em um chip soldado na placa. Em alguns aparelhos ele perde dados, principalmente depois de anos sem ligar, e o console para nesse erro.",
       conserto: "Ligue o console de vez em quando e copie seus jogos salvos. Depois do erro, só um técnico consegue recuperar ou trocar o chip." },
-    { titulo: "O disco não é lido ou não sai", nome: "Leitor de disco", falha: "Lente suja ou roletes gastos", peca: "leitor", tela: "aviso", aviso: ["NAO FOI POSSIVEL", "LER O DISCO"],
+    { titulo: "O disco não é lido ou não sai", nome: "Leitor de disco", falha: "Lente suja ou roletes gastos", peca: "leitor", tela: "aviso", aviso: ["NÃO FOI POSSÍVEL", "LER O DISCO"],
       texto: "Não há gaveta: roletes de borracha puxam o disco. Com poeira na lente ou borracha gasta, ele não lê, faz barulho ou prende o disco.",
       conserto: "Limpe a lente com cotonete e álcool isopropílico. Se o disco prendeu, não puxe à força: abra o leitor e solte os roletes." },
     { titulo: "O GamePad não conecta", nome: "Rádio do GamePad", falha: "Sem sinal", peca: "radio", tela: "controle",
