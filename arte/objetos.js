@@ -6,10 +6,10 @@ import { redondo, circulo, comFuros, curvas, Shape } from "../pecas.js";
 const TAU = Math.PI * 2;
 export const pintura = (map, roughness = .5, extra) => new T.MeshStandardMaterial({ map, roughness, ...extra });
 export const cor = (color, roughness = .5, extra) => new T.MeshStandardMaterial({ color, roughness, ...extra });
-const esfera = (r, a = 24) => new T.SphereGeometry(r, a, Math.round(a * .7));
-const grupo = (pai, x = 0, y = 0, z = 0, giro = 0, esc = 1) => { const g = new T.Group(); g.position.set(x, y, z); g.rotation.y = giro; g.scale.setScalar(esc); pai.add(g); return g; };
-const emPe = (m, y = m.position.y, z = m.position.z) => { m.rotation.x = Math.PI / 2; m.position.y = y; m.position.z = z; return m; }; // laje de frente para a câmera
-const torno = (pontos, partes = 40) => new T.LatheGeometry(pontos.map((p) => new T.Vector2(...p)), partes);
+export const esfera = (r, a = 24) => new T.SphereGeometry(r, a, Math.round(a * .7));
+export const grupo = (pai, x = 0, y = 0, z = 0, giro = 0, esc = 1) => { const g = new T.Group(); g.position.set(x, y, z); g.rotation.y = giro; g.scale.setScalar(esc); pai.add(g); return g; };
+export const emPe = (m, y = m.position.y, z = m.position.z) => { m.rotation.x = Math.PI / 2; m.position.y = y; m.position.z = z; return m; }; // laje de frente para a câmera
+export const torno = (pontos, partes = 40) => new T.LatheGeometry(pontos.map((p) => new T.Vector2(...p)), partes);
 
 // ---------- Mundos de plataforma ----------
 
@@ -174,7 +174,7 @@ export function pinheiro(k, g, c = "#2a7a45") { k.tubo(g, .3, .9, cor("#6d3a16",
 
 // ---------- Corrida ----------
 
-const roda = (k, g, x, y, z, r = .82, larg = .7) => { const p = grupo(g, x, y, z); const pneu = k.tubo(p, r, larg, cor("#17171c", .8), -larg / 2, 0, 0, null, r, .12); pneu.rotation.z = -Math.PI / 2; [-1, 1].forEach((l) => { const a = k.tubo(p, r * .62, .06, cor("#d6dbe4", .2, { metalness: .8 }), l * (larg / 2 + .01) - (l < 0 ? .06 : 0), 0, 0); a.rotation.z = -Math.PI / 2; const c = k.tubo(p, r * .24, .08, cor("#8a93a5", .3, { metalness: .8 }), l * (larg / 2 + .02) - (l < 0 ? .08 : 0), 0, 0); c.rotation.z = -Math.PI / 2; }); };
+export const roda = (k, g, x, y, z, r = .82, larg = .7) => { const p = grupo(g, x, y, z); const pneu = k.tubo(p, r, larg, cor("#17171c", .8), -larg / 2, 0, 0, null, r, .12); pneu.rotation.z = -Math.PI / 2; [-1, 1].forEach((l) => { const a = k.tubo(p, r * .62, .06, cor("#d6dbe4", .2, { metalness: .8 }), l * (larg / 2 + .01) - (l < 0 ? .06 : 0), 0, 0); a.rotation.z = -Math.PI / 2; const c = k.tubo(p, r * .24, .08, cor("#8a93a5", .3, { metalness: .8 }), l * (larg / 2 + .02) - (l < 0 ? .08 : 0), 0, 0); c.rotation.z = -Math.PI / 2; }); };
 /** Carro esportivo. A frente aponta para +z. */
 export function esportivo(k, g, c = "#e02d2a", faixa = null) {
   const m = cor(c, .16, { metalness: .1 }), preto = cor("#15151b", .45), vidro = cor("#1d2b45", .06), L = 4.1;
@@ -267,7 +267,7 @@ export function taca(k, g) {
 // ---------- Pisos dos mundos ----------
 
 export const liso = (c, w, h, cor) => { c.fillStyle = cor; c.fillRect(0, 0, w, h); };
-const pedrinhas = (fundo, claro, escuro) => textura(512, 512, (c) => { liso(c, 512, 512, fundo); for (let i = 0; i < 900; i++) { c.fillStyle = i % 2 ? claro : escuro; c.fillRect((i * 149) % 512, (i * 211) % 512, 7, 5); } });
+export const pedrinhas = (fundo, claro, escuro) => textura(512, 512, (c) => { liso(c, 512, 512, fundo); for (let i = 0; i < 900; i++) { c.fillStyle = i % 2 ? claro : escuro; c.fillRect((i * 149) % 512, (i * 211) % 512, 7, 5); } });
 /** Medidas e texturas para a função terreno. */
 export const PISOS = {
   agua: () => ({

@@ -3,7 +3,8 @@
 // figura(nome): um objeto sozinho, com fundo transparente: o console, a placa dele ou as ferramentas.
 import { T, maquete, pixelar, reduzir, tela } from "./base.js";
 import { redondo, comFuros, circulo, Shape } from "../pecas.js";
-import { CARTOES, DIA, console3d } from "./cartoes.js";
+import { CARTOES } from "./cartoes.js";
+import { DIA, console3d } from "./partes.js";
 import * as O from "./objetos.js";
 import * as F from "./fundos.js";
 
