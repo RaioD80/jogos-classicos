@@ -8,7 +8,12 @@ const alavanca = (k, g, x, y, z, corpo, { r = .62, topo = "#2b2b31", anel = null
   k.tubo(g, .22, .4, k.plastico("#1d1d21", .5), x, y + .05, z); k.tubo(g, r, .2, k.borracha(topo), x, y + .4, z, null, r - .05, .09); k.laje(g, comFuros(circulo(r * .8), circulo(r * .68)), .03, k.borracha("#17171a"), x, y + .59, z, null, .01);
 };
 const botoes = (k, g, x, y, z, passo, r, lista, extra = {}) => lista.forEach(([dx, dz, cor, letra, tinta = "#ffffff"]) => { k.tubo(g, r, .22, k.plastico(cor, extra.aspero ?? .22, .02), x + dx * passo, y, z + dz * passo, null, r, .09); if (letra) k.letreiro(g, letra, r * 1.05, tinta, x + dx * passo, y + .222, z + dz * passo, { peso: 800 }); });
-const CRUZ4 = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+// Triângulo, círculo, xis e quadrado, desenhados em cima do botão. s: tamanho.
+const simbolo = (k, g, f, m, x, y, z, s) => {
+  const chapa = (forma) => k.laje(g, forma, .012, m, x, y, z, null, 0), tri = (r) => { const t = new Shape(); [[0, r], [r * .92, -r * .62], [-r * .92, -r * .62]].forEach(([u, v], i) => (i ? t.lineTo(u, v) : t.moveTo(u, v))); return t; };
+  if (f === "o") chapa(comFuros(circulo(s), circulo(s * .76))); if (f === "q") chapa(comFuros(redondo(s * 1.8, s * 1.8, .02), redondo(s * 1.34, s * 1.34, .01))); if (f === "t") chapa(comFuros(tri(s * 1.2), tri(s * .66)));
+  if (f === "x") [-1, 1].forEach((l) => { k.caixa(g, s * 2.3, .012, s * .26, m, x, y, z, null, .002).rotation.y = l * Math.PI / 4; });
+};
 
 // Xbox 360: branco, alavancas desencontradas e o botão do meio com o anel de luz.
 export function x360(k, g) {
@@ -35,4 +40,26 @@ export function wii(k, g) {
   const s = curvas([0, 1.9], [.9, 1.9, 1.15, 1.1, 1.05, .2], [.95, -.7, .75, -1.9, 0, -1.95], [-.75, -1.9, -.95, -.7, -1.05, .2], [-1.15, 1.1, -.9, 1.9, 0, 1.9]), n = k.grupo(g, 1.9, 0, .1, -.32); k.laje(n, s, 1.35, branco, 0, 0, 0, null, .5, 8);
   k.laje(n, comFuros(circulo(.72), circulo(.46)), .08, cinza, 0, 1.3, -.95, null, .03); k.tubo(n, .16, .3, cinza, 0, 1.25, -.95); k.tubo(n, .44, .16, cinza, 0, 1.5, -.95, null, .4, .07); k.laje(n, comFuros(circulo(.3), circulo(.23)), .02, k.plastico("#a4a7ac", .5), 0, 1.65, -.95, null, 0); k.caixa(n, .6, .4, .3, cinza, 0, .5, -1.86, null, .12);
   k.cabo(g, [[1.35, .5, -1.7], [1.1, .14, -2.8], [.1, .1, -3.6], [-.4, .1, -2.4], [.35, .1, -.6], [.2, .1, 1.6], [-.6, .12, 2.1], [-1.1, .3, 2.6], [-1.5, .5, 2.8]], .09, k.plastico("#dcdad2", .5)); k.encostar(g, 1.7, 5.8, -1.6, 0); k.encostar(g, 2.4, 4, 1.9, .1, -.32);
+}
+
+// PlayStation 4 (preto, com a barra de luz atrás) e PlayStation 5 (branco e preto, com a luz em volta da área de toque).
+export function ps4(k, g) {
+  const corpo = k.plastico("#1c1c21", .46), tecla = k.plastico("#2b2b32", .4), claro = k.plastico("#33333b", .42);
+  const s = curvas([-2.3, 1.75], [-1, 1.62, 1, 1.62, 2.3, 1.75], [3.7, 1.9, 4.05, .9, 4.2, -.4], [4.4, -2.1, 4.3, -3.6, 3.5, -3.7], [2.8, -3.75, 2.6, -2.2, 2.1, -1.5], [1.7, -1.1, -1.7, -1.1, -2.1, -1.5], [-2.6, -2.2, -2.8, -3.75, -3.5, -3.7], [-4.3, -3.6, -4.4, -2.1, -4.2, -.4], [-4.05, .9, -3.7, 1.9, -2.3, 1.75]);
+  k.laje(g, s, 1.15, corpo, 0, 0, 0, null, .42, 8); [-1, 1].forEach((l) => { k.caixa(g, 1.3, .32, .4, tecla, l * 2.75, .62, -1.68, null, .12); const q = k.caixa(g, 1.1, .46, .8, tecla, l * 2.75, .16, -1.8, null, .18); q.rotation.x = -.3; });
+  k.caixa(g, 2.3, .1, 1.2, claro, 0, 1.1, -1.02, null, .05); k.caixa(g, 1.5, .3, .1, k.luz("#3f8cff", 2.4), 0, .55, -1.66, null, .04); [-1, 1].forEach((l) => k.caixa(g, .16, .08, .4, claro, l * 1.36, 1.12, -1.15, null, .04));
+  k.repetir(g, k.gTubo(.05, .02, .05, .004), k.liso("#050507", .9), Array.from({ length: 10 }, (_, i) => [-.4 + (i % 5) * .2, 1.145, -.18 + Math.floor(i / 5) * .2])); k.tubo(g, .22, .08, claro, 0, 1.12, .55, null, .22, .04); k.letreiro(g, "PS", .17, "#c9ccd6", 0, 1.202, .55, { peso: 800 });
+  k.tubo(g, 1.02, .06, corpo, -2.75, 1.12, -.35, null, 1.06, .03); [[0, -.46, 0], [.46, 0, Math.PI / 2], [0, .46, 0], [-.46, 0, Math.PI / 2]].forEach(([x, z, r]) => { k.caixa(g, .4, .18, .54, tecla, -2.75 + x, 1.14, -.35 + z, null, .08).rotation.y = r; });
+  [["t", 0, -.58, "#3fbf9a"], ["o", .58, 0, "#e0564f"], ["x", 0, .58, "#6f8fe6"], ["q", -.58, 0, "#dd86ba"]].forEach(([f, x, z, c]) => { k.tubo(g, .32, .2, tecla, 2.75 + x, 1.12, -.35 + z, null, .32, .07); simbolo(k, g, f, k.liso(c, .4), 2.75 + x, 1.322, -.35 + z, .16); });
+  [-1.28, 1.28].forEach((x) => alavanca(k, g, x, 1.12, .82, corpo, { r: .55, topo: "#26262c" })); k.encostar(g, 8.2, 5, 0, .8);
+}
+
+// Xbox One: preto, com o botão do meio aceso.
+export function xone(k, g, { cor = "#1b1b1f", luzCor = "#f2f6ff" } = {}) {
+  const corpo = k.plastico(cor, .5), tecla = k.plastico("#2c2c32", .36), brilho = k.liso("#101013", .12);
+  const s = curvas([-1.9, 1.95], [-.9, 1.7, .9, 1.7, 1.9, 1.95], [3.4, 2.1, 4.05, 1.1, 4.25, -.5], [4.5, -2.5, 3.8, -3.5, 3, -2.8], [2.3, -2, 1.8, -1.35, .9, -1.3], [.3, -1.28, -.3, -1.28, -.9, -1.3], [-1.8, -1.35, -2.3, -2, -3, -2.8], [-3.8, -3.5, -4.5, -2.5, -4.25, -.5], [-4.05, 1.1, -3.4, 2.1, -1.9, 1.95]);
+  k.laje(g, s, 1.12, corpo, 0, 0, 0, null, .44, 8); [-1, 1].forEach((l) => { k.caixa(g, 1.9, .34, .5, brilho, l * 2.45, .6, -1.84, null, .16); k.caixa(g, 1, .5, .8, tecla, l * 2.6, .16, -1.98, null, .2).rotation.x = -.3; }); k.laje(g, redondo(1.5, 1.1, .3, 0, -1.15), .06, brilho, 0, 1.08, 0, null, .025);
+  alavanca(k, g, -2.45, 1.08, -.72, corpo, { r: .55, topo: "#26262b" }); alavanca(k, g, 1.2, 1.08, .74, corpo, { r: .55, topo: "#26262b" }); cruz(k, g, tecla, -1.2, 1.08, .74, 1.34); k.tubo(g, .82, .05, corpo, -1.2, 1.06, .74, null, .86, .03);
+  [[0, -1, "#e8b21c", "Y"], [1, 0, "#e0463a", "B"], [0, 1, "#5fc04a", "A"], [-1, 0, "#4a86e8", "X"]].forEach(([x, z, c, l]) => { k.tubo(g, .29, .22, k.liso("#141417", .12), 2.55 + x * .56, 1.08, -.64 + z * .56, null, .29, .09); k.letreiro(g, l, .32, c, 2.55 + x * .56, 1.302, -.64 + z * .56, { peso: 800 }); });
+  k.tubo(g, .36, .08, k.luz(luzCor, .9), 0, 1.12, -1.15, null, .36, .04); [-1, 1].forEach((l) => k.letreiro(g, "|", .4, "#1b1b1f", 0, 1.202, -1.15, { peso: 800 }).rotation.set(-Math.PI / 2, 0, l * .7)); [-1, 1].forEach((l) => k.tubo(g, .13, .08, tecla, l * .46, 1.08, -.36, null, .13, .04)); k.encostar(g, 8.2, 5, 0, .4);
 }

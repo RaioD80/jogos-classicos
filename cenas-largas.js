@@ -123,6 +123,46 @@ function boliche(p) {
     ret("#ffffffe0", 6, 6, 100, 15); for (let i = 0; i < 10; i++) { ret(i % 2 ? "#dfe9f4" : "#cfdcec", 7 + i * 9.8, 7, 9, 13); if (i < 4) escrever(["9", "X", "7", "X"][i], Math.round(10 + i * 9.8), 11, i % 2 ? "#d8482a" : "#3f4a66"); } ret("#ff8a3c", 7 + 4 * 9.8, 18, 9, 2); contorno(numero(voa ? 132 : 102, 3), 112, 9, "#ffffff", 2);
   };
 }
+
+// Lago gelado no inverno: pai e filho remam, e uma serpente gigante olha do alto da névoa.
+function neve(p) {
+  const { g, ret, poli, bola, contorno } = p;
+  const pinheiro = (x, y, h, c1, c2) => { ret("#2a2430", x - 1, y - 5, 3, 6); for (let i = 0; i < 4; i++) { const w = h * (.42 - i * .085), b = y - 4 - i * h * .22; poli(c1, x - w, b, x, b - h * .36, x + w, b); poli(c2, x - w, b, x - w * .5, b - h * .16, x, b - h * .36, x + w * .34, b - h * .2, x, b - h * .12); } };
+  const traco = (cor, w, ...d) => { g.strokeStyle = cor; g.lineWidth = w; g.lineCap = "round"; g.beginPath(); g.moveTo(d[0], d[1]); g.bezierCurveTo(...d.slice(2)); g.stroke(); };
+  const homem = (x, y, r) => {
+    poli("#2b2220", x - 11, y, x - 13, y - 15, x - 8, y - 22, x + 7, y - 22, x + 12, y - 14, x + 10, y); poli("#6b4a36", x - 9, y - 1, x - 11, y - 14, x - 6, y - 20, x + 5, y - 20, x + 9, y - 13, x + 8, y - 1);
+    [[-11, -17], [-7, -21], [-2, -22], [3, -21], [8, -18]].forEach(([a, b], i) => bola(i % 2 ? "#b9ab98" : "#8f8272", x + a, y + b, 5, 4)); bola("#d9b494", x + 1, y - 28, 6.5, 7); poli("#4a2e20", x - 5, y - 27, x + 8, y - 27, x + 8, y - 20, x + 3, y - 14, x - 3, y - 18); ret("#2b1a14", x + 3, y - 30, 4, 2); ret("#8f6a4e", x - 5, y - 35, 11, 2);
+    // Machado nas costas
+    g.save(); g.translate(x - 9, y - 16); g.rotate(-.5); ret("#6a4a2e", -1, -14, 3, 24); poli("#c9d6e2", 2, -15, 11, -19, 12, -8, 2, -9); poli("#7fd8ff", 9, -17, 11, -18, 12, -9, 9, -9); g.restore();
+    g.strokeStyle = "#d9b494"; g.lineWidth = 5; g.lineCap = "round"; g.beginPath(); g.moveTo(x + 8, y - 15); g.lineTo(x + 17 + r * 3, y - 9 + r); g.stroke();
+  };
+  const menino = (x, y) => { poli("#2b2220", x - 6, y, x - 7, y - 11, x + 6, y - 11, x + 6, y); poli("#8a6a3e", x - 5, y - 1, x - 5, y - 10, x + 5, y - 10, x + 5, y - 1); ret("#c23a2e", x - 6, y - 12, 12, 3); bola("#e6c3a2", x + 1, y - 17, 4.6, 5); bola("#5a3a26", x, y - 20, 5, 3.4); ret("#1d1410", x + 3, y - 17, 1, 2); g.strokeStyle = "#5a3a22"; g.lineWidth = 1.6; g.beginPath(); g.arc(x - 9, y - 11, 10, -1.2, 1.4); g.stroke(); };
+  return (t, { controle, personagem, placar }) => {
+    faixas(p, ["#30435f", "#3f5776", "#547291", "#7393ad", "#9ab5c6", "#c3d6de", "#e0eaec"], 0, 84);
+    poli("#8ba6b9", 0, 84, 0, 52, 22, 34, 44, 54, 66, 28, 92, 58, 118, 44, 142, 62, 170, 36, 200, 58, 222, 40, 240, 52, 240, 84); [[22, 34], [66, 28], [170, 36], [222, 40]].forEach(([x, y]) => poli("#e6eff2", x - 9, y + 9, x, y, x + 10, y + 10, x + 3, y + 7, x - 2, y + 11)); poli("#a9c0ce", 0, 84, 0, 66, 40, 58, 80, 68, 120, 60, 160, 70, 200, 62, 240, 68, 240, 84);
+    // Serpente: o corpo sai do lago e a cabeça se curva para olhar
+    const b = Math.sin(t * .7) * 3, corpo = [200, 104, 232, 58, 214, 2 + b, 148, 16 + b];
+    traco("#1f3a48", 34, ...corpo); traco("#3a6675", 29, ...corpo); traco("#4f8494", 12, 192, 104, 222, 60, 204, 10 + b, 146, 18 + b); g.setLineDash([2, 7]); traco("#24485a", 25, ...corpo); g.setLineDash([]); traco("#8fc0c6", 5, 187, 104, 214, 62, 198, 18 + b, 146, 24 + b);
+    const cx = 134, cy = 26 + b * 1.4, abre = Math.max(0, Math.sin(t * .45)) * 4;
+    poli("#1f3a48", cx + 26, cy - 22, cx + 4, cy - 21, cx - 24, cy - 3, cx - 33, cy + 9, cx - 30, cy + 17, cx + 2, cy + 20, cx + 28, cy + 14); poli("#1f3a48", cx - 27, cy + 15 + abre, cx - 4, cy + 25 + abre, cx + 24, cy + 14, cx + 4, cy + 12); poli("#2f5665", cx - 24, cy + 15 + abre, cx - 4, cy + 22 + abre, cx + 20, cy + 13, cx + 4, cy + 12);
+    poli("#3f6f7f", cx + 24, cy - 20, cx + 4, cy - 19, cx - 22, cy - 2, cx - 31, cy + 9, cx - 28, cy + 15, cx + 2, cy + 17, cx + 26, cy + 12); poli("#6fa3ae", cx + 18, cy - 18, cx + 4, cy - 17, cx - 20, cy - 1, cx - 28, cy + 7, cx - 8, cy + 1, cx + 10, cy - 7);
+    for (let i = 0; i < 6; i++) poli("#e8f2ee", cx - 26 + i * 6, cy + 14, cx - 22 + i * 6, cy + 14.5, cx - 24 + i * 6, cy + 18.5); [[12, -19, 20, -35], [22, -18, 34, -32]].forEach(([x1, y1, x2, y2]) => poli("#24485a", cx + x1 - 4, cy + y1, cx + x2, cy + y2, cx + x1 + 5, cy + y1 + 2)); bola("#14242c", cx - 1, cy - 5, 5.4, 4.4); bola(Math.sin(t * 1.1) > -.93 ? "#ffd23f" : "#24485a", cx - 1, cy - 5, 4, 3.2); ret("#14242c", cx - 1.6, cy - 8, 1.6, 6); bola("#1f3a48", cx - 26, cy + 5, 2, 1.4);
+    // Névoa e lago
+    g.globalAlpha = .5; for (let i = 0; i < 6; i++) bola("#e6eff2", ciclo(i * 62 + t * 5, 340) - 50, 84 + (i % 2) * 5, 44, 6); g.globalAlpha = 1;
+    faixas(p, ["#9db9c7", "#7fa1b4", "#64899f", "#4c7089", "#3a5a74"], 88, 47); for (let i = 0; i < 26; i++) ret("#c9dbe3", ciclo(sorte(i) * 270 - t * (3 + i % 3 * 2), 270) - 20, 91 + sorte(i + 7) * 42, 5 + sorte(i + 3) * 12, 1); g.globalAlpha = .4; poli("#1f3a48", 176, 92, 214, 92, 204, 112, 186, 112); g.globalAlpha = 1; for (let i = 0; i < 3; i++) { g.strokeStyle = "#dfeaee"; g.lineWidth = 1; g.beginPath(); g.ellipse(200, 100, 18 + i * 8 + ciclo(t * 4, 8), 3 + i * 1.6, 0, 0, 7); g.stroke(); }
+    for (let i = 0; i < 5; i++) { const x = ciclo(i * 61 - t * 6, 310) - 40, y = 96 + (i * 17) % 32; poli("#dfeaee", x, y, x + 8, y - 3, x + 24, y - 2, x + 28, y + 2, x + 6, y + 3); poli("#8fb0c0", x + 6, y + 3, x + 28, y + 2, x + 24, y + 5, x + 8, y + 5); }
+    // Canoa
+    if (personagem) {
+      const rema = controle ? Math.sin(t * 2.4) : 0, x = 60 + Math.sin(t * .3) * 10, y = 113 + Math.sin(t * 1.3) * 1.2; menino(x - 22, y); homem(x + 6, y + 1, rema);
+      g.strokeStyle = "#4a3220"; g.lineWidth = 2.6; g.beginPath(); g.moveTo(x + 18 + rema * 4, y - 20); g.lineTo(x + 28 - rema * 9, y + 13); g.stroke(); bola("#6b4a2e", x + 28 - rema * 9, y + 12, 3, 5);
+      poli("#1d1512", x - 48, y - 9, x - 38, y - 3, x + 40, y - 3, x + 52, y - 11, x + 44, y + 7, x + 32, y + 11, x - 30, y + 11, x - 41, y + 6); poli("#7a5233", x - 45, y - 6, x - 37, y - 1, x + 41, y - 1, x + 49, y - 8, x + 42, y + 6, x + 31, y + 9, x - 29, y + 9, x - 39, y + 5); poli("#9c6d44", x - 44, y - 5, x - 37, y - 1, x + 41, y - 1, x + 48, y - 7, x + 45, y, x + 38, y + 2, x - 36, y + 2); [-24, -8, 8, 24].forEach((a) => ret("#5a3a22", x + a, y - 1, 2, 10)); ret("#dfeaee", x - 44, y + 11, 84, 1); ret("#dfeaee", x + 38 + rema * 3, y + 9, 14, 1);
+    }
+    pinheiro(12, 136, 66, "#23394a", "#e6eff2"); pinheiro(226, 137, 54, "#23394a", "#e6eff2"); pinheiro(-2, 134, 44, "#1b2d3c", "#c9dbe3"); ret("#eef4f5", 0, 131, 34, 4); ret("#eef4f5", 206, 132, 34, 3);
+    for (let i = 0; i < 70; i++) { const v = 9 + (i % 4) * 5; ret("#ffffff", ciclo(sorte(i) * L + Math.sin(t * .8 + i) * 7 - t * 4, L), ciclo(sorte(i + 80) * A + t * v, A), i % 5 ? 1 : 2, i % 5 ? 1 : 2); }
+    if (!placar) return;
+    ret("#14101acc", 124, 122, 80, 8); ret("#2f7a3f", 126, 124, 76, 4); ret("#5fd05a", 126, 124, 60 + Math.sin(t * .5) * 5, 4); ret("#b6f0a0", 126, 124, 58, 1); ret("#14101acc", 124, 115, 52, 5); ret("#c8342a", 125, 116, 32, 3); contorno("N", 118, 6, "#ffffff"); [-40, -26, -13, 13, 26, 40].forEach((a) => ret("#ffffffaa", 119.5 + a, 8, 1, a % 13 ? 3 : 4));
+  };
+}
 const mais = (a, b, v) => a + (b - a) * v;
 
-export const LARGAS = { trincheira, cidadeverde, boliche };
+export const LARGAS = { trincheira, cidadeverde, boliche, neve };

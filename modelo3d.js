@@ -361,7 +361,7 @@ export async function criarModelo(canvas, { montar, comodo }, { tv, aoTocar, aoE
     destaque = peca; tingido = !!tinta;
     const donas = camadas.filter((c) => { let tem = false; c.g.traverse((m) => { tem ||= !!peca && m.userData.peca === peca; }); return tem; });
     alvos.forEach((m) => { m.visible = !tira || m.userData.peca !== tira; });
-    teto = donas.length ? Math.max(...donas.map((c) => c.y + c.sobe)) : Infinity;
+    teto = donas.some((c) => !c.solta) ? Math.max(...donas.map((c) => c.y + c.sobe)) : Infinity;
     kit.materiais().forEach((m) => {
       const { cor, brilho: emite, forca } = m.userData, dela = m.userData.peca === peca, some = !!peca && !dela;
       // As outras peças escurecem para a escolhida aparecer.
