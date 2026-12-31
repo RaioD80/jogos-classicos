@@ -61,10 +61,10 @@ const DUPLAS = new Map([
 // arquivo: nome usado em oficinas/ (o modelo), imagens/dentro- (a foto) e imagens/cartoes/ (as figuras do console e da placa).
 // ano: lançamento do primeiro modelo. versoes: os outros modelos, [arquivo, nome, ano], que aparecem como botões na página do jogo.
 const CONSOLES = new Map([
-  ["Atari 2600", { arquivo: "atari", falha: "os contatos do cartucho, sujos ou oxidados." }],
+  ["Atari 2600", { arquivo: "atari", ano: 1980, versoes: [["atari6", "Atari de seis chaves", 1977], ["atarivader", "Atari 2600 preto", 1982], ["atarijr", "Atari 2600 Jr.", 1986]], falha: "os contatos do cartucho, sujos ou oxidados." }],
   ["Nintendo (NES)", { arquivo: "nes", ano: 1985, versoes: [["famicom", "Famicom", 1983], ["nes2", "NES 2", 1993], ["famicomav", "Famicom AV", 1993]], falha: "o conector de 72 contatos, que fazia a tela piscar sem parar." }],
   ["Super Nintendo", { arquivo: "snes", ano: 1991, versoes: [["sfc", "Super Famicom", 1990], ["snesjr", "Super Nintendo Jr.", 1997], ["sfcjr", "Super Famicom Jr.", 1998]], falha: "o plástico cinza, que ficava amarelo com o tempo." }],
-  ["Mega Drive", { arquivo: "mega", falha: "o botão de volume do fone, que chiava de tanta poeira." }],
+  ["Mega Drive", { arquivo: "mega", ano: 1988, versoes: [["mega2", "Mega Drive 2", 1993], ["nomad", "Sega Nomad", 1995], ["genesis3", "Genesis 3", 1998]], falha: "o botão de volume do fone, que chiava de tanta poeira." }],
   ["PlayStation", { arquivo: "ps1", ano: 1994, versoes: [["psone", "PS one", 2000]], falha: "o trilho do leitor, que gastava. Muita gente virava o console de ponta-cabeça para o jogo rodar." }],
   ["Nintendo 64", { arquivo: "n64", ano: 1996, versoes: [["n64uva", "Nintendo 64 Uva", 2000], ["n64tangerina", "Nintendo 64 Tangerina", 2000], ["n64cereja", "Nintendo 64 Cereja", 2000]], falha: "a alavanca do controle, que ficava mole de tanto jogar." }],
   ["PlayStation 2", { arquivo: "ps2", ano: 2000, versoes: [["ps2slim", "PlayStation 2 Slim", 2004]], falha: "a lente do leitor, que parava de reconhecer os discos." }],

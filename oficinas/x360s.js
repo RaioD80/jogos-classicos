@@ -9,8 +9,8 @@ const LARG = 9.6, PROF = 9.4, F = PROF / 2, B = .6, T = 2.07; // B: altura da ba
 export const XL = -1.75, XV = 2.85, ZV = -1.5; // XL: centro do leitor. XV e ZV: centro da ventoinha, que fica em cima do chip.
 
 export const controlePreto = (k, g) => CONTROLES.x360(k, g, { preto: true });
-/** Preto brilhante. Reflete menos o cômodo, senão a luz da janela deixa a tampa azul. */
-export const pretoBrilhante = ({ liso }) => Object.assign(liso("#0c0c10", .11), { envMapIntensity: .24 });
+/** Preto brilhante. Reflete menos de lado, senão a luz da janela deixa a tampa azul. */
+export const pretoBrilhante = ({ liso }, aspero = .12) => Object.assign(liso("#161311", aspero), { metalness: .8, onBeforeCompile: (s) => { s.fragmentShader = s.fragmentShader.replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\nmaterial.specularF90 = .22;"); } });
 
 // Vista de frente: as pontas são altas e o meio afina em quinas retas.
 function ampulheta(w, y0, y1, funda) {
