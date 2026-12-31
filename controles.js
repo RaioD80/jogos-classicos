@@ -84,3 +84,21 @@ export function n64(k, g, { cor = "#9a989f", escuro = "#6c6a72", peca = null } =
   [[0, -.52, "▴"], [.52, 0, "▸"], [0, .52, "▾"], [-.52, 0, "◂"]].forEach(([x, dz, seta]) => botao(3.15 + x, dz - .45, .25, "#d9a012", seta, .3));
   k.letreiro(g, "START", .17, "#4c4a52", 0, 1.056, -1.2, { espaco: 2 });
 }
+
+// GameCube: o botão A grande no meio dos outros, a alavanca de ponta amarela e os botões curvos em volta.
+export function gc(k, g, { cor = "#574c9e" } = {}) {
+  const corpo = k.plastico(cor, .46), cinza = k.plastico("#a9a8b4", .4), claro = k.plastico("#c9c8d2", .4), vao = k.liso("#0c0b14", .9);
+  const s = curvas([-2.2, 1.6], [-1, 1.45, 1, 1.45, 2.2, 1.6], [3.9, 1.9, 4.6, .7, 4.4, -1.1], [4.35, -3.4, 3.2, -4, 2.6, -2.5], [2.2, -1.7, 1.9, -2.1, 1.2, -1.95], [.6, -1.5, -.6, -1.5, -1.2, -1.95], [-1.9, -2.1, -2.2, -1.7, -2.6, -2.5], [-3.2, -4, -4.35, -3.4, -4.4, -1.1], [-4.6, .7, -3.9, 1.9, -2.2, 1.6]);
+  k.laje(g, s, 1.15, corpo, 0, .02, 0, null, .42, 8);
+  // Gatilhos e o botão Z
+  [-1, 1].forEach((l) => { const t = k.caixa(g, 1.9, .62, .8, cinza, l * 2.7, .42, -1.72, null, .24); t.rotation.y = -l * .12; }); k.caixa(g, 1.5, .24, .34, k.plastico("#3b3f8c", .4), 2.65, 1, -1.5, null, .1);
+  // Alavanca com a moldura de oito lados e a menor, amarela
+  const oito = (r) => { const f = new Shape(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + Math.PI / 8; i ? f.lineTo(Math.cos(a) * r, Math.sin(a) * r) : f.moveTo(Math.cos(a) * r, Math.sin(a) * r); } return f; };
+  const vara = (x, z, r, m, topo) => { k.tubo(g, r + .52, .12, corpo, x, 1.1, z, null, r + .6, .06); k.laje(g, comFuros(circulo(r + .42), oito(r + .1)), .07, corpo, x, 1.2, z, null, .02); k.tubo(g, r + .1, .015, vao, x, 1.215, z); k.tubo(g, .19, .5, m, x, 1.2, z); k.tubo(g, r, .2, m, x, 1.6, z, null, r - .08, .09); [.78, .5].forEach((e) => k.laje(g, comFuros(circulo(r * e), circulo(r * e - .07)), .03, topo, x, 1.79, z, null, .01)); };
+  vara(-2.45, -.4, .62, claro, cinza); vara(1.35, 1.1, .46, k.plastico("#e8b81f", .35, .03), k.plastico("#c99a12", .4)); k.letreiro(g, "C", .26, "#6b4d08", 1.35, 1.81, 1.1, { peso: 800 });
+  k.tubo(g, .74, .1, corpo, -1.35, 1.1, 1.1, null, .8, .05); cruz(k, g, claro, -1.35, 1.16, 1.1, .96, .17);
+  // A verde no meio, B vermelho e os dois curvos
+  k.tubo(g, .58, .26, k.plastico("#1fa58a", .26, .03), 2.45, 1.12, -.35, null, .58, .1); k.letreiro(g, "A", .5, "#d6fff3", 2.45, 1.385, -.35, { peso: 800 }); k.tubo(g, .31, .22, k.plastico("#d3303a", .26, .03), 1.62, 1.12, .12, null, .31, .09); k.letreiro(g, "B", .3, "#ffe1e1", 1.62, 1.345, .12, { peso: 800 });
+  const curvo = (de, ate) => { const f = new Shape(); f.absarc(0, 0, 1.08, de, ate, false); f.absarc(0, 0, .74, ate, de, true); return f; }; [[-.42, .62, "X", .1], [.95, 1.98, "Y", 1.46]].forEach(([a, b, l, m]) => { k.laje(g, curvo(a, b), .24, cinza, 2.45, 1.12, -.35, null, .08, 4); k.letreiro(g, l, .26, "#4a4956", 2.45 + Math.cos(m) * .91, 1.365, -.35 - Math.sin(m) * .91, { peso: 800 }); });
+  k.tubo(g, .17, .1, claro, 0, 1.15, -.25, null, .17, .04); k.letreiro(g, "START", .15, "#d9d5f2", 0, 1.178, -.62, { espaco: 2 }); k.letreiro(g, "GAMECUBE", .22, "#d9d5f2", 0, 1.178, .28, { peso: 800, espaco: 1 }); k.tubo(g, .2, .6, k.plastico("#3a3470", .5), 0, .5, -1.4).rotation.x = -Math.PI / 2; k.encostar(g, 8.6, 5, 0, .4);
+}

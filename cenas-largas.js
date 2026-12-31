@@ -391,6 +391,55 @@ function kart(p) {
   };
 }
 
+// Batalha de tinta na praça: quem pintar mais chão da cor do seu time ganha.
+function tinta({ g, ret, bola, poli, misturar, contorno }) {
+  const LARANJA = ["#ff8a1f", "#ffc05a", "#d95f0c"], AZUL = ["#3a55f0", "#8fa4ff", "#2233b0"];
+  // Mancha de tinta no chão, com pingos em volta. v: 0 ainda não caiu e 1 inteira.
+  const mancha = ([cor, claro, escuro], x, y, r, v, n) => {
+    if (v <= 0) return; const e = Math.min(1, v) * (1 + Math.max(0, .25 - Math.abs(v - .8)) * .6), k = r * e;
+    for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + sorte(n) * 3, d = k * (.8 + sorte(n + i) * .55); bola(escuro, x + Math.cos(a) * d, y + Math.sin(a) * d * .42 + 1.5, k * (.2 + sorte(n + i * 3) * .16), k * .13); }
+    bola(escuro, x, y + 1.5, k, k * .44); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + sorte(n) * 3, d = k * (.8 + sorte(n + i) * .55); bola(cor, x + Math.cos(a) * d, y + Math.sin(a) * d * .42, k * (.2 + sorte(n + i * 3) * .16), k * .13); } bola(cor, x, y, k, k * .44); bola(claro, x - k * .3, y - k * .16, k * .34, k * .08); bola(claro, x + k * .34, y + k * .06, k * .12, k * .04);
+  };
+  // Tinta que escorre na parede
+  const parede = ([cor, claro], x, y, w, h, n) => { for (let i = 0; i < w / 6; i++) { const d = h * (.35 + sorte(n + i) * .75); ret(cor, x + i * 6, y, 7, d); bola(cor, x + i * 6 + 3, y + d, 3.4, 3); if (i % 2) ret(claro, x + i * 6 + 1, y + 2, 1.5, d * .5); } bola(cor, x + w / 2, y + 2, w * .6, 7); };
+  // Jogador de óculos e topete de tinta. l: lado para onde olha. tam: tamanho.
+  const crianca = (x, y, e, l, [cor, claro, escuro], t, corre, atira) => {
+    const s = corre ? Math.sin(t * 10) : 0, sobe = Math.abs(s) * 1.6, q = (c, u, v, w, h) => { const a = l > 0 ? x + u * e : x - (u + w) * e; ret(c, a, y + (v - (v < -15 ? sobe : 0)) * e, Math.max(1, w * e), Math.max(1, h * e)); }, p = (c, ...n) => poli(c, ...n.map((v, i) => (i % 2 ? y + (v - sobe) * e : x + v * e * l))), b = (c, u, v, a, h) => bola(c, x + u * e * l, y + (v - sobe) * e, a * e, h * e), K = "#1c1a34";
+    g.globalAlpha = .28; bola("#20183a", x, y + 1, 12 * e, 3 * e); g.globalAlpha = 1;
+    [[-6 + s * 4, -s], [2 - s * 4, s]].forEach(([u, v]) => { const up = Math.max(0, v) * 3; q(K, u - 1, -15, 7, 14 - up); q("#ffd9b0", u, -14, 5, 7 - up); q("#ffffff", u, -8 - up, 5, 3); q(K, u - 1, -6 - up, 9, 6); q(cor, u, -5 - up, 7, 4); q("#ffffff", u, -2 - up, 7, 1); });
+    q(K, -8, -31, 16, 17); q("#fdf7ea", -7, -30, 14, 11); q(cor, -7, -25, 14, 3); q(K, -7, -19, 14, 5); q("#33305c", -7, -19, 14, 4);
+    // Tanque de tinta nas costas
+    q(K, -14, -33, 8, 15); q("#d9eef6", -13, -32, 6, 13); q(cor, -13, -27, 6, 8); q(claro, -12, -26, 1, 6);
+    b(K, 0, -40, 12, 11); b("#ffe0ba", 1, -39, 10.5, 9.6); p(K, -13, -39, -11, -50, -2, -56, 9, -53, 13, -44, 11, -43, 4, -47, -5, -45, -9, -34, -18, -22, -21, -26); p(cor, -12, -40, -10, -49, -2, -54.5, 8, -52, 11.5, -45, 4, -49, -6, -47, -10, -36, -17, -24, -19, -27); p(claro, -9, -48, -2, -53, 5, -52, -2, -50.5, -8, -45); p(K, 9, -50, 17, -40, 17, -30, 12, -27, 10, -34, 8, -42); p(cor, 10, -48, 15.5, -39.5, 15.5, -31, 12.6, -29, 11, -36, 9, -43);
+    q(K, -3, -44, 14, 8); q("#ffffff", -2, -43, 5, 6); q("#ffffff", 5, -43, 5, 6); q(K, 0, -42, 2.6, 4.4); q(K, 6.6, -42, 2.6, 4.4); q("#ffffff", .4, -41.6, 1, 1.4); q("#ffffff", 7, -41.6, 1, 1.4); q("#c8503c", 3, -34, 5, 1.6); q("#ff9d8a", -3, -35, 3, 1.6);
+    // Lançador de tinta
+    const c = atira ? Math.sin(t * 30) * .7 : 0; q(K, 4, -29, 12, 6); q("#ffd9b0", 5, -28, 10, 4); q(K, 13 - c, -33, 20, 9); q("#e6ebf2", 14 - c, -32, 13, 7); q(cor, 14 - c, -29, 13, 2); q(K, 17 - c, -40, 9, 8); q(claro, 18 - c, -39, 7, 6); q(cor, 18 - c, -36, 7, 3); q("#5a5f7a", 27 - c, -31, 5, 5); q(K, 17 - c, -25, 5, 6);
+  };
+  const gota = ([cor, claro], x, y) => { bola("#1c1a34", x, y + 1, 5, 5); poli("#1c1a34", x - 5, y, x, y - 8, x + 5, y); bola(cor, x, y + 1, 3.8, 3.8); poli(cor, x - 3.6, y, x, y - 6, x + 3.6, y); bola(claro, x - 1.4, y, 1.2, 1.6); };
+  return (t, { controle, personagem, placar }) => {
+    const f = controle ? t % 12 : 4, anda = controle ? t * 10 : 0, H = 66;
+    for (let i = 0; i < 11; i++) ret(misturar("#28b4e8", "#d2f4ee", i / 10), 0, i * 6, 240, 6); bola("#fff6c8", 40, 20, 15, 15); bola("#ffffff", 40, 20, 11, 11);
+    for (let i = 0; i < 4; i++) { const a = ((i * 78 - anda * .12) % 312 + 312) % 312 - 40, b = 14 + (i % 3) * 9; bola("#ffffff", a, b, 17, 4); bola("#ffffff", a + 5, b - 4, 9, 6); }
+    // Prédios da praça, com janelas, toldos e grafites próprios
+    [[-6, 40, 44, "#f4b8c6", "#d98aa2"], [36, 26, 38, "#8fd6c9", "#5faea2"], [72, 48, 46, "#f7dc8a", "#d6b255"], [118, 34, 34, "#b9a6ea", "#8d76c9"], [150, 44, 50, "#9fd0f2", "#6ea6d2"], [196, 24, 48, "#f6a98a", "#d57f5e"]].forEach(([x, y, w, cor, somb], n) => { const topo = 62 - y; ret("#2a2450", x - 1, topo - 1, w + 2, y + 6); ret(cor, x, topo, w, y + 5); ret(somb, x + w - 6, topo, 6, y + 5); ret("#ffffff", x, topo, w, 2); for (let j = 0; j < Math.floor(y / 11); j++) for (let i = 0; i < Math.floor((w - 8) / 10); i++) { ret("#2a2450", x + 4 + i * 10, topo + 6 + j * 11, 6, 7); ret(sorte(i + j * 5 + n * 11) > .5 ? "#fff3b0" : "#6fc4e8", x + 5 + i * 10, topo + 7 + j * 11, 4, 5); } });
+    ret("#2a2450", 80, 0, 2, 16); ret("#2a2450", 72, 14, 46, 1); ["#ff8a1f", "#3a55f0", "#ffd23f", "#e8467c", "#2fc48a", "#ff8a1f", "#3a55f0"].forEach((c, i) => poli(c, 74 + i * 6.4, 15, 79 + i * 6.4, 15, 76.5 + i * 6.4, 21 + Math.sin(t * 3 + i) * .8));
+    // Chão de ladrilhos claros, rampa e muros
+    for (let i = 0; i < 12; i++) ret(misturar("#cfd3e2", "#eef0f6", i / 11), 0, H + i * 6, 240, 6); g.strokeStyle = "#b3b8cc"; g.lineWidth = 1; for (let i = -9; i < 10; i++) { g.beginPath(); g.moveTo(120 + i * 9, H); g.lineTo(120 + i * 46, 135); g.stroke(); } [72, 81, 94, 112].forEach((y) => ret("#b3b8cc", 0, y, 240, 1));
+    ret("#2a2450", 0, H - 9, 60, 14); ret("#e9ecf4", 0, H - 8, 59, 12); ret("#b9bfd2", 0, H + 1, 59, 3); parede(LARANJA, 6, H - 8, 34, 9, 3); ret("#2a2450", 184, H - 12, 60, 18); ret("#e9ecf4", 185, H - 11, 60, 16); ret("#b9bfd2", 185, H + 2, 60, 3); parede(AZUL, 196, H - 11, 38, 13, 8);
+    poli("#2a2450", 92, H + 5, 100, H - 9, 134, H - 9, 142, H + 5); poli("#ffd23f", 94, H + 4, 101, H - 8, 133, H - 8, 140, H + 4); poli("#fff0a8", 101, H - 8, 133, H - 8, 134, H - 6, 100, H - 6);
+    [[212, 76, 22, 0], [190, 90, 17, 1], [228, 104, 24, 2], [172, 74, 12, 4]].forEach(([x, y, r, n]) => mancha(AZUL, x, y, r, 1, n + 20)); [[30, 80, 20, 1], [58, 96, 26, 2], [16, 116, 28, 3], [96, 118, 30, 4], [150, 126, 32, 5], [84, 78, 13, 6]].forEach(([x, y, r, n]) => mancha(LARANJA, x, y, r, 1, n));
+    // A tinta nova cai aos poucos no chão à frente de quem atira
+    [[122, 96, 17], [104, 88, 13], [146, 88, 13], [128, 79, 10], [168, 100, 16]].forEach(([x, y, r], i) => mancha(LARANJA, x, y, r, (f - 1.2 - i * 1.5) * 2.4, i + 40)); mancha(AZUL, 188, 110, 15, (f - 8.6) * 2.4, 61);
+    if (!personagem) return;
+    const fx = 196 + Math.sin(t * .8) * 9; crianca(fx, 84, .62, -1, AZUL, t + 1, controle, false); for (let i = 0; i < 5; i++) { const v = (t * 1.6 + i / 5) % 1; bola(AZUL[0], fx - 16 - v * 26, 66 - Math.sin(v * 2.6) * 7 + v * 14, 1.8, 1.8); }
+    const jato = controle && (f % 1.5) < 1.15, X = 140 + (controle ? Math.sin(t * .6) * 4 : 0), alvo = [[122, 96], [104, 88], [146, 88], [128, 79], [168, 100]][Math.min(4, Math.max(0, Math.floor((f - .9) / 1.5)))], l = alvo[0] > X ? 1 : -1;
+    if (jato) for (let i = 0; i < 9; i++) { const v = (t * 2.4 + i / 9) % 1, bx = X + l * 40, by = 82, px = bx + (alvo[0] + l * 6 - bx) * v, py = by + (alvo[1] - by) * v * v - Math.sin(v * 3.1) * 6; bola(LARANJA[2], px, py + .6, 3 - v, 3 - v); bola(LARANJA[0], px, py, 2.6 - v, 2.6 - v); bola(LARANJA[1], px - .6, py - .8, 1, 1); }
+    crianca(X, 124, 1.18, l, LARANJA, t, controle && f % 3 > 1.6, jato);
+    if (!placar) return;
+    [0, 1, 2, 3].forEach((i) => { gota(LARANJA, 58 + i * 13, 12); gota(AZUL, 143 + i * 13, 12); }); poli("#1c1a34", 103, 3, 137, 3, 133, 20, 107, 20); const resta = 92 - Math.floor(t) % 90; contorno(Math.floor(resta / 60) + ":" + String(resta % 60).padStart(2, "0"), 105, 7, "#ffffff", 2); contorno(String(742 + Math.floor(t * 6)) + "P", 208, 8, "#ffc05a", 2);
+  };
+}
+
 const mais = (a, b, v) => a + (b - a) * v;
 
-export const LARGAS = { trincheira, cidadeverde, boliche, neve, mar, ilha, arvoredourada, estrada, kart };
+export const LARGAS = { trincheira, cidadeverde, boliche, neve, mar, ilha, arvoredourada, estrada, kart, tinta };

@@ -278,7 +278,100 @@ function corrida({ g, ret, bola, poli }) {
   return (t, estado) => { metade(0, 0, t, estado); metade(62, 1, t, estado); ret("#12101c", 0, 58, L, 4); };
 }
 
-export const CENAS = { rio, ovo, blocos, looping, reator, campo, praia, corrida };
+// Vila à noite: os moradores chegam com tocha e forcado, e a mira vermelha procura o próximo.
+function vila({ g, ret, bola, poli, misturar }) {
+  const PELE = "#c08c62";
+  // Morador visto de frente. e: tamanho. tomba: 0 em pé e 1 caindo para trás com o tiro.
+  const morador = (a, b, e, passo, roupa, escuro, arma, tomba, t) => {
+    const q = (c, u, v, w, h) => ret(c, a + u * e + (v < -12 ? tomba * -3 : 0), b + v * e, Math.max(1, w * e), Math.max(1, h * e)), s = Math.sin(passo) > 0 ? 1 : 0;
+    g.globalAlpha = .45; bola("#050a10", a, b + 1, 9 * e, 2 * e); g.globalAlpha = 1;
+    q("#14100f", -6, -13, 12, 11); q("#3a2f2a", -5, -13, 4, 13 - s * 2); q("#2c2421", 1, -13, 4, 11 + s * 2); q("#14100f", -5, -2 - s * 2, 4, 2); q("#14100f", 1, -2 - (1 - s) * 2, 4, 2);
+    q("#14100f", -8, -28, 16, 16); q(roupa, -6, -27, 12, 14); q(escuro, -7, -27, 4, 15); q(escuro, 3, -27, 4, 15); q("#d8c8a4", -2, -27, 4, 7);
+    q("#14100f", -5, -38, 10, 11); q(PELE, -4, -36, 8, 8); q("#8a5c3e", -4, -30, 8, 2); q("#ff5a2e", -3, -34, 2, 1); q("#ff5a2e", 1, -34, 2, 1); q("#2a1f1a", -6, -38, 12, 2); q("#4a382c", -4, -42, 8, 4);
+    if (arma === "tocha") {
+      q(escuro, 6, -34, 4, 10); q(PELE, 7, -37, 3, 4); q("#6b4a2a", 8, -50, 2, 16); const f = Math.sin(t * 9 + a); g.globalAlpha = .2; bola("#ff9a3a", a + 9 * e, b - 54 * e, 13 * e, 13 * e); g.globalAlpha = 1;
+      bola("#e8541e", a + 9 * e, b - 54 * e, 4 * e, (6 + f) * e); bola("#ffb03a", a + 9 * e, b - 53 * e, 2.6 * e, (4 + f) * e); bola("#fff0b0", a + 9 * e, b - 52 * e, 1.3 * e, 2.2 * e);
+    } else {
+      q(escuro, 6, -26, 4, 9); q(PELE, 7, -19, 3, 3); q("#8a6a42", 8, -48, 2, 42); q("#aab0ba", 4, -49, 10, 2); [4, 8.5, 13].forEach((u) => q("#d9dee6", u, -56, 1, 7));
+    }
+  };
+  const casa = (a, b, w, h, acesa) => {
+    ret("#0d141c", a - 2, b - h - 1, w + 4, h + 1); ret("#3a3a3e", a, b - h, w, h); for (let i = 0; i < 16; i++) ret(i % 3 ? "#454548" : "#2f3034", a + sorte(i + a) * (w - 5), b - h + sorte(i * 3 + a) * (h - 3), 5, 2);
+    poli("#0d141c", a - 7, b - h, a + w / 2, b - h - 18, a + w + 7, b - h); poli("#4a3230", a - 4, b - h - 1, a + w / 2, b - h - 15, a + w + 4, b - h - 1); poli("#5e403a", a - 4, b - h - 1, a + w / 2, b - h - 15, a + w / 2, b - h - 1);
+    acesa.forEach(([u, v]) => { ret("#0d141c", a + u - 1, b - v - 1, 8, 9); ret("#ffb84a", a + u, b - v, 6, 7); ret("#ffe39a", a + u, b - v, 6, 2); ret("#5a3a1c", a + u + 2.5, b - v, 1, 7); ret("#5a3a1c", a + u, b - v + 3, 6, 1); });
+  };
+  const seca = (a, b, h, l) => { g.strokeStyle = "#0b1118"; g.lineCap = "round"; [[0, 0, l * 3, -h, 3], [l * 1.6, -h * .55, l * 14, -h * .86, 2], [l * 2.4, -h * .7, -l * 9, -h * 1.02, 2], [l * 2.6, -h * .84, l * 9, -h * 1.2, 1.4], [l * 9, -h * .76, l * 13, -h * 1.02, 1], [-l * 4, -h * .9, -l * 8, -h * .8, 1]].forEach(([x1, y1, x2, y2, w]) => { g.lineWidth = w; g.beginPath(); g.moveTo(a + x1, b + y1); g.lineTo(a + x2, b + y2); g.stroke(); }); };
+  return (t, { controle, personagem }) => {
+    const f = ciclo(t, 6), atira = controle && f > 3.2, tiro = atira && f < 3.36, cai = atira ? Math.min(1, (f - 3.2) * 3) * Math.max(0, 1 - (f - 4.4)) : 0;
+    for (let i = 0; i < 12; i++) ret(misturar("#0c1a2c", "#3d5a68", i / 11), 0, i * 6, L, 6);
+    g.globalAlpha = .18; bola("#dff0e4", 122, 22, 21, 21); g.globalAlpha = 1; bola("#e9f0d4", 122, 22, 13, 13); bola("#cbd6b8", 118, 19, 3, 3); bola("#cbd6b8", 126, 26, 4, 3); bola("#d5dfc2", 124, 16, 2, 2);
+    for (let i = 0; i < 5; i++) { g.globalAlpha = .5; bola("#22394a", ciclo(i * 44 + t * 2.4, 220) - 30, 18 + (i % 3) * 11, 24, 3); } g.globalAlpha = 1;
+    // Morros, igreja com o sino e casas
+    poli("#16262f", 0, 74, 0, 50, 24, 42, 54, 54, 84, 46, 120, 56, 160, 44, 160, 74); ret("#0d141c", 137, 28, 14, 46); poli("#0d141c", 134, 29, 144, 10, 154, 29); ret("#39505a", 141, 33, 6, 9); bola("#d9a63a", 144, 38 + Math.sin(t * 1.6) * .6, 2, 2.6); ret("#0d141c", 143.5, 5, 1, 7); ret("#0d141c", 142, 7, 4, 1);
+    seca(74, 74, 40, 1); seca(4, 74, 46, 1); casa(14, 76, 32, 22, [[5, 17], [20, 17]]); casa(92, 75, 30, 19, [[11, 14]]);
+    // Chão, caminho e cerca
+    ret("#2b2d28", 0, 73, L, 47); for (let i = 0; i < 5; i++) ret(misturar("#3a3a30", "#1d2220", i / 4), 0, 74 + i * 10, L, 10); poli("#5a4c3a", 64, 74, 82, 74, 140, 120, 22, 120); poli("#6b5a44", 70, 74, 78, 74, 108, 120, 52, 120);
+    for (let i = 0; i < 40; i++) { const v = sorte(i + 40), b = 78 + v * 40; ret(i % 3 ? "#1b2320" : "#7a6850", sorte(i) * L, b, 2 + v * 3, 1); } for (let i = 0; i < 6; i++) { ret("#0d141c", 122 + i * 7, 68, 3, 13); ret("#5a4634", 123 + i * 7, 68, 1, 12); } ret("#0d141c", 120, 71, 40, 2); ret("#0d141c", 120, 76, 40, 2);
+    // Fogueira no meio da vila
+    const fogo = [Math.sin(t * 7), Math.sin(t * 9 + 1), Math.sin(t * 11 + 2)]; g.globalAlpha = .16; bola("#ff8a2a", 70, 78, 34, 22); bola("#ffb04a", 70, 78, 20, 15); g.globalAlpha = 1;
+    [[-9, 5, 9, -1], [9, 5, -9, -1]].forEach(([a, b, c, d]) => poli("#2a1a12", 70 + a, 82 + b - 3, 70 + a, 82 + b, 70 + c, 82 + d, 70 + c, 82 + d - 3)); poli("#d8401a", 60, 84, 62, 72 + fogo[0] * 2, 66, 76, 70, 60 + fogo[1] * 3, 74, 75, 78, 70 + fogo[2] * 2, 80, 84); poli("#ff9a2a", 63, 84, 65, 76 + fogo[1], 69, 67 + fogo[0] * 2, 73, 77, 76, 75 + fogo[0], 77, 84); poli("#ffe9a0", 66, 84, 69, 74 + fogo[2], 73, 84); for (let i = 0; i < 7; i++) { const v = ciclo(t * .4 + i / 7, 1); g.globalAlpha = 1 - v; ret("#ffc04a", 70 + Math.sin(i * 9 + t) * 10, 70 - v * 44, 1, 1); } g.globalAlpha = 1;
+    morador(98 - ciclo(t * 1.4, 14), 86, .5, t * 5, "#6a5238", "#3c3026", "forcado", 0, t);
+    const perto = 1 + (controle ? Math.min(f, 3.2) : ciclo(t, 9)) * .05; morador(20, 104, .92 * (controle ? 1 : perto), t * 4, "#7a4038", "#3a2a2c", "tocha", 0, t); morador(44 - cai * 5, 110 + cai * 2, 1.12 * (controle ? perto : 1), cai ? 0 : t * 5 + 2, "#4a5a52", "#2a3432", "forcado", cai, t);
+    if (!personagem) return;
+    // O herói, visto de costas
+    const X = 108, resp = Math.sin(t * 2) * .6, coice = tiro ? 3 : 0, q = (c, u, v, w, h) => ret(c, X + u, 84 + v + resp, w, h), p = (c, ...pts) => poli(c, ...pts.map((n, i) => n + (i % 2 ? 84 + resp : X)));
+    const mx = X - 41 + coice, my = 84 + resp + 1, ax = 47 - cai * 5, ay = 84 + (controle ? Math.sin(t * 1.3) * 3 : 0); if (!cai || f > 5) { g.globalAlpha = .75; g.strokeStyle = "#ff2a3a"; g.lineWidth = 1; g.beginPath(); g.moveTo(mx, my); g.lineTo(ax, ay); g.stroke(); g.globalAlpha = .35; bola("#ff2a3a", ax, ay, 3, 3); g.globalAlpha = 1; bola("#ffb0b0", ax, ay, 1, 1); }
+    p("#120d10", -17, 40, -20, 0, -11, -10, 12, -10, 20, 0, 18, 40); p("#6e4026", -15, 40, -18, 1, -10, -8, 11, -8, 18, 1, 16, 40); p("#8c5634", -15, 40, -18, 1, -10, -8, -4, -8, -8, 40); p("#56301c", 8, 40, 9, -8, 11, -8, 18, 1, 16, 40); q("#56301c", -1, -4, 1, 40); p("#2a1a16", -14, -6, -10, -8, 15, 26, 15, 32); q("#1b1512", -15, 27, 31, 4); q("#8b8f98", -1, 27, 4, 4);
+    p("#d9c09a", -11, -7, -8, -13, 9, -13, 12, -7); q("#b89a70", -10, -8, 21, 2); q("#120d10", -9, -28, 18, 16); q("#120d10", -7, -31, 14, 3); q("#d8b04a", -8, -28, 16, 14); q("#d8b04a", -6, -30, 12, 2); q("#f0d078", -6, -29, 6, 10); q("#a8822e", 4, -24, 4, 11); q("#a8822e", -5, -17, 3, 5); q("#c98d62", -4, -15, 9, 4); q("#e6c060", -9, -27, 2, 8);
+    p("#120d10", -17, -1, -31 + coice, -4, -31 + coice, 6, -16, 13); p("#7a482c", -17, 0, -30 + coice, -3, -30 + coice, 4, -16, 11); p("#96603a", -17, 0, -30 + coice, -3, -30 + coice, -1, -17, 3); q("#120d10", -36 + coice, -4, 8, 9); q("#e0a87c", -35 + coice, -3, 6, 7); q("#120d10", -43 + coice, -3, 13, 5); q("#4a5060", -42 + coice, -2, 12, 3); q("#8d95a8", -42 + coice, -2, 12, 1);
+    if (tiro) { bola("#ff9a2a", X - 46, 85 + resp, 7, 5); bola("#fff3c0", X - 46, 85 + resp, 4, 3); g.globalAlpha = .12; ret("#ffe0a0", 0, 0, L, A); g.globalAlpha = 1; }
+  };
+}
+
+// Mundo em forma de anel: o chão sobe no horizonte, passa por cima do céu e volta do outro lado.
+function anel({ g, ret, bola, poli, misturar, escrever }) {
+  // Bichinho de armadura laranja que corre com os braços para cima.
+  const pequeno = (a, b, e, t, cor, claro, lado) => {
+    const q = (c, u, v, w, h) => ret(c, a + u * e * lado - (lado < 0 ? w * e : 0), b + v * e, Math.max(1, w * e), Math.max(1, h * e)), s = Math.sin(t * 11), y = Math.abs(s) * -1.5;
+    g.globalAlpha = .3; bola("#0c2a1c", a, b + 1, 6 * e, 1.6 * e); g.globalAlpha = 1; q("#2a2c44", -4 + s * 2, -4, 3, 4); q("#2a2c44", 1 - s * 2, -4, 3, 4);
+    q("#1b1a30", -9, -14 + y, 6, 9); q(cor, -8, -17 + y, 4, 11); q("#1b1a30", -6, -14 + y, 12, 11); q(cor, -5, -13 + y, 10, 8); q(claro, -5, -13 + y, 10, 2); q("#1b1a30", -3, -20 + y, 9, 8); q("#5a5f86", -2, -19 + y, 7, 6); q("#ffd23f", 2, -17 + y, 2, 2); q("#5a5f86", -5, -20 + y + s, 2, 7); q("#5a5f86", 6, -19 + y - s, 2, 7);
+  };
+  // Guerreiro alto com a espada de energia
+  const alto = (a, b, t) => {
+    const q = (c, u, v, w, h) => ret(c, a + u, b + v, w, h), s = Math.round(Math.sin(t * 2) * 1), brilho = .3 + Math.sin(t * 8) * .06;
+    g.globalAlpha = .3; bola("#0c2a1c", a, b + 1, 11, 2); g.globalAlpha = 1; poli("#1b1a30", a - 7, b, a - 9, b - 9, a - 4, b - 19, a + 1, b - 18, a - 3, b - 9, a - 2, b); poli("#1b1a30", a + 4, b, a + 9, b - 9, a + 2, b - 19, a + 7, b - 19, a + 13, b - 9, a + 10, b); q("#3f56c8", -7, -10, 4, 5); q("#3f56c8", 8, -10, 4, 5);
+    poli("#1b1a30", a - 9, b - 34 + s, a + 10, b - 34 + s, a + 6, b - 17, a - 5, b - 17); poli("#3f56c8", a - 7, b - 33 + s, a + 8, b - 33 + s, a + 5, b - 19, a - 4, b - 19); q("#7d95f4", -6, -33 + s, 13, 2); q("#24317e", -1, -29 + s, 2, 10); q("#1b1a30", -4, -44 + s, 12, 11); q("#3f56c8", -3, -43 + s, 9, 6); q("#7d95f4", -3, -43 + s, 9, 2); q("#8a7a94", -3, -37 + s, 7, 3); q("#ff7a3a", -2, -38 + s, 2, 1); q("#ff7a3a", 3, -38 + s, 2, 1);
+    q("#1b1a30", 9, -33 + s, 5, 13); q("#3f56c8", 10, -32 + s, 3, 10); q("#1b1a30", -15, -33 + s, 8, 5); q("#3f56c8", -14, -32 + s, 7, 3); g.globalAlpha = brilho; bola("#6fe4ff", a - 21, b - 38 + s, 12, 17); g.globalAlpha = 1;
+    poli("#5fd8ff", a - 15, b - 30 + s, a - 22, b - 34 + s, a - 24, b - 56 + s, a - 17, b - 42 + s); poli("#5fd8ff", a - 15, b - 30 + s, a - 21, b - 27 + s, a - 30, b - 47 + s, a - 24, b - 36 + s); poli("#f0fdff", a - 16, b - 31 + s, a - 20, b - 35 + s, a - 23, b - 52 + s, a - 18, b - 41 + s); poli("#f0fdff", a - 16, b - 30 + s, a - 20, b - 29 + s, a - 27, b - 43 + s, a - 22, b - 34 + s);
+  };
+  return (t, { controle, personagem }) => {
+    const anda = controle ? Math.sin(t * .35) * 5 : 0, f = ciclo(t, 4.5), atira = controle && personagem && f > 2.6 && f < 3.9, pisca = atira && Math.floor(t * 12) % 2;
+    for (let i = 0; i < 12; i++) ret(misturar("#1c3f9c", "#a9dcf2", Math.pow(i / 11, 1.2)), 0, i * 6, L, 6);
+    for (let i = 0; i < 16; i++) ret("#dfeaff", sorte(i + 5) * L, sorte(i + 31) * 20, 1, 1); bola("#c9b8e8", 138, 17, 9, 9); bola("#e4d9f6", 135, 15, 6, 6);
+    // O anel: largo perto do chão e fino lá em cima
+    const CX = 66 + anda * .3, N = 48, ponto = (i, r) => { const a = Math.PI * i / N, c = Math.cos(a), w = 2.2 + 15 * Math.pow(Math.abs(c), 4); return [CX + c * (60 + w * r), 73 - Math.sin(a) * (68 + w * r)]; };
+    const faixa = (i, de, ate, cor) => poli(cor, ...ponto(i, de), ...ponto(i + 1.15, de), ...ponto(i + 1.15, ate), ...ponto(i, ate));
+    for (let i = 0; i < N; i++) { const n = sorte(Math.floor(i / 1.6) + 9), terra = n > .68 ? "#eef6f4" : n > .34 ? "#74b86c" : "#4a98d0", longe = .42 - Math.abs(i / N - .5) * .5; faixa(i, .3, .95, misturar("#3d4a78", "#5a86c8", longe)); faixa(i, -.5, .42, misturar(terra, "#8cc0e4", longe)); faixa(i, -.62, -.42, "#d9e6f2"); faixa(i, .34, .46, "#26315a"); }
+    for (let i = 0; i < 4; i++) { const a = ciclo(i * 54 + t * 1.6, 216) - 30; g.globalAlpha = .85; bola("#f2fafd", a, 48 + (i % 2) * 8, 15, 3); bola("#f2fafd", a + 5, 45 + (i % 2) * 8, 8, 4); } g.globalAlpha = 1;
+    // Torre com o facho de luz, montanhas, mar e campo
+    const facho = .35 + Math.sin(t * 2.2) * .15; g.globalAlpha = facho; ret("#8ff0ff", 121 + anda * .5, 0, 7, 58); g.globalAlpha = facho + .3; ret("#ecfeff", 123 + anda * .5, 0, 3, 58); g.globalAlpha = 1;
+    poli("#5a7f9c", 0, 74, 0, 58, 16, 48, 34, 62, 52, 54, 70, 68, 92, 74); poli("#7a9cb4", 16, 48, 34, 62, 26, 66, 12, 60); poli("#4a6e8c", 88, 74, 104, 60, 118, 66, 138, 52, 160, 62, 160, 74); poli("#39455f", 115 + anda * .5, 74, 119 + anda * .5, 54, 130 + anda * .5, 54, 134 + anda * .5, 74); poli("#8b9ab8", 117 + anda * .5, 74, 120 + anda * .5, 56, 123 + anda * .5, 56, 122 + anda * .5, 74); ret("#8ff0ff", 123.5 + anda * .5, 58, 2, 12);
+    ret("#2f7fb8", 0, 70, L, 7); for (let i = 0; i < 12; i++) ret("#a5e2f6", ciclo(sorte(i) * 180 + Math.sin(t + i) * 3, 180) - 10, 71 + (i % 3) * 2, 9, 1); ret("#e3d39a", 0, 76, L, 3);
+    for (let i = 0; i < 6; i++) ret(misturar("#6cbf4e", "#2c7a3a", i / 5), 0, 78 + i * 7, L, 7); for (let i = 0; i < 46; i++) { const v = sorte(i + 3), b = 80 + v * v * 38; ret(i % 2 ? "#8fdc62" : "#2a7038", ciclo(sorte(i * 7) * 190 + anda * (1 + v * 2), 190) - 15, b, 1 + v * 2, 1 + v * 2); }
+    poli("#6b7484", 14 + anda, 92, 19 + anda, 82, 30 + anda, 80, 38 + anda, 92); poli("#98a2b2", 19 + anda, 82, 30 + anda, 80, 26 + anda, 87, 17 + anda, 88);
+    // Nave roxa que passa ao fundo
+    const nx = ciclo(t * 9, 250) - 45, ny = 34 + Math.sin(t) * 2; bola("#2a1748", nx, ny, 17, 5.5); bola("#6a3fb8", nx, ny - 1, 15, 4); bola("#a478ec", nx - 2, ny - 2.5, 9, 1.6); bola("#6a3fb8", nx + 12, ny + 3, 6, 3); ret("#ff8adf", nx - 16, ny, 4, 1);
+    if (!personagem) return;
+    pequeno(ciclo(t * 13, 74) + 22, 90, .8, t, "#e8862a", "#ffc07a", 1); pequeno(150 - ciclo(t * 10 + 20, 60), 87, .7, t + 1, "#d8452e", "#ff9a80", -1); alto(84 + anda, 102, t);
+    if (atira) for (let i = 0; i < 3; i++) { const v = ciclo(t * 3 + i / 3, 1); poli("#ffe28a", 104 - v * 20, 88 - v * 14, 106 - v * 20, 88 - v * 14, 101 - v * 20, 84 - v * 14, 100 - v * 20, 84 - v * 14); } else { const v = ciclo(t * .7, 1); bola("#4a8cff", 62 - v * 40, 66 + v * 34, 2 + v * 4, 2 + v * 4); bola("#d5ecff", 62 - v * 40, 66 + v * 34, 1 + v * 2, 1 + v * 2); }
+    // A arma, na mão de quem joga
+    const rx = Math.sin(t * 2) * .7 + (pisca ? 1.5 : 0), ry = Math.cos(t * 2) * .7 + (pisca ? 1 : 0), p = (c, ...n) => poli(c, ...n.map((v, i) => v + (i % 2 ? ry : rx)));
+    p("#101420", 102, 90, 112, 84, 128, 86, 162, 108, 162, 124, 118, 124, 104, 100); p("#3b4356", 104, 91, 112, 86, 127, 88, 162, 110, 162, 124, 122, 124, 106, 99); p("#5d6880", 104, 91, 112, 86, 127, 88, 162, 110, 162, 113, 124, 92, 113, 90, 106, 94); p("#1a2030", 108, 97, 120, 96, 146, 118, 128, 124); p("#101420", 98, 88, 104, 86, 107, 92, 101, 95); p("#6b768e", 99, 89, 103, 87, 105, 91, 101, 93);
+    p("#101420", 122, 82, 140, 88, 141, 99, 122, 92); p("#0d3a4a", 124, 85, 138, 90, 139, 97, 124, 91); escrever(String(60 - Math.floor(atira ? (f - 2.6) * 11 : f > 3.9 ? 14 : 0)), 127 + rx, 87 + ry, "#7ff2ff", 1); p("#7c8b4a", 132, 124, 138, 110, 152, 108, 162, 114, 162, 124); p("#a2b264", 138, 110, 152, 108, 160, 113, 144, 114); if (pisca) { bola("#ff9a2a", 98 + rx, 87 + ry, 9, 7); bola("#fff3c0", 98 + rx, 87 + ry, 5, 4); }
+  };
+}
+
+export const CENAS = { rio, ovo, blocos, looping, reator, campo, praia, corrida, vila, anel };
 
 // Placar clássico de cada jogo, por cima da cena. As etiquetas dos cartuchos ficam sem ele.
 const numero = (v, casas) => String(Math.floor(v)).padStart(casas, "0");
@@ -303,6 +396,15 @@ export const PLACARES = {
     contorno("18:" + numero(47 + t / 8, 2), 124, 6, "#fff6e4"); ret("#14101a", 104, 14, 50, 5); ret("#c8302c", 105, 15, 44, 3); contorno("$" + numero(12500 + Math.floor(t / 3) * 250, 8), 117, 22, "#4fc06a");
     [0, 1, 2, 3, 4, 5].forEach((i) => { const x = 118 + i * 7, c = i > 3 ? "#ffd23f" : "#3a2f4a"; poli(c, x, 31, x + 1.4, 34, x + 4, 34.4, x + 2, 36, x + 2.6, 39, x, 37.4, x - 2.6, 39, x - 2, 36, x - 4, 34.4, x - 1.4, 34); });
     bola("#14101a", 21, 99, 16, 16); bola("#8a8f7a", 21, 99, 14.5, 14.5); ret("#5a6050", 7, 97, 28, 4); ret("#5a6050", 19 + Math.sin(t * .5) * 6, 86, 4, 26); poli("#ffffff", 21, 94, 25, 102, 21, 100, 17, 102);
+  },
+  vila: ({ contorno, g, bola, ret }, t) => {
+    // Vida em volta do número de balas
+    const tiros = Math.floor(t / 6) % 10, arco = (cor, r, w, ate) => { g.strokeStyle = cor; g.lineWidth = w; g.beginPath(); g.arc(143, 101, r, -Math.PI * .5, Math.PI * (ate * 2 - .5)); g.stroke(); };
+    bola("#0c1210", 143, 101, 15, 15); arco("#26382c", 12, 4, 1); arco("#5fd84a", 12, 4, .8); arco("#c9f7a4", 13, 1, .8); contorno(numero(10 - tiros, 2), 140, 99, "#ffffff"); contorno("PTAS " + numero(4200 + Math.floor(t / 6) * 150, 1), 7, 6, "#ffe39a"); ret("#ffe39a", 7, 13, 34, 1);
+  },
+  anel: ({ contorno, g, bola, ret, poli }, t) => {
+    poli("#0c2a4a", 92, 6, 154, 6, 150, 13, 96, 13); poli("#57d8ff", 94, 7, 152, 7, 149, 12, 97, 12); poli("#c4f4ff", 94, 7, 152, 7, 151, 9, 95, 9); [0, 1, 2, 3, 4, 5].forEach((i) => ret(i < 5 ? "#8ff2a0" : "#2a5a4a", 112 + i * 6, 15, 5, 2));
+    g.globalAlpha = .45; bola("#0c3a5a", 20, 99, 15, 15); g.globalAlpha = 1; g.strokeStyle = "#7fe4ff"; g.lineWidth = 1; [14, 7].forEach((r) => { g.beginPath(); g.arc(20, 99, r, 0, 7); g.stroke(); }); ret("#ffe04a", 19, 98, 2, 2); [[.6, 9], [2.4, 11], [4.4, 6]].forEach(([a, r], i) => ret("#ff5a48", 19 + Math.cos(a + t * .2 * (i % 2 ? 1 : -1)) * r, 98 + Math.sin(a + t * .2) * r, 2, 2)); contorno("X 3", 7, 6, "#c4f4ff");
   },
   corrida: ({ contorno, ret }, t) => {
     [[0, "1ST", 214], [62, "2ND", 209]].forEach(([y, lugar, v], i) => { contorno(lugar, 5, y + 5, i ? "#c9d8f5" : "#ffe04a", 2); contorno(numero(v + Math.sin(t * .7 + i) * 6, 3) + " KM", 5, y + 19, "#ffffff"); contorno("LAP 2/3", 127, y + 5, "#ffffff"); [0, 1, 2].forEach((n) => { ret("#12101c", 131 + n * 8, y + 13, 6, 9); ret(n < 2 ? "#4fd0ff" : "#4a4a5e", 132 + n * 8, y + 14, 4, 7); }); });
