@@ -85,7 +85,7 @@ export default {
     { titulo: "Esquenta e trava no meio do jogo", nome: "Ventoinha e dissipador", falha: "Cheios de poeira", peca: "ventoinha", tela: "parado",
       texto: "Tudo ficou apertado em menos de três centímetros de altura. Com poeira nas lâminas, o ar quente não sai.",
       conserto: "Deixe as laterais livres e nunca coloque nada em cima. Pincel e ar comprimido resolvem a sujeira." },
-    { titulo: "O relógio volta para o começo", nome: "Bateria do relógio", falha: "Acabou", peca: "bateria", tela: "aviso", aviso: ["01/01/2000", "00:00", "ACERTE O RELOGIO"],
+    { titulo: "O relógio volta para o começo", nome: "Bateria do relógio", falha: "Acabou", peca: "bateria", tela: "aviso", aviso: ["01/01/2000", "00:00", "ACERTE O RELÓGIO"],
       texto: "A bateria mantém a data e a hora com o console fora da tomada. Quando acaba, ele pede o ajuste toda vez.",
       conserto: "Troque a bateria redonda da placa. Os jogos salvos não se perdem, porque ficam no cartão de memória." },
   ],

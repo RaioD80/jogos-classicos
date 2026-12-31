@@ -308,6 +308,12 @@ export async function criarModelo(canvas, oficina, { tv, aoTocar, aoEscolher, et
   }
   porControle(oficina);
 
+  // A fonte de fora é um móvel do cômodo. Ela sai da mesa quando o modelo tem a fonte por dentro ou traz outra.
+  let comFonte = true, levaFonte = false;
+  const usaFonte = ({ fonteDaSala = true }) => fonteDaSala;
+  function porFonte(nova) { comFonte = usaFonte(nova); if (sala.fonte) sala.fonte.visible = comFonte; }
+  porFonte(oficina);
+
   // ---------- Movimento ----------
   // chegada: 0 mostra o cômodo, 1 está diante do console. abertura: 0 montado, 1 em camadas. voo: 1 está perto de uma peça.
   // troca: 0 é o console na mesa e 1, no alto, fora da vista. etapa: o que a troca de modelo está esperando.
@@ -343,6 +349,7 @@ export async function criarModelo(canvas, oficina, { tv, aoTocar, aoEscolher, et
     const alto = 32 * suave(0, 1, troca), doControle = levaControle ? alto : 0;
     palco.position.y = alto;
     [kitSala.controleDaMesa?.camada, controleNovo, cabos.find((c) => c.lugar === "porta")?.grupo].forEach((g) => { if (g) g.position.y = doControle; });
+    if (sala.fonte) sala.fonte.position.y = levaFonte ? alto : 0;
     // A camada escolhida vem para a mão: chega perto da câmera e o resto fica desfocado atrás.
     // Quando uma peça é escolhida, as camadas que estão por cima dela sobem e saem de cena.
     camadas.forEach((c) => {
@@ -360,7 +367,7 @@ export async function criarModelo(canvas, oficina, { tv, aoTocar, aoEscolher, et
     if (destaque) {
       palco.updateMatrixWorld(true);
       caixaPeca.makeEmpty();
-      alvos.forEach((m) => { if (m.userData.peca === destaque) caixaPeca.expandByObject(m); });
+      alvos.forEach((m) => { if (m.userData.peca === destaque && !m.userData.fio) caixaPeca.expandByObject(m); }); // aponta para a fonte, e não para o fio dela
       caixaPeca.getCenter(foco);
       // Peça pequena é vista mais de perto; conjunto espalhado, de mais longe.
       const raio = caixaPeca.getSize(ponto).length() / 2;
@@ -499,13 +506,13 @@ export async function criarModelo(canvas, oficina, { tv, aoTocar, aoEscolher, et
   /** O console fecha, sai pelo alto, e o outro desce no lugar dele. Uma troca precisa terminar antes da outra começar. */
   async function trocar(nova) {
     trocando = true; abrirDepois = metaAbertura; metaAbertura = 0; perto = null; destacar(null); mexeu = true;
-    cabos.forEach((c) => { c.de = c.para; }); giroSolto = GIRO; levaControle = nova.controle !== desenhoAtual;
+    cabos.forEach((c) => { c.de = c.para; }); giroSolto = GIRO; levaControle = nova.controle !== desenhoAtual; levaFonte = usaFonte(nova) !== comFonte;
     await esperar(() => abertura < .03, () => { abertura = 0; });
     metaTroca = 1; mexeu = true;
     await esperar(() => troca > .95, () => { troca = 1; });
     troca = 1;
     const velho = palco; vistaAntiga = vista;
-    porNaMesa(nova); porControle(nova);
+    porNaMesa(nova); porControle(nova); porFonte(nova);
     // Fica escondido até a placa de vídeo ter tudo pronto, para não travar no meio do caminho.
     palco.visible = false; giro = GIRO; mexeu = true;
     descartar(velho);

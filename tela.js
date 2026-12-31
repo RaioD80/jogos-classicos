@@ -13,6 +13,9 @@ const LETRAS = {
   0: "75557", 1: "26227", 2: "71747", 3: "71717", 4: "55711", 5: "74717", 6: "74757", 7: "71122", 8: "75757", 9: "75717", ":": "02020", "/": "11244", "-": "00700", $: "36236",
 };
 
+// Acentos: uma linha de pontos acima da letra. O til ocupa dois pontos.
+const ACENTOS = { "\u0300": 4, "\u0301": 1, "\u0302": 2, "\u0303": 6 }, CEDILHA = "\u0327";
+
 function criarLapis(g) {
   const ret = (cor, a, b, w, h) => { g.fillStyle = cor; g.fillRect(Math.round(a), Math.round(b), w, h); };
   const poli = (cor, ...p) => { g.fillStyle = cor; g.beginPath(); for (let i = 0; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.fill(); };
@@ -20,9 +23,11 @@ function criarLapis(g) {
   const figura = (linhas, a, b, w, h = 2) => linhas.forEach((l, j) => [...l].forEach((ch, i) => {
     if (CORES[ch]) ret(CORES[ch], a + i * w, b + j * h, w, h);
   }));
-  const escrever = (texto, a, b, cor, n = 1) => [...texto].forEach((ch, i) => [...(LETRAS[ch] ?? "")].forEach((linha, j) => [4, 2, 1].forEach((bit, k) => {
-    if (linha & bit) ret(cor, a + (i * 4 + k) * n, b + j * n, n, n);
-  })));
+  const escrever = (texto, a, b, cor, n = 1) => [...texto].forEach((ch, i) => {
+    const [letra, acento] = ch.normalize("NFD"), linha = (pontos, j) => [4, 2, 1].forEach((bit, k) => { if (pontos & bit) ret(cor, a + (i * 4 + k) * n, b + j * n, n, n); });
+    [...(LETRAS[letra] ?? "")].forEach(linha);
+    if (acento) linha(acento === CEDILHA ? 2 : ACENTOS[acento], acento === CEDILHA ? 5 : -2);
+  });
   // Letra clara com a sombra escura dos placares.
   const contorno = (texto, a, b, cor, n = 1) => { [[1, 0], [0, 1], [1, 1], [-1, 0], [0, -1]].forEach(([x, y]) => escrever(texto, a + x, b + y, "#14101a", n)); escrever(texto, a, b, cor, n); };
   const misturar = (c1, c2, v) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(c1.slice(i, i + 2), 16) * (1 - v) + parseInt(c2.slice(i, i + 2), 16) * v).toString(16).padStart(2, "0")).join("");

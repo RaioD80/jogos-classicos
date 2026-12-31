@@ -70,13 +70,13 @@ export function modernas(k) {
     repetir(pai, gCaixa(emX ? grosso : w, h - base, emX ? d : grosso, .008), m, Array.from({ length: n }, (_, i) => { const o = -l / 2 + i * l / (n - 1); return [x + (emX ? o : 0), y + base, z + (emX ? 0 : o)]; }), peca);
   };
   // Chapa curva com a borda arredondada. forma: contorno visto de cima. altura(x, z): quanto cada ponto sobe.
-  const casca = (pai, forma, altura, esp, m, x, y, z, peca = null, { n = 120, inverte = false } = {}) => {
-    const borda = forma.getSpacedPoints(n).map((p) => [p.x, -p.y]), r = esp / 2, meias = Array.from({ length: 20 }, (_, i) => i / 20.6), voltas = 6;
+  const casca = (pai, forma, altura, esp, m, x, y, z, peca = null, { n = 120, inverte = false, centro = [0, 0] } = {}) => {
+    const [cx, cz] = centro, borda = forma.getSpacedPoints(n).map((p) => [p.x - cx, -p.y - cz]), r = esp / 2, meias = Array.from({ length: 20 }, (_, i) => i / 20.6), voltas = 6;
     const aneis = [...meias.map((s) => [s, -1]), ...Array.from({ length: voltas + 1 }, (_, i) => [null, -Math.PI / 2 + i * Math.PI / voltas]), ...[...meias].reverse().map((s) => [s, 1])];
     const geo = new PlaneGeometry(1, 1, n, aneis.length - 1), p = geo.attributes.position, q = geo.attributes.normal;
-    aneis.forEach(([s, a], k) => { for (let i = 0; i <= n; i++) { const [bx, bz] = borda[inverte ? n - i : i], l = Math.hypot(bx, bz), e = s === null ? 1 - r * (1 - Math.cos(a)) / l : s * (1 - r / l), px = bx * e, pz = bz * e; p.setXYZ(k * (n + 1) + i, px, altura(px, pz) + (s === null ? r * Math.sin(a) : r * a), pz); } });
+    aneis.forEach(([s, a], k) => { for (let i = 0; i <= n; i++) { const [bx, bz] = borda[inverte ? n - i : i], l = Math.hypot(bx, bz), e = s === null ? 1 - r * (1 - Math.cos(a)) / l : s * (1 - r / l), px = cx + bx * e, pz = cz + bz * e; p.setXYZ(k * (n + 1) + i, px, altura(px, pz) + (s === null ? r * Math.sin(a) : r * a), pz); } });
     geo.computeVertexNormals();
-    if (q.getY((aneis.length - 4) * (n + 1) + 2) < 0) return casca(pai, forma, altura, esp, m, x, y, z, peca, { n, inverte: true });
+    if (q.getY((aneis.length - 4) * (n + 1) + 2) < 0) return casca(pai, forma, altura, esp, m, x, y, z, peca, { n, inverte: true, centro });
     for (let k = 0; k < aneis.length; k++) { const a = k * (n + 1), b = a + n, v = [q.getX(a) + q.getX(b), q.getY(a) + q.getY(b), q.getZ(a) + q.getZ(b)], l = Math.hypot(...v) || 1; [a, b].forEach((i) => q.setXYZ(i, ...v.map((c) => c / l))); }
     return por(pai, geo, m, x, y, z, peca);
   };
@@ -127,7 +127,7 @@ export function modernas(k) {
     caixa(g, w, h, d, m, 0, 0, 0, peca, .2); laje(g, comFuros(redondo(w - .06, d - .06, .2), redondo(w - .16, d - .16, .16)), .03, plastico("#0c0c0e", .6), 0, h * .5, 0, peca, .005);
     plano(g, w * .74, d * .5, etiquetaTecnica(300, 330, linhas, { fundo: etiqueta }), 0, h + .004, .15, peca); if (acesa) caixa(g, .16, .04, .1, k.luz(acesa, 1.4), 0, h - .015, -d * .38, peca, .01);
     [-1, 1].forEach((l) => deitar(tubo(g, .2, .5, borracha("#141417"), 0, h * .5, l * d / 2 - (l < 0 ? .5 : 0), peca, .16, .04)));
-    if (fio) cabo(pai, fio, raio, borracha("#17171a"), peca); if (parede) cabo(pai, parede, raio, borracha("#17171a"), peca);
+    [fio, parede].forEach((caminho) => { if (caminho) cabo(pai, caminho, raio, borracha("#17171a"), peca).userData.fio = true; });
     return g;
   };
 

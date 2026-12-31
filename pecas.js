@@ -395,9 +395,9 @@ export function criarKit(modelo) {
     camadas.forEach(({ g }) => {
       const grupos = new Map();
       inv.copy(g.matrixWorld).invert();
-      g.traverse((m) => { if (m.isMesh && !m.isInstancedMesh) { const k = m.material.uuid + m.castShadow; grupos.set(k, [...(grupos.get(k) ?? []), m]); } });
+      g.traverse((m) => { if (m.isMesh && !m.isInstancedMesh) { const k = m.material.uuid + m.castShadow + !!m.userData.fio; grupos.set(k, [...(grupos.get(k) ?? []), m]); } });
       grupos.forEach((lista) => {
-        const { material, castShadow, userData: { peca } } = lista[0];
+        const { material, castShadow, userData: { peca, fio } } = lista[0];
         const geos = lista.map((m) => {
           const n = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
           if (!material.map && !material.emissiveMap) n.deleteAttribute("uv");
@@ -405,7 +405,7 @@ export function criarKit(modelo) {
           return n.applyMatrix4(m4.multiplyMatrices(inv, m.matrixWorld));
         });
         const junto = new Mesh(mergeGeometries(geos), material);
-        junto.castShadow = castShadow; junto.receiveShadow = true; junto.userData.peca = peca;
+        junto.castShadow = castShadow; junto.receiveShadow = true; Object.assign(junto.userData, { peca, fio });
         g.add(junto);
       });
     });

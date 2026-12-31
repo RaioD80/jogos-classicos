@@ -88,7 +88,7 @@ export default {
     { titulo: "A gaveta do disco não abre", nome: "Gaveta do disco", falha: "Correia frouxa ou trilho sujo", peca: "gaveta", tela: "aviso", aviso: ["SEM DISCO"],
       texto: "A gaveta corre em trilhos, puxada por um motor pequeno. Correia frouxa, sujeira ou engrenagem gasta fazem ela emperrar.",
       conserto: "Limpe e lubrifique os trilhos e troque a correia. Não force a gaveta com a mão." },
-    { titulo: "O relógio volta para o começo", nome: "Bateria do relógio", falha: "Acabou", peca: "bateria", tela: "aviso", aviso: ["01/01/2000", "00:00", "ACERTE O RELOGIO"],
+    { titulo: "O relógio volta para o começo", nome: "Bateria do relógio", falha: "Acabou", peca: "bateria", tela: "aviso", aviso: ["01/01/2000", "00:00", "ACERTE O RELÓGIO"],
       texto: "Uma bateria pequena mantém a data e a hora com o console desligado. Quando acaba, ele pede o ajuste toda vez.",
       conserto: "Troque a bateria, uma CR2032 comum. Os jogos salvos não se perdem, porque ficam no cartão de memória." },
     { titulo: "O console esquenta e o jogo trava", nome: "Ventoinha", falha: "Cheia de poeira", peca: "ventoinha", tela: "parado",
