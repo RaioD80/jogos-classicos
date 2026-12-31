@@ -90,7 +90,7 @@ export default {
   comodo,
   cena: "ovo",
   sobre: "Lançado no Japão em 1990, chegou ao Brasil em 1993. Role a página para desmontar o console e arraste para girar.",
-  ficha: [["Lançamento", "1990"], ["Processador", "5A22, até 3,58 MHz"], ["Memória", "128 KB, mais 64 KB de vídeo"], ["Jogo", "Cartucho"], ["Vendidos", "49,1 milhões"]],
+  ficha: [["Lançamento", "1990 no Japão, 1991 nos EUA"], ["Processador", "5A22, até 3,58 MHz"], ["Memória", "128 KB, mais 64 KB de vídeo"], ["Jogo", "Cartucho"], ["Vendidos", "49,1 milhões"]],
   dentro: [
     "De cima para baixo: o cartucho, a tampa com as chaves roxas, a blindagem de metal contra interferência, a placa e a base.",
     "A CPU comanda o jogo e as duas PPU montam a imagem. O módulo de som foi feito pela Sony, anos antes do PlayStation. A memória principal tem 128 KB, cerca de mil vezes a do Atari 2600.",

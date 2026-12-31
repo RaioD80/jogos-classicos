@@ -81,7 +81,7 @@ export default {
   montar,
   cena: "rio",
   sobre: "O Atari saiu em 1977. Este é o modelo de quatro chaves, de 1980, com a frente imitando madeira. Role a página para desmontar o console e arraste para girar.",
-  ficha: [["Lançamento", "1977"], ["Processador", "6507, 1,19 MHz"], ["Memória", "128 bytes"], ["Jogo", "Cartucho, em geral de 4 KB"], ["Vendidos", "Cerca de 30 milhões"]],
+  ficha: [["Lançamento", "1977. Este modelo, 1980"], ["Processador", "6507, 1,19 MHz"], ["Memória", "128 bytes"], ["Jogo", "Cartucho, em geral de 4 KB"], ["Vendidos", "Cerca de 30 milhões"]],
   dentro: [
     "De cima para baixo: o cartucho, a tampa com as chaves, a blindagem de metal contra interferência, a placa e a base.",
     "Quase todo o trabalho fica em três chips. O 6507 é o processador. O TIA desenha a imagem e faz o som. O RIOT lê os controles e guarda a memória inteira do console: 128 bytes, menos que uma mensagem de texto.",

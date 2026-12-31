@@ -9,7 +9,7 @@ export default {
   montar: criar({ corpo: "#a4a5ab", faixa: "#26272e", tecla: "#2f6fe0", letra: "#4b4c56", naFaixa: "#dfe2ec", papel: "#2f6fe0" }),
   controle: (k, g) => saturn(k, g, { cor: "#a9aab0", tecla: "#4a4b54", letra: "#3b3c46", azul: "#5f97ea" }),
   sobre: "É o primeiro de todos: saiu no Japão em novembro de 1994, cinza e com botões azuis. Lá ele foi um sucesso: vendeu meio milhão em pouco mais de um mês, na frente do PlayStation.",
-  ficha: [["Lançamento", "1994"], ...original.ficha.slice(0, 3), ["Mudou", "É o original japonês. Só a cor e o controle são diferentes"]],
+  ficha: [["Lançamento", "1994"], ...original.ficha.slice(1, 4), ["Mudou", "É o original japonês. Só a cor e o controle são diferentes"]],
   defeitos: [
     lente,
     { ...pilha, texto: "Os jogos salvos e o relógio dependem de uma pilha de moeda. Como estes são os Saturn mais antigos, a pilha de fábrica já acabou faz muito tempo." },

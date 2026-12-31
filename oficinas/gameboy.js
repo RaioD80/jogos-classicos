@@ -57,7 +57,7 @@ export default {
   cena: "tetris",
   legenda: "Na tela fica assim",
   sobre: "Saiu em 1989 com a tela verde e sem luz, mas cabia na mochila, aguentava tombo e as quatro pilhas duravam até 30 horas. Com o Tetris na caixa, virou mania entre crianças e adultos.",
-  ficha: [["Processador", "Sharp de 4,19 MHz"], ["Memória", "8 KB"], ["Tela", "Verde, sem luz, com quatro tons"], ["Vendidos", "118,69 milhões, somando o Color"]],
+  ficha: [["Lançamento", "1989"], ["Processador", "Sharp de 4,19 MHz"], ["Memória", "8 KB"], ["Tela", "Verde, sem luz, com quatro tons"], ["Vendidos", "118,69 milhões, somando o Color"]],
   dentro: ["De cima para baixo: o cartucho, a frente, as borrachas dos botões, a placa da tela, a placa-mãe, a tampa de trás e as pilhas.", "São duas placas. A de trás tem o processador e o encaixe do cartucho. A da frente tem a tela, os contatos dos botões e o alto-falante."],
   defeitos: [
     { titulo: "Somem linhas da tela", nome: "Fita da tela", falha: "Descolou do vidro", peca: "fita", tira: ["frente", "borrachas"], tela: "linhas", texto: "É o defeito mais conhecido dele. Uma fita bem fina leva a imagem até o vidro. Com os anos ela descola, e colunas inteiras somem.", conserto: "Aquecer a fita com cuidado, usando um ferro de solda, faz ela grudar de novo. Calor demais estraga a tela para sempre." },

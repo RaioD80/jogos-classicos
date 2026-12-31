@@ -62,6 +62,10 @@ const CAPAS = new Map([
     curiosidade: "Henk Rogers convenceu a Nintendo a vender o Game Boy junto com o Tetris: com o Mario, os meninos comprariam; com o Tetris, todo mundo. Foram mais de 35 milhões de cópias." }],
   ["Castlevania: Aria of Sorrow", { ...imagensDe("aria-of-sorrow"), cor: "#d9b8ff", cena: "aria",
     curiosidade: "A história se passa em 2035. Cada inimigo pode deixar a sua alma, que vira um poder novo, e dois amigos podiam trocar almas com o cabo que liga um console no outro." }],
+  ["Nintendogs", { ...imagensDe("nintendogs"), cor: "#ffd27a", cena: "nintendogs",
+    curiosidade: "A ideia nasceu quando a família de Shigeru Miyamoto ganhou um cachorro. O microfone do DS ouvia o jogador chamar o filhote pelo nome. Foram quase 24 milhões de cópias, o segundo jogo mais vendido do console." }],
+  ["Luigi's Mansion 2", { ...imagensDe("luigis-mansion-2"), cor: "#b9f08a", cena: "luigi",
+    curiosidade: "O primeiro Luigi's Mansion, do GameCube, já tinha rodado em 3D dentro da Nintendo. A tela especial custaria bem mais que o próprio console, e a ideia ficou guardada até o 3DS." }],
 ]);
 
 // Dois jogos do mesmo console em um cartão largo. Só vale quando os dois estão cadastrados.
@@ -97,5 +101,7 @@ const CONSOLES = new Map([
   ["Dreamcast", { arquivo: "dreamcast", ano: 1998, versoes: [["dreamcastpreto", "Dreamcast preto", 2000], ["divers", "Divers 2000", 2000]], falha: "os pinos da fonte, que oxidavam e faziam o console reiniciar sozinho no meio do jogo." }],
   ["Game Gear", { arquivo: "gamegear", ano: 1990, versoes: [["gamegearbranco", "Game Gear branco", 1991], ["gamegearazul", "Game Gear azul", 1994], ["gamegearmicro", "Game Gear Micro", 2020]], falha: "os capacitores, que vazavam e deixavam a tela quase apagada." }],
   ["Game Boy", { arquivo: "gameboy", ano: 1989, versoes: [["gameboypocket", "Game Boy Pocket", 1996], ["gameboylight", "Game Boy Light", 1998], ["gameboycolor", "Game Boy Color", 1998]], falha: "a tela, que perdia colunas inteiras de pontos quando a fita dela descolava." }],
-  ["Game Boy Advance", { arquivo: "gba", ano: 2003, versoes: [["gbasp", "Game Boy Advance SP", 2003], ["gbamicro", "Game Boy Micro", 2005], ["gbamicrofamicom", "Micro vinho e dourado", 2005]], falha: "a chave de ligar, que oxidava por dentro: o console não ligava nem com pilhas novas." }],
+  ["Game Boy Advance", { arquivo: "gba", ano: 2001, versoes: [["gbasp", "Game Boy Advance SP", 2003], ["gbamicro", "Game Boy Micro", 2005], ["gbamicrofamicom", "Micro vinho e dourado", 2005]], falha: "a chave de ligar, que oxidava por dentro: o console não ligava nem com pilhas novas." }],
+  ["Nintendo DS", { arquivo: "ds", ano: 2004, versoes: [["dslite", "Nintendo DS Lite", 2006], ["dsi", "Nintendo DSi", 2008], ["dsixl", "Nintendo DSi XL", 2009]], falha: "a tela de toque, que parava de obedecer na beirada por causa da sujeira presa embaixo da moldura." }],
+  ["Nintendo 3DS", { arquivo: "n3ds", ano: 2011, versoes: [["n3dsxl", "Nintendo 3DS XL", 2012], ["n2ds", "Nintendo 2DS", 2013], ["new3ds", "New Nintendo 3DS", 2014], ["new2dsxl", "New Nintendo 2DS XL", 2017]], falha: "o direcional redondo, que gastava e fazia o boneco andar sozinho." }],
 ]);

@@ -69,8 +69,8 @@ export default {
   comodo,
   montar,
   cena: "praia",
-  sobre: "Lançado no Japão em 2000, é o console mais vendido da história, com mais de 155 milhões de unidades. Este é o primeiro modelo. Role a página para desmontar o console e arraste para girar.",
-  ficha: [["Lançamento", "2000"], ["Processador", "Emotion Engine, 294 MHz"], ["Memória", "32 MB, mais 4 MB de vídeo"], ["Jogo", "DVD de 4,7 GB"], ["Vendidos", "Mais de 155 milhões"]],
+  sobre: "Lançado no Japão em 2000, é o console mais vendido da história, com mais de 160 milhões de unidades. Este é o primeiro modelo. Role a página para desmontar o console e arraste para girar.",
+  ficha: [["Lançamento", "2000"], ["Processador", "Emotion Engine, 294 MHz"], ["Memória", "32 MB, mais 4 MB de vídeo"], ["Jogo", "DVD de 4,7 GB"], ["Vendidos", "Mais de 160 milhões"]],
   dentro: [
     "De cima para baixo: a tampa, a gaveta com o disco, o andar da fonte, da ventoinha e do leitor de DVD, a blindagem, a placa e a base.",
     "A memória principal tem 32 MB, 16 vezes a do PlayStation. O processador do console anterior também está na placa, e é por isso que ele roda os jogos antigos.",

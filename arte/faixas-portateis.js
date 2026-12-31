@@ -2,6 +2,7 @@
 import * as O from "./objetos.js";
 import * as N from "./objetos-modernos.js";
 import * as P from "./objetos-portateis.js";
+import * as D from "./objetos-duastelas.js";
 import * as F from "./fundos.js";
 import { casteloGotico, cupulas, eclipse, estrelas } from "./cartoes-portateis.js";
 import { A, CHAO, L, espalhar, espelhar, piso } from "./partes.js";
@@ -25,6 +26,27 @@ export const FAIXAS_PORTATEIS = {
     montar(k, objeto) {
       piso(k, objeto, P.PISOS.cripta()); espalhar([[-25.6, -1.6, .44], [-12, -1.6, .44], [2, -1.6, .44]], (x, z, esc) => P.castical(k, objeto(x, 0, z, { giro: .1, esc }), 6.4)); espalhar([[-19.4, -1, .4, "#ff4438"], [-6.4, -1, .4, "#3a8cff"], [7.6, -1, .4, "#ffc92a"]], (x, z, r, i, c) => P.alma(k, objeto(x, .6, z), c, r)); N.caveira(k, objeto(11.4, 0, -.8, { giro: -.3, esc: .5 }));
       P.torreGotica(k, objeto(16.6, 0, -2.4, { giro: -.1, esc: .5 }), 9, 1.6); P.vitral(k, objeto(20.2, 0, -2.4, { giro: -.08, esc: .5 }), 6, 11); P.torreGotica(k, objeto(24.4, 0, -2.4, { giro: -.1, esc: .47 }), 9.4, 1.7); O.espadao(k, objeto(22.6, 0, .2, { giro: -.3, esc: .42 })); P.morcego(k, objeto(13.8, 4.6, -1.4, { giro: .2 }), "#4a2f6c", .42);
+    },
+  },
+  "nintendogs": {
+    fundo(g) {
+      F.ceu(g, L, A, [[0, "#3fb8da"], [.44, "#a4e6e2"], [.8, "#fff2b8"]]); espelhar(g, () => {
+        F.nuvem(g, 44, 22, .6); F.nuvem(g, 196, 16, .6); F.morro(g, 70, CHAO + 4, 150, 24, "#8fd06a", "#b0e486", "#72b852"); F.morro(g, 214, CHAO + 4, 130, 18, "#7cc45c", "#a2dc78", "#62aa48"); [[8, 20, 20, "#ff8f7a", "#c24a3c"], [32, 18, 15, "#ffd26a", "#c98a2a"], [118, 20, 18, "#8fb8f4", "#4a6cc0"], [142, 18, 22, "#f7a8cc", "#b8508a"], [240, 20, 19, "#ffd26a", "#c98a2a"]].forEach(([x, l, a, c, t]) => { const b = CHAO + 3; g.fillStyle = c; g.fillRect(x, b - a, l, a); F.poligono(g, t, [[x - 3, b - a], [x + l / 2, b - a - l * .5], [x + l + 3, b - a]]); g.fillStyle = "#fff8e0"; g.fillRect(x + 4, b - a + 4, 4, 5); g.fillRect(x + l - 8, b - a + 4, 4, 5); });
+      });
+    },
+    montar(k, objeto) {
+      piso(k, objeto, O.PISOS.grama("#b5763c")); [[-23, 5], [-7, 5], [8, 4]].forEach(([x, n]) => D.cerca(k, objeto(x, 0, -2.6, { esc: .62 }), n, 3.2)); espalhar([[-26, -.6, .5], [-10.6, -.6, .5], [5, -.6, .5]], (x, z, t) => D.osso(k, objeto(x, 0, z, { giro: .2 }), "#fff3d8", t)); espalhar([[-18.6, -.8, .7], [-2.6, -.8, .7]], (x, z, esc) => N.bolinha(k, objeto(x, 0, z, { esc }))); espalhar([[-14.6, -.6, .5], [1.2, -.6, .5]], (x, z, esc, i) => O.flor(k, objeto(x, 0, z, { esc }), i ? "#ffd84a" : "#ff7aa8"));
+      O.arvore(k, objeto(25.4, 0, -2.6, { esc: .42 })); D.casaDoCachorro(k, objeto(16.6, 0, -2, { giro: -.2, esc: .56 })); D.filhote(k, objeto(21.4, 0, -.6, { giro: -.2, esc: .58 })); D.filhote(k, objeto(12.4, 0, -.4, { giro: .2, esc: .44 }), { pelo: "#f3c06a", orelha: "#d8923a", clara: "#fff8e6", coleira: "#2f8fd8", empe: true }); D.tigela(k, objeto(24.8, 0, .6, { esc: .4 }));
+    },
+  },
+  "luigis-mansion-2": {
+    fundo(g) {
+      F.ceu(g, L, A, [[0, "#111a4c"], [.4, "#2a4a8a"], [.72, "#4fae9a"], [.94, "#b8f0b0"]]); estrelas(g, L, 30, 44, 7, "#dff4ff"); F.sol(g, 356, 24, 13, "#f6f7d8", "#9fe0d8");
+      espelhar(g, () => { F.nuvem(g, 50, 20, .6, "#4a62a8", "#33488c"); F.nuvem(g, 206, 14, .6, "#4a62a8", "#33488c"); F.serra(g, CHAO + 5, [[60, 22, 100], [160, 18, 90], [270, 21, 90]], "#24447c", "#30588f"); casteloGotico(g, CHAO + 4, [[30, 9, 22], [40, 11, 30], [150, 9, 26], [160, 11, 18], [246, 9, 22], [256, 11, 30]], "#182c5c", "#ffd86a"); [[86, 1], [206, 4]].forEach(([x, s]) => F.arvoreSeca(g, x, CHAO + 4, 22, "#121f48", s)); });
+    },
+    montar(k, objeto) {
+      piso(k, objeto, D.PISOS.jardim()); espalhar([[-24.6, -1.8, .5], [-8.6, -1.8, .5], [6.6, -1.8, .5]], (x, z, esc) => D.lapide(k, objeto(x, 0, z, { giro: .1, esc }))); espalhar([[-18, 1, .42, "#4fd4ea"], [-1.6, 1, .42, "#b07aff"], [11.4, 1.2, .4, "#7bea6a"]], (x, y, esc, i, c) => D.fantasma(k, objeto(x, y, -1, { giro: .1, esc }), c)); espalhar([[-13.4, -.8, .48], [2.4, -.8, .48]], (x, z, esc) => O.moeda(k, objeto(x, 0, z, { giro: .2, esc })));
+      D.mansao(k, objeto(17.4, 0, -2.6, { giro: -.14, esc: .4 })); D.portao(k, objeto(23.4, 0, -2.4, { esc: .6 }), 6); D.aspirador(k, objeto(21.2, 0, -.2, { giro: -.5, esc: .46 })); D.fantasma(k, objeto(25.4, 1.6, -.6, { giro: -.3, esc: .5 }), "#4fd4ea");
     },
   },
 };

@@ -17,9 +17,9 @@ export const folha = (w, z0, z1, r, R = r, b = 0) => { const s = new Shape(), t 
 
 /** As quatro cascas do portátil dobrável. A dobradiça fica em z = 0: a base vem para a frente e a tampa vai para trás.
  * raio: cantos longe da dobradiça. R: grossura da dobradiça. nos: onde ficam os dois anéis da base, em partes da meia largura. */
-export function conchas(kit, k, { LARG, PROF, BASE, TAMPA, raio = .36, junto = .12, R = .27, nos = [.36, .66], angulo = .5, dobra = .62, afasta = -1.2, arco = 0 }) {
+export function conchas(kit, k, { LARG, PROF, BASE, TAMPA, raio = .36, junto = .12, R = .27, nos = [.36, .66], angulo = .5, dobra = .62, afasta = -1.2, arco = 0, aba }) {
   const { camada, laje, rolo, metal } = k, W = LARG / 2, Z0 = R * .7, ZF = Z0 + PROF, EY = BASE - .07;
-  const { pose, pisoEmPe } = apoiado(kit, LARG, PROF, BASE, { angulo, frente: ZF, w: Math.min(LARG * .62, 4.4), para: [.6, -.6] });
+  const { pose, pisoEmPe } = apoiado(kit, LARG, PROF, BASE, { angulo, frente: ZF, w: Math.min(LARG * .62, 4.4), para: [.6, -.6], aba });
   const chao = (f = 0) => folha(W - f, Z0 + f, ZF - f, Math.max(.04, junto - f), Math.max(.05, raio - f), arco), ceu = (f = 0) => folha(W - f, -ZF + f, -Z0 - f, Math.max(.05, raio - f), Math.max(.04, junto - f)), tampa = dobradica(camada, { y: EY, dobra, afasta }), [n0, n1] = nos.map((n) => n * W);
   /** Metade de baixo: o fundo, com os furos pedidos, e a parede em volta. */
   const fundo = (pai, m, furos = [], alto = BASE * .5) => { laje(pai, furos.length ? comFuros(chao(0), ...furos) : chao(0), .08, m, 0, 0, 0, null, .04, 3); laje(pai, comFuros(chao(0), chao(.1)), alto, m, 0, .04, 0, null, .03, 3); };

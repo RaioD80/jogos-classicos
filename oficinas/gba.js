@@ -52,7 +52,7 @@ export default {
   cena: "aria",
   legenda: "Na tela fica assim",
   sobre: "Em 2001 o Game Boy deitou: tela larga no meio, botões dos lados e dois gatilhos em cima. Tinha força para jogos como os do Super Nintendo, na palma da mão, e continuava aceitando os cartuchos antigos.",
-  ficha: [["Processador", "ARM de 16,78 MHz"], ["Memória", "256 KB"], ["Tela", "Colorida, de 2,9 polegadas, sem luz"], ["Vendidos", "81,51 milhões, com todos os modelos"]],
+  ficha: [["Lançamento", "2001"], ["Processador", "ARM de 16,78 MHz"], ["Memória", "256 KB"], ["Tela", "Colorida, de 2,9 polegadas, sem luz"], ["Vendidos", "81,51 milhões, com todos os modelos"]],
   dentro: ["De cima para baixo: o cartucho, a frente, as borrachas com os botões L e R, a tela, a placa-mãe, a tampa de trás e as pilhas.", "O chip do meio guarda dois processadores: o novo e o dos Game Boys antigos. É por isso que ele roda os cartuchos velhos."],
   defeitos: [
     { titulo: "A tela é escura demais", nome: "Tela", falha: "Não tem luz própria", peca: "tela", tira: ["frente", "teclaLR"], tela: "fraco", texto: "Foi a maior reclamação de quem comprou. Em jogo de castelo e caverna, só dava para enxergar bem perto da janela ou de um abajur.", conserto: "É assim desde a fábrica. Hoje existem telas acesas que cabem no lugar. A troca pede um pouco de recorte no plástico." },

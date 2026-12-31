@@ -54,7 +54,7 @@ export default {
   montar: criar({ corpo: "#2e2e34", faixa: "#0f0f12", tecla: "#4a4a55", letra: "#d5d6dc" }),
   cena: "sonho",
   sobre: "O console da Sega para brigar com o PlayStation. Tinha dois processadores iguais trabalhando juntos, coisa rara na época e difícil de aproveitar. É querido pelos jogos de luta e de fliperama.",
-  ficha: [["Processador", "Dois SH-2 de 28,6 MHz"], ["Memória", "2 MB"], ["Jogo", "CD de até 650 MB"], ["Vendas", "9,26 milhões"]],
+  ficha: [["Lançamento", "1994 no Japão, 1995 nos EUA"], ["Processador", "Dois SH-2 de 28,6 MHz"], ["Memória", "2 MB"], ["Jogo", "CD de até 650 MB"], ["Vendidos", "9,26 milhões"]],
   dentro: ["De cima para baixo: a tampa do disco, o cartucho de memória, a tampa, o CD, o leitor, a fonte, a placa e a base.", "A placa é cheia de chips: dois processadores, dois chips só para a imagem, um para o som e até um só para cuidar do disco."],
   defeitos: [
     { titulo: "O console diz que não há disco", nome: "Lente do leitor", falha: "Suja ou gasta", peca: "lente", tela: "aviso", aviso: ["NENHUM DISCO", "NO LEITOR"], texto: "A lente lê o CD com um laser fraquinho. Com poeira ou muitos anos de uso, ela não enxerga o disco e o jogo não começa.", conserto: "Limpe a lente com um cotonete e álcool isopropílico, bem de leve. Se não resolver, o leitor precisa ser trocado." },

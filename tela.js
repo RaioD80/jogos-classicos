@@ -141,6 +141,8 @@ export function criarTela(canvas, nomeCena = "rio", placar = true) {
     if (defeito === "fraco") { g.globalAlpha = .8; ret("#23262c", 0, 0, L, A); g.globalAlpha = 1; }
     // Portátil de duas telas com a fita da tampa rompida: a tela de cima apaga e a de baixo continua.
     if (defeito === "metade") ret("#08090c", 0, 0, L, A / 2);
+    // O 3D sem óculos visto fora do lugar certo: as duas imagens aparecem separadas na tela de cima.
+    if (defeito === "dobrado") { const h = A > L ? A / 2 : A, d = 6 + Math.sin(t * 1.4) * 2; g.globalAlpha = .5; g.drawImage(canvas, 0, 0, L, h, d, 0, L, h); g.globalAlpha = .16; ret("#ff3b2a", 0, 0, L, h); g.globalAlpha = 1; }
     // Tela de toque fora do lugar: a caneta encosta na cruz e o ponto aparece longe dela.
     if (defeito === "toque") {
       const y0 = A > L ? A / 2 : 0, h = A - y0, w = A > L * 1.3 ? L : L * .8, x0 = (L - w) / 2, n = Math.floor(t / 2.6) % 3, v = (t % 2.6) / 2.6, [cx, cy] = [[.2, .26], [.8, .4], [.42, .8]][n].map((q, i) => Math.round(i ? y0 + q * h : x0 + q * w));

@@ -60,7 +60,7 @@ export default {
   cena: "columns",
   legenda: "Na tela fica assim",
   sobre: "O portátil da Sega já tinha tela colorida e acesa em 1990, quando o rival ainda era cinza e escuro. O preço disso era a fome: seis pilhas duravam de três a cinco horas. No Brasil, saiu pela Tectoy.",
-  ficha: [["Processador", "Z80 de 3,58 MHz"], ["Memória", "8 KB"], ["Tela", "Colorida, de 3,2 polegadas"], ["Vendidos", "10,62 milhões"]],
+  ficha: [["Lançamento", "1990"], ["Processador", "Z80 de 3,58 MHz"], ["Memória", "8 KB"], ["Tela", "Colorida, de 3,2 polegadas"], ["Vendidos", "10,62 milhões"]],
   dentro: ["De cima para baixo: o cartucho, a frente, a tela, a placa-mãe, as placas de som e de energia, a tampa de trás e as pilhas.", "Por dentro ele é parente do Master System: usa o mesmo tipo de processador e, com um adaptador, roda os cartuchos dele."],
   defeitos: [
     { titulo: "A imagem fica tão fraca que mal dá para ver", nome: "Capacitores", falha: "Vazaram com o tempo", peca: "capacitores", tela: "fraco", texto: "É o defeito mais famoso dele. Os capacitores pequenos da placa vazam depois de tantos anos, e a imagem fica pálida ou some.", conserto: "Quase todo Game Gear antigo precisa disto: trocar todos os capacitores e limpar a placa. É serviço de solda fina." },

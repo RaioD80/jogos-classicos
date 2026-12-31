@@ -27,6 +27,8 @@ const CONSOLES_EXEMPLO = {
   gamegear: { nome: "Game Gear", cor: "#2b3a55" },
   gameboy: { nome: "Game Boy", cor: "#5d6b2f" },
   gba: { nome: "Game Boy Advance", cor: "#5a3fae" },
+  ds: { nome: "Nintendo DS", cor: "#3d8fb8" },
+  n3ds: { nome: "Nintendo 3DS", cor: "#1f8a8f" },
 };
 
 const JOGOS_EXEMPLO = [
@@ -56,6 +58,8 @@ const JOGOS_EXEMPLO = [
   ["Columns", 1990, "gamegear", "Três pedras da mesma cor em linha, e elas somem."],
   ["Tetris", 1989, "gameboy", "As peças caem, as linhas somem e ninguém larga."],
   ["Castlevania: Aria of Sorrow", 2003, "gba", "Um castelo dentro de um eclipse e almas para colecionar."],
+  ["Nintendogs", 2005, "ds", "Um filhote que atende pelo nome e pede carinho na tela."],
+  ["Luigi's Mansion 2", 2013, "n3ds", "Uma lanterna, um aspirador e muitos fantasmas para prender."],
 ].map(([nome, ano, console, descricao], i) => ({
   id: i + 1, nome, ano, descricao, imagem_url: null, consoles: CONSOLES_EXEMPLO[console],
 }));

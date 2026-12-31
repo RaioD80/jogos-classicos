@@ -57,7 +57,7 @@ export default {
   controle: (k, g) => dreamcast(k, g, { cor: "#dfe6f2", detalhe: "#4f8fd8" }),
   legenda: "Na tela fica assim",
   sobre: "Uma TV de 14 polegadas com um Dreamcast dentro. Só saiu no Japão, em uma edição pequena, por umas quatro vezes o preço do console comum. Vinha com câmera, teclado e controle remoto.",
-  ficha: [["Lançamento", "2000"], ...original.ficha.slice(0, 3), ["Mudou", "TV e console em uma peça só, em plástico azul transparente"]],
+  ficha: [["Lançamento", "2000"], ...original.ficha.slice(1, 4), ["Mudou", "TV e console em uma peça só, em plástico azul transparente"]],
   dentro: ["De cima para baixo: a tampa do disco, a câmera, a carcaça, o disco, o leitor, a frente, o tubo de imagem, a placa da TV, a placa do console e a base.", "O tubo é uma garrafa de vidro sem ar dentro. A bobina de cobre guia o raio que desenha a imagem, linha por linha, no vidro da frente."],
   defeitos: [
     { titulo: "Aparecem manchas de cor nos cantos", nome: "Tubo de imagem", falha: "Magnetizado", peca: "tela", tira: "frente", tela: "manchado", texto: "Uma caixa de som perto da tela magnetiza o tubo, e as cores saem do lugar. O jogo continua normal, só a imagem fica manchada.", conserto: "Afaste as caixas de som, desligue por meia hora e ligue de novo. Se a mancha ficar, um técnico desmagnetiza o tubo em um minuto." },

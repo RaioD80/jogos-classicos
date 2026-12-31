@@ -3,6 +3,7 @@ import { acaso } from "./base.js";
 import * as O from "./objetos.js";
 import * as N from "./objetos-modernos.js";
 import * as P from "./objetos-portateis.js";
+import * as D from "./objetos-duastelas.js";
 import * as F from "./fundos.js";
 import { DIA, colar, lombada, radial, retrato, titulo } from "./partes.js";
 
@@ -68,6 +69,48 @@ export const PORTATEIS = {
         const e = retrato(360, 900, 6.4, (k, g, objeto) => O.espadao(k, objeto(0, -7.4, 0, { giro: -.3, esc: 1.24 })), { olho: [0, 2, 30] }), m = retrato(520, 340, 7.8, (k, g, objeto) => P.morcego(k, objeto(0, -1.4, 0, { giro: .1 }), "#3a2456"), { olho: [0, 1, 30] }), a = (cor) => retrato(260, 380, 4.4, (k, g, objeto) => P.alma(k, objeto(-.6, -2.4, 0), cor, 1), { olho: [0, 1, 30] });
         colar(c, e, 320, 420, 360, undefined, { cor: "#ffe6b0", traco: 8 }); colar(c, m, 60, 500, 270, undefined, { cor: "#0e0820", traco: 6, giro: -.2 }); colar(c, m, 680, 600, 230, undefined, { cor: "#0e0820", traco: 6, giro: .2 }); [["#ff4438", 110, 900], ["#3a8cff", 690, 900], ["#ffc92a", 740, 420]].forEach(([q, x, y]) => colar(c, a(q), x, y, 170, undefined, { cor: "#1a0f30", traco: 6 }));
         titulo(c, [["ARIA", .62], ["OF SORROW", .96]], { x: 60, y: 226, larg: w - 120, fonte: "900 {}px Cinzel", tintas: ["#fff0d0", "#ffd38a"], contorno: "#1a0f30", traco: .2, folga: .84 }); c.fillStyle = "#ffe6c0"; c.font = "700 74px Cinzel"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("CASTLEVANIA", w / 2, 178); faixaDeCima(c, w, "GAME BOY ADVANCE", "#3a2f7c", "#e8e4ff");
+      },
+    },
+  },
+  "nintendogs": {
+    luz: { ...DIA, sol: ["#fff4dc", 3.1, [-15, 24, 16]], contra: ["#ffe0a8", 1.4, [14, 12, -18]] },
+    fundo(g, w, h) {
+      F.ceu(g, w, h, [[0, "#35b4d8"], [.34, "#8fe0e4"], [.58, "#f4f7cf"], [.74, "#ffe9a8"]]); F.nuvem(g, 22, 62, .9); F.nuvem(g, 206, 40, .8); F.nuvem(g, 128, 82, .55); F.arcoIris(g, 88, 150, 92, 5); F.morro(g, 30, 196, 130, 40, "#8fd06a", "#b0e486", "#72b852"); F.morro(g, 236, 200, 150, 46, "#7cc45c", "#a2dc78", "#62aa48");
+      [[4, 34, 44, "#ff8f7a", "#c24a3c"], [44, 30, 34, "#ffd26a", "#c98a2a"], [206, 34, 40, "#8fb8f4", "#4a6cc0"], [246, 38, 50, "#f7a8cc", "#b8508a"]].forEach(([x, l, a, c, t]) => { g.fillStyle = c; g.fillRect(x, 206 - a, l, a); F.poligono(g, t, [[x - 4, 206 - a], [x + l / 2, 206 - a - l * .56], [x + l + 4, 206 - a]]); g.fillStyle = "#fff8e0"; [[.18, .72], [.6, .72], [.18, .34]].forEach(([p, q]) => g.fillRect(Math.round(x + l * p), Math.round(206 - a * q), 8, 8)); g.fillStyle = t; g.fillRect(Math.round(x + l * .6), 206 - 14, 8, 14); }); g.fillStyle = "#6bb84e"; g.fillRect(0, 204, w, 14);
+    },
+    montar(k, objeto, { console: con, caixa }) {
+      chao(k, objeto, O.PISOS.grama("#b5763c")); caixa(-7.7, -3.4, .4); con(5, 3, -.3, 1.14); D.cerca(k, objeto(2.6, 0, -8.4), 6, 3.8); D.cerca(k, objeto(12.4, 0, -8.4), 4, 3.8); O.arvore(k, objeto(13.4, 0, -6.8, { esc: .98 })); D.casaDoCachorro(k, objeto(7.2, 0, -7, { giro: -.34, esc: .94 }));
+      D.filhote(k, objeto(11.1, 0, 4.8, { giro: -.36, esc: .9 })); D.filhote(k, objeto(-11.4, 0, 6.2, { giro: .4, esc: .7 }), { pelo: "#f3c06a", orelha: "#d8923a", clara: "#fff8e6", coleira: "#2f8fd8", empe: true });
+      D.osso(k, objeto(-5.4, 0, 8.4, { giro: .3 }), "#fff3d8", .86); N.bolinha(k, objeto(-2, 0, 7.6, { esc: 1.1 })); D.tigela(k, objeto(7.2, 0, 9, { esc: .78 })); [[-8.4, 9.4], [2.2, 9.6], [13.8, 9.4]].forEach(([x, z], i) => O.flor(k, objeto(x, 0, z, { esc: .62 }), ["#ff7aa8", "#ffd84a", "#ffffff"][i]));
+    },
+    console: "ds",
+    caixa: {
+      cor: "#f1efe8", lombada: lombada("#e8604c", "NINTENDOGS", "#ffffff", "400 {}px 'Luckiest Guy'", 112),
+      pintar(c, w, h) {
+        degrade(c, w, h, [[0, "#45c0de"], [.5, "#b8f0e0"], [.74, "#fff3b8"], [1, "#ffd98a"]]); radial(c, w, h, w * .5, h * .6, 560, "#ffffffb0"); c.fillStyle = "#ffffff55"; [[110, 420, 1], [780, 520, 1.2], [90, 760, .8], [830, 860, .9]].forEach(([x, y, t]) => { c.save(); c.translate(x, y); c.scale(t, t); [[0, 14, 34, 28], [-38, -18, 13, 17], [-14, -40, 13, 18], [14, -40, 13, 18], [38, -18, 13, 17]].forEach(([a, b, p, q]) => { c.beginPath(); c.ellipse(a, b, p, q, 0, 0, 7); c.fill(); }); c.restore(); }); c.fillStyle = "#6bbf4e"; c.beginPath(); c.ellipse(w / 2, h + 60, w * .8, 260, 0, 0, 7); c.fill();
+        const f = (o, giro = 0) => retrato(620, 760, 9.4, (k, g, objeto) => D.filhote(k, objeto(0, -4.4, 0, { giro }), o), { olho: [0, 3, 30] }); colar(c, f({ pelo: "#f3c06a", orelha: "#d8923a", clara: "#fff8e6", coleira: "#2f8fd8", empe: true }, .3), 20, 640, 430, undefined, { cor: "#5a3418", traco: 9 }); colar(c, f({ pelo: "#4a4048", orelha: "#2a2228", clara: "#fff6ea", coleira: "#f2b92c" }, -.3), w - 450, 650, 430, undefined, { cor: "#2a1a18", traco: 9 }); colar(c, f({}), w / 2 - 300, 560, 600, undefined, { cor: "#4a2410", traco: 11 });
+        titulo(c, [["NINTENDOGS"]], { x: 44, y: 196, larg: w - 88, fonte: "400 {}px 'Luckiest Guy'", tintas: ["#ff6a5a", "#ff9a2e", "#ffc92a", "#7ccc4a", "#2fb0d8"], contorno: "#3a2a5c", traco: .2, sombra: .05 }); faixaDeCima(c, w, "NINTENDO DS", "#4a4e5a", "#f4f5f8");
+      },
+    },
+  },
+  "luigis-mansion-2": {
+    luz: { sol: ["#e4e8ff", 2.6, [-15, 22, 15]], ceu: ["#b8c4ff", "#2f5a5c", .95], contra: ["#7affc0", 1.7, [12, 11, -18]], pontos: [["#ffcf6a", 160, 4, 6, 1, 22]], reflexo: { parede: "#4a4a94", mesa: "#3a6a6c", teto: "#e0e4ff", lado: "#c0ccff", outro: "#8affc8", forca: .55 } },
+    fundo(g, w, h) {
+      F.ceu(g, w, h, [[0, "#0b1038"], [.3, "#1f2f78"], [.52, "#2f6a94"], [.7, "#6fd0a4"], [.8, "#c4f4b8"]]); estrelas(g, w, 84, 46, 7, "#dff4ff"); F.sol(g, 216, 52, 27, "#f6f7d8", "#9fe0d8"); g.fillStyle = "#d5dcb4"; [[208, 44, 5], [226, 58, 6], [212, 66, 3]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }); [[24, 62, .8], [128, 40, .6], [252, 86, .7]].forEach(([x, y, t]) => F.nuvem(g, x, y, t, "#4a62a8", "#33488c"));
+      F.serra(g, 214, [[30, 50, 100], [110, 36, 90], [190, 56, 120], [270, 40, 90]], "#24447c", "#30588f"); casteloGotico(g, 214, [[28, 14, 44], [42, 18, 60], [262, 16, 50], [246, 12, 36]], "#182c5c", "#ffd86a"); [[6, 1], [86, 4], [280, 2]].forEach(([x, s]) => F.arvoreSeca(g, x, 214, 40, "#121f48", s)); g.globalAlpha = .3; [[30, 196, 60, 6], [170, 202, 80, 7], [250, 192, 50, 5]].forEach(([x, y, a, b]) => F.bola(g, "#d8ffe0", x, y, a, b)); g.globalAlpha = 1;
+    },
+    montar(k, objeto, { console: con, caixa }) {
+      chao(k, objeto, D.PISOS.jardim()); caixa(-7.7, -3.4, .4); con(5, 3, -.3, 1.2); D.mansao(k, objeto(8.6, 0, -8, { giro: -.26, esc: .92 })); D.lapide(k, objeto(.6, 0, -6.4, { giro: -.1, esc: .9 }));
+      D.fantasma(k, objeto(13.2, 7.2, -3.6, { giro: -.3, esc: .84 }), "#4fd4ea"); D.fantasma(k, objeto(-1, 11.2, -4.6, { giro: .1, esc: .7 }), "#b07aff", { claro: "#ecdcff" }); D.aspirador(k, objeto(9.9, 0, 4.4, { giro: -.62, esc: .82 })); D.lanterna(k, objeto(-10.4, 0, 6.8, { giro: -.36, esc: .92 })); O.moeda(k, objeto(-5.2, 0, 9, { giro: .3, esc: .8 })); O.moeda(k, objeto(-2.4, 0, 8.4, { giro: -.2, esc: .66 })); D.fantasma(k, objeto(3.2, 1, 9.4, { giro: .1, esc: .44 }), "#7bea6a", { claro: "#e6ffd8" });
+    },
+    console: "n3ds",
+    caixa: {
+      cor: "#f1efe8", lombada: lombada("#14532f", "LUIGI'S MANSION 2", "#d6ff9a", "400 {}px 'Luckiest Guy'", 92),
+      pintar(c, w, h) {
+        degrade(c, w, h, [[0, "#0a1236"], [.4, "#1f4a80"], [.7, "#3fae8c"], [1, "#b8f09a"]]); c.save(); c.scale(4.6, 4.6); estrelas(c, w / 4.6, 100, 60, 9, "#dff4ff"); F.sol(c, 100, 128, 56, "#f8f6d4", "#8fe0d0"); [[14, 1], [188, 3]].forEach(([x, s]) => F.arvoreSeca(c, x, 262, 74, "#0f1c40", s)); F.serra(c, 300, [[30, 40, 110], [110, 30, 100], [190, 44, 120]], "#123050", "#1d4568"); c.restore();
+        colar(c, retrato(760, 960, 13.6, (k, g, objeto) => D.mansao(k, objeto(0, -8.4, 0, { giro: -.2 })), { olho: [0, 2, 30] }), w / 2 - 330, 420, 660, undefined, { cor: "#0c0f2c", traco: 11 }); const f = (cor, claro, giro) => retrato(420, 480, 6.6, (k, g, objeto) => D.fantasma(k, objeto(0, -2.8, 0, { giro }), cor, { claro }), { olho: [0, 1, 30] });
+        colar(c, f("#4fd4ea", "#d6fbff", .3), 20, 520, 280, undefined, { cor: "#0c0f2c", traco: 8, giro: -.1 }); colar(c, f("#b07aff", "#ecdcff", -.3), w - 300, 600, 280, undefined, { cor: "#0c0f2c", traco: 8, giro: .12 }); colar(c, retrato(720, 620, 11.4, (k, g, objeto) => D.aspirador(k, objeto(-.8, -3.6, 0, { giro: -.5 })), { olho: [2, 5, 30] }), w / 2 - 290, 900, 640, undefined, { cor: "#0c0f2c", traco: 11 });
+        titulo(c, [["LUIGI'S", .72], ["MANSION 2"]], { x: 60, y: 160, larg: w - 120, fonte: "400 {}px 'Luckiest Guy'", tintas: ["#eaffb0", "#7be04a"], contorno: "#0c1a30", traco: .22, folga: .84, sombra: .05 }); faixaDeCima(c, w, "NINTENDO 3DS", "#c8242c", "#ffffff");
       },
     },
   },

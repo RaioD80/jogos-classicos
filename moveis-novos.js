@@ -99,6 +99,14 @@ export function novos(kit) {
     tubo(g, .4, .24, plastico("#d3262e", .5), 0, 1.7, .5); bola(pelo, .86, 0, 2.5, .75, 1, .95, 1); bola(claro, .5, 0, 2.2, 1.45, .95, .75, .9); bola(preto, .17, 0, 2.42, 1.86); [-1, 1].forEach((l) => { bola(preto, .13, l * .36, 2.72, 1.44); const o = bola(escuro, .42, l * .86, 2.3, .62, .42, 1.5, .8); o.rotation.z = l * .22; });
     return g;
   };
+  // Filhote de verdade, sentado e de língua para fora. Olha para a frente do grupo.
+  const filhote = (pai, x, z, giro, t = 1) => {
+    const g = grupo(pai, x, 0, z, giro, t), pelo = plastico("#b06a2a", .9, .35), escuro = plastico("#6d3b16", .9, .35), claro = plastico("#fbf0dc", .92, .3), preto = liso("#17120f", .14), bola = (m, r, a, b, c, sx = 1, sy = 1, sz = 1, gz = 0) => { const e = por(g, new SphereGeometry(r, 32, 24), m, a, b, c); e.scale.set(sx, sy, sz); e.rotation.z = gz; return e; };
+    encostar(pai, 6.4 * t, 6 * t, x, z, giro); bola(pelo, 2.1, 0, 2.9, -.4, 1, 1.36, 1.05); bola(claro, 1.5, 0, 3.1, .72, .92, 1.4, .74); cabo(g, [[0, 1, -2.2], [.7, 1.4, -3.3], [1.5, 2.6, -3.7], [1.9, 3.9, -3.4]], .36, pelo); bola(claro, .42, 1.95, 4.1, -3.3);
+    [-1, 1].forEach((l) => { bola(pelo, 1.36, l * 1.6, 1.3, -.2, .86, 1, 1.3); bola(claro, .64, l * 1.86, .42, 1.5, 1, .66, 1.6); tubo(g, .6, 3.3, claro, l * .78, 0, 1.24, null, .74, .1); bola(claro, .74, l * .8, .46, 1.8, 1, .66, 1.36); [-.24, 0, .24].forEach((d) => caixa(g, .04, .3, .05, plastico("#c9ae88", .9), l * .8 + d, .14, 2.74, null, .01)); });
+    tubo(g, 1.3, .5, plastico("#d8302e", .5), 0, 4.86, .15, null, 1.24, .12); const m = tubo(g, .4, .1, metal("#f0c03c", .25), 0, 4.5, 1.5); m.rotation.x = Math.PI / 2 - .2; const topo = grupo(g, 0, 0, 0); bola(pelo, 2, 0, 7.05, .5, 1.08, .96, 1); bola(claro, 1.08, 0, 6.42, 2.1, 1.08, .8, .98); bola(claro, .9, 0, 7.5, 1.72, .46, 1.66, .8); bola(preto, .37, 0, 6.86, 3.02, 1.25, .85, .8);
+    bola(plastico("#8a2f2c", .6), .56, 0, 5.86, 2.36, 1, .5, .9); bola(plastico("#ff8a94", .5), .44, 0, 5.62, 2.74, .86, .3, 1.2); [-1, 1].forEach((l) => { bola(preto, .36, l * .84, 7.4, 2.12); bola(liso("#ffffff", .1), .1, l * .84 - .1, 7.56, 2.44); bola(escuro, 1, l * 2.06, 6.5, .3, .36, 1.66, .98, l * .2); }); return topo && g;
+  };
   // Cinto de segurança: a fita com o fecho cinza de botão vermelho
   const cinto = (pai, x, z, giro, comp = 14, cor = "#23242a") => {
     const g = grupo(pai, x, 0, z, giro), fita = plastico(cor, .8, .3), cinza = plastico("#5b5d66", .5); encostar(pai, comp, 1.8, x, z, giro); caixa(g, comp, .1, 1.6, fita, -comp / 2, .04, 0, null, .04); [-.52, .52].forEach((d) => caixa(g, comp, .02, .05, plastico("#4a4c56", .8), -comp / 2, .13, d));
@@ -114,5 +122,5 @@ export function novos(kit) {
     const g = grupo(pai, x, 0, z, giro), geo = new PlaneGeometry(w, h, 48, 1), p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const a = p.getX(i), u = Math.abs(a) / (w / 2); p.setXYZ(i, a, .1 + .5 * Math.sin(Math.min(1, u * 4) * Math.PI / 2) * (1 - u * u * .8), -p.getY(i)); }
     geo.computeVertexNormals(); por(g, geo, mapa(map, .55)); caixa(g, w + .1, .1, h + .06, liso("#efe6d2", .8), 0, .01, 0, null, .02); encostar(pai, w, h, x, z, giro); return g;
   };
-  return { ...k, lanterna, revista, almofada, mapaDobrado, salgadinho, cachorrinho, cinto, dePe, arvoreDeNatal, presente, gorro, panetone, prancha, coco, oculos, taxi, futebol, bandeirinhas, pipa, botoes, trave, album, figurinhas, filtro, estrela, PlaneGeometry, SphereGeometry, laje, metal };
+  return { ...k, filhote, lanterna, revista, almofada, mapaDobrado, salgadinho, cachorrinho, cinto, dePe, arvoreDeNatal, presente, gorro, panetone, prancha, coco, oculos, taxi, futebol, bandeirinhas, pipa, botoes, trave, album, figurinhas, filtro, estrela, PlaneGeometry, SphereGeometry, laje, metal };
 }
