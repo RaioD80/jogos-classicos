@@ -55,6 +55,11 @@
       <section id="sobre">
         <div class="painel">
           <div class="faixa"><h2 id="oficina-nome"></h2><img id="figura-console" class="figura" alt=""></div>
+          <!-- Versões do console. Cada botão troca o modelo que está em cima da mesa -->
+          <div id="modelos" class="modelos" role="group" aria-labelledby="modelos-titulo" hidden>
+            <h3 id="modelos-titulo">Escolha o modelo</h3>
+            <div id="modelos-lista" class="modelos-lista"></div>
+          </div>
           <div class="painel-texto">
             <p id="oficina-sobre"></p>
             <dl id="oficina-ficha" class="tecnica"></dl>
@@ -65,6 +70,7 @@
         <div class="painel">
           <div class="faixa"><h2>O que tem dentro</h2><img id="figura-placa" class="figura" alt=""></div>
           <div class="painel-texto">
+            <div id="dentro"></div>
             <p class="dica so3d"><svg class="icone icone-mao" aria-hidden="true"><use href="icones.svg#mao"/></svg>Toque para ver de perto</p>
             <div id="partes" class="partes so3d"></div>
           </div>

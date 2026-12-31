@@ -102,8 +102,14 @@ function criarArte(jogo, par) {
 }
 
 const consoleDe = (jogo) => jogo.consoles?.nome ?? "Console não informado";
+// Versões do console, com a original na frente. Lista vazia quando ele ainda não tem modelo 3D.
+const modelosDe = (nome) => {
+  const { arquivo, ano, versoes = [] } = CONSOLES.get(nome) ?? {};
+  return arquivo ? [{ arquivo, nome, ano }, ...versoes.map(([outro, nomeDele, anoDele]) => ({ arquivo: outro, nome: nomeDele, ano: anoDele }))] : [];
+};
 const paginaDe = (jogo) => `jogo.html?id=${encodeURIComponent(jogo.id)}`;
 const contarJogos = (n) => (n === 1 ? "+1 jogo" : `+${n} jogos`);
+const semQuebra = (nome) => nome.replace(/ (?=\d)/g, "\u00a0"); // "PlayStation 2" nunca separa o número
 
 // outros: jogos do mesmo console, que ficam dentro da página deste.
 function criarCartao(jogo, outros = []) {
@@ -116,6 +122,9 @@ function criarCartao(jogo, outros = []) {
   // No cartão largo, o ano do segundo jogo fica em cima dele.
   if (parceiro && outros.length === 1) arte.append(criar("p", "ano ano-direita", parceiro.ano));
   else if (outros.length) arte.append(criar("p", "ano ano-direita mais", contarJogos(outros.length)));
+  // Quantos modelos do console abrem em 3D
+  const modelos = modelosDe(consoleDe(jogo)).length;
+  if (modelos > 1) arte.append(criar("p", "ano ano-embaixo", `${modelos} modelos`));
 
   const titulo = criar("h2");
   const link = criar("a", "", parceiro ? `${jogo.nome} e ${parceiro.nome}` : jogo.nome);
@@ -123,7 +132,7 @@ function criarCartao(jogo, outros = []) {
   titulo.append(link);
 
   const console = criar("p", "console");
-  console.append(icone("controle"), consoleDe(jogo));
+  console.append(icone("controle"), semQuebra(consoleDe(jogo)));
 
   const dados = criar("div", "dados");
   dados.append(titulo, console, icone("seta"));

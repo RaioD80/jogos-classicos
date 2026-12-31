@@ -7,16 +7,18 @@ import * as MODERNOS from "../controles-modernos.js";
 
 const CONTROLES = { ...ANTIGOS, ...MODERNOS };
 
-export async function console3d(g, nome, etiqueta) {
+// comoNaMesa: na mesma posição do modelo 3D da página. Sem isso, o PlayStation 2 fica em pé.
+export async function console3d(g, nome, etiqueta, comoNaMesa = false) {
   const { default: { montar } } = await import(`../oficinas/${nome}.js`), kit = criarKit(g), medidas = montar(kit, etiqueta), { pose, escala } = medidas;
   medidas.escondidas?.forEach((p) => g.traverse((m) => { if (m.userData.peca === p) m.visible = false; }));
+  const dele = kit.camadas.filter((c) => c.nome !== "Fonte de fora" || void c.g.removeFromParent()); // a fonte que fica na mesa não aparece
   if (pose || escala) {
     // Consoles de 2001 em diante: do tamanho certo e, os que ficam em pé, no suporte.
-    const todo = new T.Group(), corpo = new T.Group(), p = pose?.(1) ?? {}; kit.camadas.forEach((c) => (c.solta ? todo : corpo).add(c.g)); todo.add(corpo); g.add(todo);
+    const todo = new T.Group(), corpo = new T.Group(), p = pose?.(1) ?? {}; dele.forEach((c) => (c.solta ? todo : corpo).add(c.g)); todo.add(corpo); g.add(todo);
     todo.scale.setScalar(escala ?? 1); corpo.rotation.order = "YXZ"; corpo.rotation.set(p.rx ?? 0, 0, p.rz ?? 0); corpo.position.set(p.x ?? 0, p.y ?? 0, p.z ?? 0); return medidas;
   }
-  kit.camadas.filter((c) => c.y === 0 && c !== kit.camadas[0]).forEach((c) => c.g.removeFromParent()); // o que fica solto na mesa
-  if (nome !== "ps2") return medidas;
+  dele.filter((c) => c.y === 0 && c !== dele[0]).forEach((c) => c.g.removeFromParent()); // o que fica solto na mesa
+  if (nome !== "ps2" || comoNaMesa) return medidas;
   // O PlayStation 2 fica em pé, com o nome lido na horizontal.
   const deitado = new T.Group(); deitado.add(...g.children); g.add(deitado); deitado.rotation.z = Math.PI / 2; deitado.position.set(1, 7.3, 0);
   deitado.traverse((m) => { if (m.geometry?.type === "PlaneGeometry" && m.geometry.parameters.height > 1) m.visible = false; });

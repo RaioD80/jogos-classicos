@@ -121,6 +121,15 @@ export function modernas(k) {
     caixa(pai, w, h, d, plastico(cor, .5, .08), x, y, z, peca, .08); plano(pai, Math.min(w * .7, 3), Math.min(d * .5, 1.8), etiquetaTecnica(480, 300, linhas, { faixa: "#d9a21c" }), x, y + h + .004, z, peca);
     if (lados) [-1, 1].forEach((l) => repetir(pai, gCaixa(.02, h * .6, .09, .005), liso("#08080a", .9), Array.from({ length: Math.floor(d / .24) - 2 }, (_, i) => [x + l * (w / 2), y + h * .2, z - d / 2 + .4 + i * .24]), peca));
   };
+  // Fonte que fica fora do console, na mesa. cabo: pontos do fio dela até a tomada do console. parede: pontos do fio que vai para a parede.
+  const fonteDeFora = (pai, x, z, giro, { w = 2, h = 1.2, d = 4.3, cor = "#1b1c20", etiqueta = "#e9e6de", peca = "fonte", linhas = ["FONTE", "100-240V  50/60Hz", "8,5V  5,6A"], cabo: fio = null, parede = null, raio = .1, acesa = "#5ae06a" } = {}) => {
+    const g = new Group(), m = plastico(cor, .5, .12); g.position.set(x, 0, z); g.rotation.y = giro; pai.add(g);
+    caixa(g, w, h, d, m, 0, 0, 0, peca, .2); laje(g, comFuros(redondo(w - .06, d - .06, .2), redondo(w - .16, d - .16, .16)), .03, plastico("#0c0c0e", .6), 0, h * .5, 0, peca, .005);
+    plano(g, w * .74, d * .5, etiquetaTecnica(300, 330, linhas, { fundo: etiqueta }), 0, h + .004, .15, peca); if (acesa) caixa(g, .16, .04, .1, k.luz(acesa, 1.4), 0, h - .015, -d * .38, peca, .01);
+    [-1, 1].forEach((l) => deitar(tubo(g, .2, .5, borracha("#141417"), 0, h * .5, l * d / 2 - (l < 0 ? .5 : 0), peca, .16, .04)));
+    if (fio) cabo(pai, fio, raio, borracha("#17171a"), peca); if (parede) cabo(pai, parede, raio, borracha("#17171a"), peca);
+    return g;
+  };
 
   // ---------- Tomadas ---------- A abertura olha para trás; com lado = 1, olha para a frente.
   const vao = () => liso("#060607", .95);
@@ -133,5 +142,5 @@ export function modernas(k) {
   // Grade de respiro: furos redondos em linhas alternadas. de: "cima", "tras", "frente" ou "lado".
   const respiro = (pai, nx, ny, passo, x, y, z, { de = "tras", r = passo * .36, peca = null } = {}) => { const geo = new CylinderGeometry(r, r, .02, 6); repetir(pai, geo, vao(), Array.from({ length: nx * ny }, (_, i) => { const l = Math.floor(i / nx), a = (i % nx - (nx - 1) / 2 + (l % 2) * .5 - .25) * passo, b = (l - (ny - 1) / 2) * passo * .87; return de === "cima" ? [x + a, y, z + b] : de === "lado" ? [x, y + b, z + a, 0, 0, Math.PI / 2] : [x + a, y + b, z, 0, Math.PI / 2]; }), peca).castShadow = false; };
 
-  return { ...k, casca, frontal, botao, nucleo, memoria, miudezas, regulagem, aletas, tuboDeCalor, cobre, ventoinha, hd, leitorFechado, fonte, hdmi, usb, rede, forca, avMultipla, respiro, plano, gravado, deitar, borracha, ouro, estampa };
+  return { ...k, casca, frontal, botao, nucleo, memoria, miudezas, regulagem, aletas, tuboDeCalor, cobre, ventoinha, hd, leitorFechado, fonte, fonteDeFora, hdmi, usb, rede, forca, avMultipla, respiro, plano, gravado, deitar, borracha, ouro, estampa };
 }

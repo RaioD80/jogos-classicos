@@ -1,4 +1,4 @@
-// Página de um jogo: jogo.html?id=3
+// Página de um jogo: jogo.html?id=3. Com &modelo=ps2slim, ela já abre em outra versão do console.
 
 const pegar = (id) => document.getElementById(id);
 
@@ -25,10 +25,10 @@ function mostrarOutros(jogo, todos, nomeConsole) {
 
 async function mostrarJogo(jogo, todos) {
   document.title = jogo.nome;
-  const nomeConsole = consoleDe(jogo), arquivo = CONSOLES.get(nomeConsole)?.arquivo;
+  const nomeConsole = consoleDe(jogo), modelos = modelosDe(nomeConsole);
   const { cena, curiosidade, cor, faixa, etiqueta } = CAPAS.get(jogo.nome) ?? {};
   mostrarOutros(jogo, todos, nomeConsole);
-  if (!arquivo) return mostrarFicha(jogo);
+  if (!modelos.length) return mostrarFicha(jogo);
 
   pegar("jogo-ano").textContent = jogo.ano;
   // "Série: subtítulo" quebra a linha depois dos dois-pontos.
@@ -38,13 +38,12 @@ async function mostrarJogo(jogo, todos) {
   pegar("jogo-curiosidade").hidden = !curiosidade;
   if (cor) pegar("oficina").style.setProperty("--cor", cor);
   if (faixa) document.querySelectorAll(".faixa").forEach((f) => { f.style.backgroundImage = `url("${faixa}")`; f.classList.add("mundo"); });
-  pegar("figura-console").src = `imagens/cartoes/${arquivo}.webp`;
-  pegar("figura-placa").src = `imagens/cartoes/${arquivo}-placa.webp`;
   pegar("pagina").hidden = true;
   pegar("oficina").hidden = false;
   try {
-    const [{ abrirOficina }, { default: oficina }] = await Promise.all([import("./oficina.js"), import(`./oficinas/${arquivo}.js`)]);
-    await abrirOficina(oficina, nomeConsole, cena ?? oficina.cena, etiqueta && { cena, ...etiqueta });
+    const pedido = new URLSearchParams(location.search).get("modelo"), inicial = modelos.find((m) => m.arquivo === pedido) ?? modelos[0];
+    const [{ abrirOficina }] = await Promise.all([import("./oficina.js"), import(`./oficinas/${inicial.arquivo}.js`)]); // os dois arquivos vêm ao mesmo tempo
+    await abrirOficina({ modelos, inicial, cena, etiqueta: etiqueta && { cena, ...etiqueta } });
   } catch (erro) {
     window.console.error("Não foi possível abrir o console em 3D:", erro);
     // Sem o 3D, a página mostra pelo menos a ficha do jogo.

@@ -59,6 +59,7 @@ const DUPLAS = new Map([
 
 // Consoles que abrem em 3D, com o nome igual ao do banco. falha: o defeito mais famoso, que aparece na página inicial.
 // arquivo: nome usado em oficinas/ (o modelo), imagens/dentro- (a foto) e imagens/cartoes/ (as figuras do console e da placa).
+// ano: lançamento do primeiro modelo. versoes: os outros modelos, [arquivo, nome, ano], que aparecem como botões na página do jogo.
 const CONSOLES = new Map([
   ["Atari 2600", { arquivo: "atari", falha: "os contatos do cartucho, sujos ou oxidados." }],
   ["Nintendo (NES)", { arquivo: "nes", falha: "o conector de 72 contatos, que fazia a tela piscar sem parar." }],
@@ -66,7 +67,7 @@ const CONSOLES = new Map([
   ["Mega Drive", { arquivo: "mega", falha: "o botão de volume do fone, que chiava de tanta poeira." }],
   ["PlayStation", { arquivo: "ps1", falha: "o trilho do leitor, que gastava. Muita gente virava o console de ponta-cabeça para o jogo rodar." }],
   ["Nintendo 64", { arquivo: "n64", falha: "a alavanca do controle, que ficava mole de tanto jogar." }],
-  ["PlayStation 2", { arquivo: "ps2", falha: "a lente do leitor, que parava de reconhecer os discos." }],
+  ["PlayStation 2", { arquivo: "ps2", ano: 2000, versoes: [["ps2slim", "PlayStation 2 Slim", 2004]], falha: "a lente do leitor, que parava de reconhecer os discos." }],
   ["Xbox", { arquivo: "xbox", falha: "o capacitor do relógio, que vazava e corroía a placa." }],
   ["GameCube", { arquivo: "gc", falha: "a lente do leitor, que cansava e parava de ler os minidiscos." }],
   ["Xbox 360", { arquivo: "x360", falha: "a solda do chip de vídeo, que rachava com o calor e acendia as três luzes vermelhas." }],
