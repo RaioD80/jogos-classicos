@@ -38,7 +38,19 @@ insert into public.consoles (nome, ano, cor) values
   ('Super Nintendo', 1990, '#5b3f99'),
   ('PlayStation', 1994, '#4a5160'),
   ('Nintendo 64', 1996, '#1c6e3d'),
-  ('PlayStation 2', 2000, '#16307a');
+  ('PlayStation 2', 2000, '#16307a'),
+  ('Xbox', 2001, '#2f7d2a'),
+  ('GameCube', 2001, '#5a4bb0'),
+  ('Xbox 360', 2005, '#4f8a22'),
+  ('Wii', 2006, '#2a8fb4'),
+  ('PlayStation 3', 2006, '#2a2f3c'),
+  ('Wii U', 2012, '#0f7fa8'),
+  ('PlayStation 4', 2013, '#1f4fa8'),
+  ('Xbox One', 2013, '#1b6b2c'),
+  ('Nintendo Switch', 2017, '#c92c1c'),
+  ('Xbox Series X', 2020, '#1d5a2a'),
+  ('PlayStation 5', 2020, '#2b5fc9'),
+  ('Nintendo Switch 2', 2025, '#b8202a');
 
 insert into public.jogos (nome, ano, descricao, console_id)
 select v.nome, v.ano, v.descricao, c.id
@@ -50,6 +62,18 @@ from (values
   ('Top Gear', 1992, 'Corrida em tela dividida com trilha sonora inesquecível.', 'Super Nintendo'),
   ('Final Fantasy VII', 1997, 'Levou o RPG japonês para o mundo inteiro.', 'PlayStation'),
   ('The Legend of Zelda: Ocarina of Time', 1998, 'Mostrou como fazer aventura em 3D.', 'Nintendo 64'),
-  ('GTA: San Andreas', 2004, 'Um estado inteiro para explorar do seu jeito.', 'PlayStation 2')
+  ('GTA: San Andreas', 2004, 'Um estado inteiro para explorar do seu jeito.', 'PlayStation 2'),
+  ('Halo: Combat Evolved', 2001, 'Provou que jogo de tiro também funciona bem no controle.', 'Xbox'),
+  ('Resident Evil 4', 2005, 'Colocou a câmera no ombro do herói e mudou os jogos de ação.', 'GameCube'),
+  ('Gears of War', 2006, 'Ensinou todo mundo a se proteger atrás do muro antes de atirar.', 'Xbox 360'),
+  ('Wii Sports', 2006, 'Fez a família inteira jogar tênis e boliche na sala.', 'Wii'),
+  ('The Last of Us', 2013, 'A viagem de Joel e Ellie por cidades tomadas pela natureza.', 'PlayStation 3'),
+  ('Splatoon', 2015, 'Em vez de acertar o rival, o que vale é pintar o chão.', 'Wii U'),
+  ('God of War', 2018, 'Kratos troca a Grécia pela neve e leva o filho na viagem.', 'PlayStation 4'),
+  ('Sea of Thieves', 2018, 'Um navio, os amigos e um mar cheio de tesouros.', 'Xbox One'),
+  ('Animal Crossing: New Horizons', 2020, 'Uma ilha só sua, no ritmo que você quiser.', 'Nintendo Switch'),
+  ('Forza Horizon 5', 2021, 'O México inteiro para acelerar, do deserto ao vulcão.', 'Xbox Series X'),
+  ('Elden Ring', 2022, 'Um mundo enorme, perigoso e cheio de segredos.', 'PlayStation 5'),
+  ('Mario Kart World', 2025, 'Corridas com 24 pilotos em um mundo todo ligado por estradas.', 'Nintendo Switch 2')
 ) as v (nome, ano, descricao, console)
 join public.consoles c on c.nome = v.console;

@@ -3,18 +3,11 @@
 // figura(nome): um objeto sozinho, com fundo transparente: o console, a placa dele ou as ferramentas.
 import { T, maquete, pixelar, reduzir, tela } from "./base.js";
 import { redondo, comFuros, circulo, Shape } from "../pecas.js";
-import { CARTOES, DIA, console3d } from "./cartoes.js";
+import { CARTOES } from "./cartoes.js";
+import { A, CHAO, DIA, L, PX, console3d, espalhar, espelhar, piso } from "./partes.js";
+import { MODERNAS } from "./faixas-modernas.js";
 import * as O from "./objetos.js";
 import * as F from "./fundos.js";
-
-const L = 560, A = 96, PX = 10; // tamanho em pixels e pixels por unidade da maquete
-const CHAO = 74; // altura do horizonte na faixa
-
-/** Terreno raso, para a vista de lado. */
-const piso = (k, objeto, medidas, y = 0) => O.terreno(k, objeto(0, y, 0, { traco: 0 }), { ...medidas, larg: 62, z0: -4.4, z1: 2.4 });
-const espalhar = (lista, montar) => lista.forEach(([x, z = -2, esc = 1, ...resto], i) => montar(x, z, esc, i, ...resto));
-/** Repete a paisagem de 280 em 280 pixels, com o segundo trecho espelhado para não haver emenda. */
-const espelhar = (g, pintar) => { [0, 1].forEach((i) => { g.save(); if (i) { g.translate(L, 0); g.scale(-1, 1); } g.beginPath(); g.rect(0, 0, L / 2, A); g.clip(); pintar(g, i); g.restore(); }); };
 
 // fundo: paisagem pintada. montar: chão, enfeites pequenos ao longo da faixa e, à direita (x de 14 a 27), os objetos do jogo.
 const FAIXAS = {
@@ -138,6 +131,7 @@ const FAIXAS = {
     },
   },
 };
+Object.assign(FAIXAS, MODERNAS); // GameCube, Xbox e os consoles seguintes
 export const JOGOS = Object.keys(FAIXAS);
 
 export async function faixa(nome) {
@@ -150,7 +144,7 @@ export async function faixa(nome) {
 
 // ---------- Figuras ----------
 
-const CONSOLES = ["atari", "nes", "mega", "snes", "ps1", "n64", "ps2"];
+const CONSOLES = ["atari", "nes", "mega", "snes", "ps1", "n64", "ps2", "xbox", "gc", "x360", "wii", "ps3", "wiiu", "ps4", "xone", "switch", "xsx", "ps5", "switch2"];
 export const FIGURAS = [...CONSOLES, ...CONSOLES.map((c) => c + "-placa"), "ferramentas"];
 
 /** Chave de fenda e chave de boca cruzadas. */
@@ -169,7 +163,7 @@ export async function figura(nome) {
   else if (!placa) await console3d(g, quem);
   else {
     const { default: { montar } } = await import(`../oficinas/${quem}.js`), { criarKit } = await import("../pecas.js"), kit = criarKit(g); montar(kit);
-    kit.camadas.forEach((c) => { if (c.nome !== "Placa-mãe") c.g.removeFromParent(); });
+    kit.camadas.forEach((c) => { if (!/^Placa(-mãe| do processador)/.test(c.nome)) c.g.removeFromParent(); });
   }
   // Fotografa com folga e recorta o que sobra.
   cena.updateMatrixWorld(true);

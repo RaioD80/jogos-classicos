@@ -63,12 +63,13 @@ const gPerfil = (pontos, larg, quina = .05) => {
   const g = new ExtrudeGeometry(s, { depth: larg - quina * 2, bevelEnabled: quina > 0, bevelSize: quina, bevelThickness: quina, bevelOffset: -quina, bevelSegments: quina > .1 ? 5 : 2 });
   return alisar(g.translate(0, 0, quina - larg / 2).rotateY(-Math.PI / 2));
 };
-// Cilindro com a borda de cima arredondada.
+// Cilindro com a borda de cima arredondada. Nos furinhos, que são centenas, a curva não apareceria: a borda é reta.
 const gTubo = (r, h, r2 = r, quina = Math.min(.04, r * .3, h * .3)) => {
   const p = [new Vector2(0, 0), new Vector2(r2, 0)];
-  for (let i = 0; i <= 4; i++) { const a = i / 4 * Math.PI / 2; p.push(new Vector2(r - quina + Math.cos(a) * quina, h - quina + Math.sin(a) * quina)); }
+  if (quina < .013) p.push(new Vector2(r, h));
+  else for (let i = 0; i <= 4; i++) { const a = i / 4 * Math.PI / 2; p.push(new Vector2(r - quina + Math.cos(a) * quina, h - quina + Math.sin(a) * quina)); }
   p.push(new Vector2(0, h));
-  return alisar(new LatheGeometry(p, r > .5 ? 64 : r > .2 ? 32 : 18).toNonIndexed());
+  return alisar(new LatheGeometry(p, r > .5 ? 64 : r > .2 ? 32 : r > .1 ? 18 : 12).toNonIndexed());
 };
 
 // ---------- Texturas ----------
@@ -193,6 +194,8 @@ export function criarKit(modelo) {
   const liso = guardar((color, roughness = .3) => new MeshStandardMaterial({ color, roughness }));
   const borracha = guardar((color) => new MeshStandardMaterial({ color, roughness: .95 }));
   const metal = guardar((color = "#c3c7cd", roughness = .36) => comGrao(new MeshStandardMaterial({ color, roughness, metalness: 1 }), [3, 46, 46], .1));
+  // Prateado de frente: metade metal, para não ficar preto quando não há nada claro para refletir.
+  const prateado = guardar((color = "#c9ccd1", roughness = .32) => new MeshStandardMaterial({ color, roughness, metalness: .5 }));
   const ouro = guardar(() => new MeshStandardMaterial({ color: "#e3b04b", roughness: .28, metalness: 1 }));
   const luz = guardar((color, forca = .8) => new MeshStandardMaterial({ color, emissive: color, emissiveIntensity: forca, roughness: .3 }));
   const estampa = (map, roughness = .45) => new MeshStandardMaterial({ map, roughness });
@@ -213,7 +216,8 @@ export function criarKit(modelo) {
 
   // ---------- Montagem ----------
   // y: altura com o console montado. sobe: quanto ela se afasta ao desmontar. nome: etiqueta mostrada ao lado.
-  const camada = (y, sobe, { frente = 0, nome = "" } = {}) => { const g = new Group(); g.position.y = y; modelo.add(g); camadas.push({ g, y, sobe, frente, nome }); return g; };
+  // frente: quanto vem para a frente. mover(v, total): outro caminho, [x, y, z], de 0 a 1. total também conta o tempo em que o console deita. solta: suporte, que não deita com o console.
+  const camada = (y, sobe, { frente = 0, nome = "", mover = null, solta = false } = {}) => { const g = new Group(); g.position.y = y; modelo.add(g); camadas.push({ g, y, sobe, frente, nome, mover, solta }); return g; };
   const marcar = (pai, m, x, y, z, peca) => {
     m.position.set(x, y, z); m.castShadow = m.receiveShadow = true;
     if (peca) { m.userData.peca = peca; alvos.push(m); }
@@ -311,6 +315,7 @@ export function criarKit(modelo) {
   const placa = (pai, w, d, x = 0, z = 0, { semente = 7, verde = "#1f5c3a", claro = "#2f7a4d", peca = null } = {}) => {
     const T = .07, ocupado = [], a = sorteio(semente * 97);
     const usar = (cx, cz, pw, pd) => ocupado.push([cx - pw / 2, cz - pd / 2, cx + pw / 2, cz + pd / 2]);
+    const livre = (cx, cz, r) => ocupado.every(([x1, z1, x2, z2]) => cx + r < x1 || cx - r > x2 || cz + r < z1 || cz - r > z2);
     laje(pai, redondo(w, d, .1), T, plastico("#7f8a55", .6), x, 0, z, peca, .005);
     const face = por(pai, new PlaneGeometry(w - .02, d - .02), new MeshStandardMaterial({ map: circuito(w, d, semente, verde, claro), roughness: .34 }), x, T + .003, z, peca);
     face.rotation.x = -Math.PI / 2; face.castShadow = false;
@@ -363,7 +368,7 @@ export function criarKit(modelo) {
     };
     // Resistores, capacitores cerâmicos e peças miúdas nos lugares livres.
     const espalhar = (n) => {
-      const res = [], faixas = [], disco = [], smd = [], pontas = [], livre = (cx, cz, r) => ocupado.every(([x1, z1, x2, z2]) => cx + r < x1 || cx - r > x2 || cz + r < z1 || cz - r > z2);
+      const res = [], faixas = [], disco = [], smd = [], pontas = [];
       for (let i = 0; i < n * 14 && res.length + disco.length + smd.length < n; i++) {
         const cx = x + (a() - .5) * (w - .5), cz = z + (a() - .5) * (d - .5), t = a(), r = t < .4 ? .24 : .13;
         if (!livre(cx, cz, r)) continue;
@@ -380,7 +385,7 @@ export function criarKit(modelo) {
       if (disco.length) repetir(pai, new CylinderGeometry(.1, .1, .06, 18).rotateX(Math.PI / 2).translate(0, .14, 0), plastico("#c98232", .35, .03), disco);
       if (smd.length) { repetir(pai, gCaixa(.12, .06, .085, .008), liso("#8a7a63", .5), smd); repetir(pai, gCaixa(.045, .064, .09, .008), metal("#dfe2e6", .3), pontas); }
     };
-    return { chip, capacitor, regulador, transformador, espalhar, usar, T };
+    return { chip, capacitor, regulador, transformador, espalhar, usar, livre, sorte: a, T, w, d, x, z };
   };
 
   // Junta as peças de mesmo material em cada camada, para o celular desenhar menos objetos.
@@ -408,7 +413,7 @@ export function criarKit(modelo) {
     modelo.traverse((m) => { if (m.isMesh && m.userData.peca) alvos.push(m); });
   };
 
-  return { camadas, alvos, materiais, fundir, camada, por, repetir, caixa, tubo, laje, perfil, cabo, mola, letreiro, impresso, adesivo, bandeja, parafusos, blindagem, encaixe, tomada, nove, disco, leitorOtico, placa, plastico, liso, borracha, metal, ouro, luz, estampa, gCaixa, gTubo };
+  return { camadas, alvos, materiais, fundir, camada, por, repetir, caixa, tubo, laje, perfil, cabo, mola, letreiro, impresso, adesivo, bandeja, parafusos, blindagem, encaixe, tomada, nove, disco, leitorOtico, placa, plastico, liso, borracha, metal, prateado, ouro, luz, estampa, gCaixa, gTubo };
 }
 
 // Mancha escura onde um objeto encosta na mesa.

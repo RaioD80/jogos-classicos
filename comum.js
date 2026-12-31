@@ -9,6 +9,18 @@ const CONSOLES_EXEMPLO = {
   ps1: { nome: "PlayStation", cor: "#4a5160" },
   n64: { nome: "Nintendo 64", cor: "#1c6e3d" },
   ps2: { nome: "PlayStation 2", cor: "#16307a" },
+  xbox: { nome: "Xbox", cor: "#2f7d2a" },
+  gc: { nome: "GameCube", cor: "#5a4bb0" },
+  x360: { nome: "Xbox 360", cor: "#4f8a22" },
+  wii: { nome: "Wii", cor: "#2a8fb4" },
+  ps3: { nome: "PlayStation 3", cor: "#2a2f3c" },
+  wiiu: { nome: "Wii U", cor: "#0f7fa8" },
+  ps4: { nome: "PlayStation 4", cor: "#1f4fa8" },
+  xone: { nome: "Xbox One", cor: "#1b6b2c" },
+  switch: { nome: "Nintendo Switch", cor: "#c92c1c" },
+  xsx: { nome: "Xbox Series X", cor: "#1d5a2a" },
+  ps5: { nome: "PlayStation 5", cor: "#2b5fc9" },
+  switch2: { nome: "Nintendo Switch 2", cor: "#b8202a" },
 };
 
 const JOGOS_EXEMPLO = [
@@ -20,6 +32,18 @@ const JOGOS_EXEMPLO = [
   ["Final Fantasy VII", 1997, "ps1", "Levou o RPG japonês para o mundo inteiro."],
   ["The Legend of Zelda: Ocarina of Time", 1998, "n64", "Mostrou como fazer aventura em 3D."],
   ["GTA: San Andreas", 2004, "ps2", "Um estado inteiro para explorar do seu jeito."],
+  ["Halo: Combat Evolved", 2001, "xbox", "Provou que jogo de tiro também funciona bem no controle."],
+  ["Resident Evil 4", 2005, "gc", "Colocou a câmera no ombro do herói e mudou os jogos de ação."],
+  ["Gears of War", 2006, "x360", "Ensinou todo mundo a se proteger atrás do muro antes de atirar."],
+  ["Wii Sports", 2006, "wii", "Fez a família inteira jogar tênis e boliche na sala."],
+  ["The Last of Us", 2013, "ps3", "A viagem de Joel e Ellie por cidades tomadas pela natureza."],
+  ["Splatoon", 2015, "wiiu", "Em vez de acertar o rival, o que vale é pintar o chão."],
+  ["God of War", 2018, "ps4", "Kratos troca a Grécia pela neve e leva o filho na viagem."],
+  ["Sea of Thieves", 2018, "xone", "Um navio, os amigos e um mar cheio de tesouros."],
+  ["Animal Crossing: New Horizons", 2020, "switch", "Uma ilha só sua, no ritmo que você quiser."],
+  ["Forza Horizon 5", 2021, "xsx", "O México inteiro para acelerar, do deserto ao vulcão."],
+  ["Elden Ring", 2022, "ps5", "Um mundo enorme, perigoso e cheio de segredos."],
+  ["Mario Kart World", 2025, "switch2", "Corridas com 24 pilotos em um mundo todo ligado por estradas."],
 ].map(([nome, ano, console, descricao], i) => ({
   id: i + 1, nome, ano, descricao, imagem_url: null, consoles: CONSOLES_EXEMPLO[console],
 }));
@@ -50,24 +74,17 @@ function icone(nome) {
   return svg;
 }
 
-// Uma camada da arte. larga: imagem usada quando o cartão ocupa duas colunas.
-function criarCamada(classe, endereco, larga) {
-  const quadro = criar("picture", classe), img = criar("img");
-  if (larga) {
-    const fonte = criar("source");
-    fonte.media = "(min-width: 620px)";
-    fonte.srcset = larga;
-    quadro.append(fonte);
-  }
+// Uma camada da arte.
+function criarCamada(classe, endereco) {
+  const img = criar("img", classe);
   img.alt = "";
   img.loading = "lazy";
   img.src = endereco;
-  quadro.append(img);
-  return quadro;
+  return img;
 }
 
-// Arte do jogo em duas camadas. A imagem cadastrada no banco vale mais que a do site.
-function criarArte(jogo, dupla) {
+// Arte do jogo em duas camadas. A imagem cadastrada no banco vale mais que a do site. par: imagens do cartão com dois jogos.
+function criarArte(jogo, par) {
   const capa = CAPAS.get(jogo.nome);
   const arte = criar("div", "arte");
   const cor = capa?.cor ?? jogo.consoles?.cor;
@@ -77,9 +94,9 @@ function criarArte(jogo, dupla) {
     arte.append(icone("controle"));
     return arte;
   }
-  if (!jogo.imagem_url && capa.fundo) arte.append(criarCamada("fundo", capa.fundo, dupla?.fundo));
-  const frente = criarCamada("frente", endereco, dupla?.imagem);
-  frente.lastChild.onerror = () => frente.replaceWith(icone("controle"));
+  if (!jogo.imagem_url && capa.fundo) arte.append(criarCamada("fundo", par?.fundo ?? capa.fundo));
+  const frente = criarCamada("frente", par?.imagem ?? endereco);
+  frente.onerror = () => frente.replaceWith(icone("controle"));
   arte.append(frente);
   return arte;
 }
@@ -95,12 +112,10 @@ function criarCartao(jogo, outros = []) {
 
   const arte = criarArte(jogo, parceiro && par);
   arte.append(criar("p", "ano", jogo.ano));
-  if (parceiro) {
-    // No cartão largo, o ano do segundo jogo fica em cima dele. Na tela estreita, a imagem é a de um jogo só.
-    cartao.classList.add("largo");
-    arte.append(criar("p", "ano ano-direita so-largo", outros.length === 1 ? parceiro.ano : contarJogos(outros.length)));
-  }
-  if (outros.length) arte.append(criar("p", `ano ano-direita mais${parceiro ? " so-estreito" : ""}`, contarJogos(outros.length)));
+  if (parceiro) cartao.classList.add("largo");
+  // No cartão largo, o ano do segundo jogo fica em cima dele.
+  if (parceiro && outros.length === 1) arte.append(criar("p", "ano ano-direita", parceiro.ano));
+  else if (outros.length) arte.append(criar("p", "ano ano-direita mais", contarJogos(outros.length)));
 
   const titulo = criar("h2");
   const link = criar("a", "", parceiro ? `${jogo.nome} e ${parceiro.nome}` : jogo.nome);

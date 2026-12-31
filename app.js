@@ -47,24 +47,33 @@ function desenhar() {
 let consoleNaFoto = null;
 
 function mostrarPorDentro() {
-  const grupos = agrupar(jogos).filter(({ principal }) => POR_DENTRO.has(consoleDe(principal)));
+  const grupos = agrupar(jogos).filter(({ principal }) => CONSOLES.has(consoleDe(principal)));
   document.getElementById("dentro").hidden = !grupos.length;
   if (!grupos.length) return;
   const lista = document.getElementById("dentro-lista"), foto = document.getElementById("dentro-imagem"), abrir = document.getElementById("dentro-abrir");
-  const escolher = (nome) => {
-    const { principal } = grupos.find((g) => consoleDe(g.principal) === nome), { foto: endereco, falha } = POR_DENTRO.get(nome);
+  const escolher = (nome, jeito) => {
+    const { principal } = grupos.find((g) => consoleDe(g.principal) === nome), { arquivo, falha } = CONSOLES.get(nome);
     consoleNaFoto = nome;
-    [...lista.children].forEach((b) => b.setAttribute("aria-pressed", String(b.textContent === nome)));
-    foto.src = endereco;
+    [...lista.children].forEach((b) => {
+      const este = b.textContent === nome;
+      b.setAttribute("aria-pressed", String(este));
+      // No celular a lista rola de lado: o escolhido fica no meio.
+      if (este) lista.scrollTo({ left: b.offsetLeft - (lista.clientWidth - b.offsetWidth) / 2, behavior: jeito });
+    });
+    foto.src = `imagens/dentro-${arquivo}.webp`;
     foto.alt = `${nome} aberto em cima da mesa, com as peças separadas em camadas.`;
     document.getElementById("dentro-legenda").replaceChildren(criar("strong", "", "Defeito clássico: "), falha);
     abrir.href = paginaDe(principal);
     abrir.textContent = `Desmontar o ${nome}`;
   };
   lista.replaceChildren(...grupos.map(({ principal }) => {
-    const nome = consoleDe(principal), botao = criar("button", "", nome);
+    const nome = consoleDe(principal), botao = criar("button"), figura = criar("img");
     botao.type = "button";
-    botao.addEventListener("click", () => escolher(nome));
+    figura.alt = "";
+    figura.loading = "lazy";
+    figura.src = `imagens/cartoes/${CONSOLES.get(nome).arquivo}.webp`;
+    botao.append(figura, criar("span", "", nome));
+    botao.addEventListener("click", () => escolher(nome, matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"));
     return botao;
   }));
   // A foto só carrega quando a faixa está perto de aparecer.

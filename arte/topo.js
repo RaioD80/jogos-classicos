@@ -1,8 +1,8 @@
 // Cena do topo da página: escrivaninha à noite, com Super Nintendo, abajur e TV de tubo.
 // A tela da TV fica vazada: por trás dela passa a animação dos jogos (tv.js).
 import { T, maquete, pixelar, foto, reduzir, textura, BAYER } from "./base.js";
-import { console3d, controle } from "./cartoes.js";
-import { mobilia, tabuas, pintura, cidade, cartazRobo } from "../comodos.js";
+import { console3d, controle } from "./partes.js";
+import { mobilia, tabuas, pintura, cidade, cartazRobo } from "../moveis.js";
 
 const W = 1280, H = 320, P = 11, DIREITA = 27, BAIXO = -5.6; // tamanho em pixels, pixels por unidade e cantos da vista
 

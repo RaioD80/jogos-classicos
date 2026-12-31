@@ -1,8 +1,7 @@
-// Cômodos onde os consoles viviam: parede, mesa, TV e objetos de cada época, com desenhos próprios.
+// Móveis, objetos e texturas dos cômodos onde os consoles ficam (pasta comodos), com desenhos próprios.
 // Medidas iguais às dos consoles (1 unidade tem uns 2 cm). A mesa fica em y = 0 e o console, no centro.
-import { Group, Mesh, PlaneGeometry, LatheGeometry, SphereGeometry, ShapeGeometry, CylinderGeometry, TorusGeometry, IcosahedronGeometry, mergeGeometries, MeshStandardMaterial, RepeatWrapping, Shape, Vector2, Vector3, DoubleSide } from "./lib/three.js";
+import { Group, PlaneGeometry, LatheGeometry, SphereGeometry, ShapeGeometry, CylinderGeometry, TorusGeometry, IcosahedronGeometry, mergeGeometries, MeshStandardMaterial, RepeatWrapping, Shape, Vector2, Vector3, DoubleSide } from "./lib/three.js";
 import { textura, esfumado, redondo, circulo, comFuros, sorteio } from "./pecas.js";
-import * as CONTROLES from "./controles.js";
 
 const FONTE = "Gabarito, system-ui, sans-serif", mais = (a, b, v) => a + (b - a) * v;
 
@@ -19,7 +18,7 @@ function medida(g, u, v = u) {
   return g;
 }
 // Tampo de tábuas: veios compridos, manchas e uma fresta entre as tábuas. Emenda nas bordas ao repetir.
-const tabuas = ({ cores, escuro, claro, n = 4, semente = 3, fresta = .8 }) => repetida(textura(1536, 1536, (g, w, h) => {
+export const tabuas = ({ cores, escuro, claro, n = 4, semente = 3, fresta = .8 }) => repetida(textura(1536, 1536, (g, w, h) => {
   const a = sorteio(semente * 71), alto = h / n;
   for (let i = 0; i < n; i++) {
     const y0 = i * alto;
@@ -37,17 +36,17 @@ const tabuas = ({ cores, escuro, claro, n = 4, semente = 3, fresta = .8 }) => re
   }
 }));
 // Parede pintada: cor lisa com as marcas leves do rolo.
-const pintura = (cor, semente = 5) => repetida(textura(512, 512, (g, w) => {
+export const pintura = (cor, semente = 5) => repetida(textura(512, 512, (g, w) => {
   const a = sorteio(semente * 13); g.fillStyle = cor; g.fillRect(0, 0, w, w);
   for (let i = 0; i < 5200; i++) { g.fillStyle = a() > .5 ? "#ffffff" : "#000000"; g.globalAlpha = .006 + a() * .012; g.fillRect(a() * w, a() * w, 1 + a() * 3, 1 + a() * 3); }
 }));
-const impressao = (w, h, desenhar) => textura(w, h, (g) => { g.lineJoin = g.lineCap = "round"; g.textAlign = "center"; g.textBaseline = "middle"; desenhar(g, w, h); });
-const escrever = (g, texto, x, y, largura, corpo, cor, peso = 800) => { do { g.font = `${peso} ${corpo}px ${FONTE}`; corpo -= 2; } while (g.measureText(texto).width > largura); g.fillStyle = cor; g.fillText(texto, x, y); };
+export const impressao = (w, h, desenhar) => textura(w, h, (g) => { g.lineJoin = g.lineCap = "round"; g.textAlign = "center"; g.textBaseline = "middle"; desenhar(g, w, h); });
+export const escrever = (g, texto, x, y, largura, corpo, cor, peso = 800) => { do { g.font = `${peso} ${corpo}px ${FONTE}`; corpo -= 2; } while (g.measureText(texto).width > largura); g.fillStyle = cor; g.fillText(texto, x, y); };
 
 // ---------- Móveis e objetos ----------
 
 /** Junta as funções de móveis em volta do kit de peças. */
-function mobilia(k) {
+export function mobilia(k) {
   const { por, repetir, caixa, tubo, laje, plastico, liso, metal, luz, gCaixa, gTubo } = k;
   const mapa = (map, roughness = .6, extra) => new MeshStandardMaterial({ map, roughness, ...extra });
   const acesa = (map, forca = 1) => new MeshStandardMaterial({ color: "#000000", roughness: .5, emissive: "#ffffff", emissiveMap: map, emissiveIntensity: forca });
@@ -125,7 +124,7 @@ function mobilia(k) {
     return [[junta[0] + lado * .9, Math.max(junta[1] - .55, .2), junta[2] + .8], junta].map((p) => mundo(pai, ...p));
   };
   // Controle na mesa. sai: [altura, distância] de onde o fio sai por trás. Devolve os últimos pontos do fio.
-  const controle = (pai, montar, x, z, giro, t, [y, d], opcoes) => { const g = grupo(pai, x, 0, z, giro, t); montar({ ...k, encostar }, g, opcoes); return [[0, y * .8, -d - 1.6], [0, y, -d - .5], [0, y, -d + .1]].map((p) => mundo(g, ...p)); };
+  const controle = (pai, montar, x, z, giro, t, [y, d], opcoes) => { const g = grupo(pai, x, 0, z, giro, t); montar({ ...k, grupo, encostar }, g, opcoes); return [[0, y * .8, -d - 1.6], [0, y, -d - .5], [0, y, -d + .1]].map((p) => mundo(g, ...p)); };
 
   // Luminária de mesa articulada, com a cúpula acesa por dentro.
   const luminaria = (pai, x, z, { cor = "#6b4a96", giro = 0, luzCor = "#ffd58a" } = {}) => {
@@ -300,7 +299,7 @@ function mobilia(k) {
 // ---------- Desenhos ----------
 
 // Cidade vista da janela. ceu: faixas de cor de cima para baixo.
-const cidade = ({ ceu, predios, janelas, estrelas = 0, semente = 4 }) => textura(900, 720, (g, w, h) => {
+export const cidade = ({ ceu, predios, janelas, estrelas = 0, semente = 4 }) => textura(900, 720, (g, w, h) => {
   const a = sorteio(semente * 101), c = g.createLinearGradient(0, 0, 0, h * .86);
   ceu.forEach((x, i) => c.addColorStop(i / (ceu.length - 1), x)); g.fillStyle = c; g.fillRect(0, 0, w, h);
   for (let i = 0; i < estrelas; i++) { g.globalAlpha = .4 + a() * .6; g.fillStyle = "#fff4d8"; const t = a() > .8 ? 5 : 3; g.fillRect(a() * w, a() * h * .42, t, t); }
@@ -312,271 +311,8 @@ const cidade = ({ ceu, predios, janelas, estrelas = 0, semente = 4 }) => textura
     x += l * (.85 + a() * .4);
   } });
 });
-
 const ROBO = ["....#....", "...###...", ".#######.", ".#.###.#.", ".#######.", "...###...", "#########", "#.#####.#", "#.#####.#", "..#...#..", ".##...##."];
-const cartazRobo = (fundo, dentro, tinta) => impressao(420, 540, (g, w, h) => { g.fillStyle = fundo; g.fillRect(0, 0, w, h); g.fillStyle = dentro; g.fillRect(22, 22, w - 44, h - 44); g.fillStyle = tinta; ROBO.forEach((l, y) => [...l].forEach((c, x) => c === "#" && g.fillRect(75 + x * 30, 70 + y * 30, 30, 30))); escrever(g, "JOGAR DE NOVO?", w / 2, 460, w * .72, 60, tinta); });
-
-// ---------- Cômodos ----------
-
-// Escrivaninha de quarto, fim de tarde: abajur aceso e a cidade na janela.
-function quartoNoite(kit, tela) {
-  const k = mobilia(kit), c = k.camada(0, 0), { plastico, liso, luz } = k;
-  k.parede(c, pintura("#3d3687"));
-  k.mesa(c, tabuas({ cores: ["#8a4a2c", "#7c4026", "#935232", "#814429"], escuro: "#3b170b", claro: "#c98150", semente: 8 }), { baixo: "#4a2338" });
-  const vista = cidade({ ceu: ["#1a1466", "#4a2a9c", "#a83fae", "#f2659a", "#ffa07a"], predios: ["#5a2a80", "#1c1550"], janelas: "#ffc95c", estrelas: 40 });
-  k.janela(c, 14, 13, -9.5, 9, -22.8, vista, { cor: "#5a3f86", forca: .95 });
-  k.quadro(c, 6.4, 8.2, cartazRobo("#a07cc4", "#38246e", "#c39be0"), 17.5, 16.5, -22.8, { giro: .03 });
-  // TV
-  const lilas = plastico("#8f8399", .5), t = k.televisor(c, tela, { x: 3.4, z: -8.2, giro: -.1, w: 18, h: 15.4, d: 13, tela: [13.4, 10.1, -1, 9], corpo: lilas, aro: plastico("#5d5268", .5) });
-  k.grade(t, 14, -7.6, 1.1, .02, { h: 1.3 }); k.caixa(t, 3.6, 1.4, .12, plastico("#6d6179", .5), 5.6, 1.05, .02, null, .06); k.caixa(t, 1.2, .62, .22, luz("#ff3b26", .75), 6.5, 1.42, .1, null, .06);
-  k.repetir(t, k.gCaixa(.5, .5, .2, .06), plastico("#5d5268", .5), [6.9, 7.7].flatMap((x) => [5, 6.4, 7.8, 9.2].map((y) => [x, y, .02]))); k.letreiro(t, "COLOR 20", .42, "#e9e2f2", -1, 3.2, .015, { de: "frente", espaco: 6 });
-  const av = k.plugues(t, 1.6, 1.9, .02, ["#e8b71e", "#e9e6df", "#c22a22"]); k.letreiro(t, "VIDEO  AUDIO", .22, "#e9e2f2", 2.25, 2.35, .015, { de: "frente", espaco: 2 });
-  // Objetos
-  k.luminaria(c, -11.6, -10, { cor: "#6b4a96", giro: -.3 });
-  k.lapis(c, -7.6, -12, "#7a4636", ["#e8504a", "#f2b63c", "#46b07c", "#d76bc0", "#4f8bff"]);
-  k.livros(c, 15.6, -5.6, -.3, [["#3a4aa8", 7.6, 1.5, "ATLAS DO MUNDO"], ["#c23a60", 7, 1.3, "CONTOS", .06], ["#1f8a86", 7.4, 1.4, "CIÊNCIAS", -.05], ["#6b3fb0", 6.8, 1.2, "REVISTAS", .08]]);
-  k.relogio(c, -11.4, -2.6, .5, "18:47");
-  k.caixa(c, 16, .7, 4.4, plastico("#7a3a40", .5), 18, 24, -20.6, null, .1);
-  k.folhagem(c, [[11, 26.4, -18.6, 3.4, 9], [12.6, 26.2, -18.4, 5.6, 14], [14.4, 26.6, -18.6, 3, 9], [16.4, 26.4, -18.4, 8.6, 20], [18.4, 26.6, -18.6, 4, 10], [20.4, 26.4, -18.4, 7, 16]], ["#4f9a3e", "#7dbb4a", "#3a7d3a", "#a6d25e"], { tam: 1.5 });
-  // Controle
-  const fio = k.controle(c, CONTROLES.snes, 7.4, 8.2, -.22, .86, [.5, 2]);
-  return {
-    fundo: "#17123f", ceu: ["#8d7cff", "#6a3550", .75], sol: { cor: "#ffc48a", forca: 2.3, de: [-9, 17, 5], suave: 4 },
-    pontos: [["#ffb056", 420, -7.4, 9.6, -8, 30], ["#8f6bff", 240, 16, 18, 6, 50]],
-    reflexo: { parede: "#6f63b8", mesa: "#8a4a2c", teto: "#ffe2bd", lado: "#ffc98a", outro: "#a78bff", forca: .3 },
-    vista: { x: .6, y: 6.9, z: -4, alto: 27, largo: 27, elev: .27, nitido: 15 },
-    tv: { frente: [2.6, 9, -10.4], brilho: 260 },
-    cabo: { cor: "#1c1a20", caminho: [[7.4, .19, -3.4], [9.6, .19, -1.4], [10.4, .19, -3.6], ...av] },
-    controle: { cor: "#8a8790", plugue: "#8a8790", raio: .13, caminho: [[5.2, .16, 5.2], ...fio] },
-  };
-}
-
-const liso2 = (w, h, desenhar) => repetida(impressao(w, h, desenhar));
-// Papel de parede dos anos 70: gomos em laranja, mostarda e marrom.
-const papelGomos = () => liso2(512, 512, (g, w) => {
-  g.fillStyle = "#d8b06a"; g.fillRect(0, 0, w, w);
-  const gomo = (x, y) => [["#6e4424", 128], ["#e6c285", 110], ["#c98a35", 84], ["#ead09a", 56], ["#6e4424", 30]].forEach(([c, r]) => { g.fillStyle = c; g.beginPath(); g.moveTo(x, y - r * 1.02); g.bezierCurveTo(x + r * .62, y - r * .72, x + r * 1.02, y - r * .5, x + r * 1.02, y); g.bezierCurveTo(x + r * 1.02, y + r * .5, x + r * .62, y + r * .72, x, y + r * 1.02); g.bezierCurveTo(x - r * .62, y + r * .72, x - r * 1.02, y + r * .5, x - r * 1.02, y); g.bezierCurveTo(x - r * 1.02, y - r * .5, x - r * .62, y - r * .72, x, y - r * 1.02); g.fill(); });
-  [[0, 0], [w, 0], [0, w], [w, w], [w / 2, w / 2]].forEach((p) => gomo(...p)); [[w / 2, 0], [0, w / 2], [w, w / 2], [w / 2, w]].forEach(([x, y]) => { g.fillStyle = "#6e4424"; g.beginPath(); g.arc(x, y, 26, 0, 7); g.fill(); g.fillStyle = "#ead09a"; g.beginPath(); g.arc(x, y, 13, 0, 7); g.fill(); });
-});
-const papelNuvens = () => liso2(768, 512, (g, w, h) => {
-  g.fillStyle = "#7fbfe2"; g.fillRect(0, 0, w, h);
-  const nuvem = (x, y, t) => { g.fillStyle = "#a9d9f0"; [[0, 0, 46], [-46, 12, 32], [48, 12, 34], [14, -18, 34]].forEach(([a, b, r]) => { g.beginPath(); g.arc(x + a * t, y + b * t + 7 * t, r * t, 0, 7); g.fill(); }); g.fillStyle = "#e9f7fd"; [[0, 0, 44], [-46, 12, 28], [48, 12, 30], [14, -18, 32]].forEach(([a, b, r]) => { g.beginPath(); g.arc(x + a * t, y + b * t, r * t, 0, 7); g.fill(); }); };
-  nuvem(180, 130, 1); nuvem(560, 390, 1.15); const estrela = (x, y, r) => { g.fillStyle = "#fff2a8"; g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, q = i % 2 ? r * .45 : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.fill(); };
-  estrela(560, 120, 18); estrela(180, 390, 20); estrela(380, 260, 13);
-});
-// Parede dos anos 90: riscos, raios e bolinhas.
-const papelRadical = () => liso2(768, 768, (g, w) => {
-  g.fillStyle = "#1f8f93"; g.fillRect(0, 0, w, w); g.lineWidth = 17;
-  const zigue = (x, y, c, giro, n = 5) => { g.save(); g.translate(x, y); g.rotate(giro); g.strokeStyle = c; g.beginPath(); for (let i = 0; i <= n; i++) g.lineTo(i * 34, i % 2 ? -30 : 0); g.stroke(); g.restore(); };
-  const tri = (x, y, r, c, giro, cheio) => { g.save(); g.translate(x, y); g.rotate(giro); g.beginPath(); [0, 1, 2].forEach((i) => g.lineTo(Math.cos(i * 2.094) * r, Math.sin(i * 2.094) * r)); g.closePath(); if (cheio) { g.fillStyle = c; g.fill(); } else { g.strokeStyle = c; g.lineWidth = 11; g.stroke(); g.lineWidth = 17; } g.restore(); };
-  zigue(70, 150, "#ffd23f", -.2); zigue(470, 560, "#f0559c", .3); zigue(480, 110, "#4b2f8f", .5, 4); zigue(110, 640, "#4b2f8f", -.5, 4);
-  tri(380, 330, 54, "#f0559c", .4, true); tri(640, 330, 46, "#ffd23f", 1, false); tri(210, 440, 40, "#b9f0e8", 2, false); tri(660, 680, 36, "#ffd23f", .2, true);
-  g.fillStyle = "#b9f0e8"; [[300, 60], [600, 230], [70, 330], [330, 560], [560, 440], [300, 700]].forEach(([x, y]) => [[0, 0], [30, 8], [12, 32], [42, 38]].forEach(([a, b]) => { g.beginPath(); g.arc(x + a, y + b, 7, 0, 7); g.fill(); }));
-});
-const listras = (cores) => liso2(512, 64, (g, w, h) => { const l = w / cores.length; cores.forEach((c, i) => { g.fillStyle = c; g.fillRect(i * l, 0, l + 1, h); }); });
-// Vista da janela de dia: morros, casas e uma pipa.
-const bairro = () => textura(700, 700, (g, w, h) => {
-  const c = g.createLinearGradient(0, 0, 0, h * .75); c.addColorStop(0, "#58b4ee"); c.addColorStop(1, "#dcf4fb"); g.fillStyle = c; g.fillRect(0, 0, w, h);
-  g.fillStyle = "#ffffff"; [[150, 150, 1.2], [500, 240, .9]].forEach(([x, y, t]) => [[0, 0, 40], [44, 10, 30], [-42, 12, 28], [10, -20, 28]].forEach(([a, b, r]) => { g.beginPath(); g.arc(x + a * t, y + b * t, r * t, 0, 7); g.fill(); }));
-  g.fillStyle = "#8cc98a"; g.beginPath(); g.moveTo(0, 480); g.quadraticCurveTo(180, 330, 380, 450); g.quadraticCurveTo(560, 360, w, 470); g.lineTo(w, h); g.lineTo(0, h); g.fill(); g.fillStyle = "#5fae62"; g.beginPath(); g.moveTo(0, 560); g.quadraticCurveTo(300, 470, w, 560); g.lineTo(w, h); g.lineTo(0, h); g.fill();
-  const casa = (x, y, l, a, p, t) => { g.fillStyle = p; g.fillRect(x, y, l, a); g.fillStyle = t; g.beginPath(); g.moveTo(x - 14, y); g.lineTo(x + l / 2, y - l * .42); g.lineTo(x + l + 14, y); g.fill(); g.fillStyle = "#5b7f96"; g.fillRect(x + l * .16, y + a * .25, l * .22, a * .28); g.fillStyle = "#8a4a2a"; g.fillRect(x + l * .58, y + a * .3, l * .22, a * .7); };
-  casa(60, 560, 150, 130, "#f6d9a8", "#c4552d"); casa(260, 540, 130, 150, "#f7f1e4", "#a84a2a"); casa(470, 565, 160, 130, "#bfe0d8", "#c4552d");
-  g.fillStyle = "#3d8a48"; [[430, 560, 48], [230, 600, 34], [650, 590, 46]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); });
-  g.save(); g.translate(330, 190); g.rotate(.35); [["#e8432f", 0], ["#ffd23f", 1], ["#2f7de0", 2], ["#ffffff", 3]].forEach(([q, i]) => { g.fillStyle = q; g.beginPath(); g.moveTo(0, 0); g.lineTo(...[[0, -62], [48, 0], [0, 62], [-48, 0]][i]); g.lineTo(...[[48, 0], [0, 62], [-48, 0], [0, -62]][i]); g.fill(); }); g.strokeStyle = "#e8432f"; g.lineWidth = 6; g.beginPath(); g.moveTo(0, 62); g.bezierCurveTo(40, 110, -40, 140, 10, 200); g.stroke(); g.restore();
-  g.strokeStyle = "#ffffffc0"; g.lineWidth = 2; g.beginPath(); g.moveTo(330, 190); g.quadraticCurveTo(300, 420, 160, 560); g.stroke();
-});
-const cartaz = (fundo, desenhar, titulo, tinta) => impressao(420, 560, (g, w, h) => { g.fillStyle = fundo; g.fillRect(0, 0, w, h); desenhar(g, w, h); if (titulo) escrever(g, titulo, w / 2, h - 56, w * .84, 70, tinta); });
-const cartazFoguete = () => cartaz("#1c2f6b", (g, w) => {
-  g.fillStyle = "#ffffff"; [[60, 70], [330, 60], [370, 200], [50, 250], [100, 380], [350, 350], [210, 40]].forEach(([x, y], i) => { g.beginPath(); g.arc(x, y, 3 + i % 3 * 2, 0, 7); g.fill(); });
-  g.fillStyle = "#f2b63c"; g.beginPath(); g.arc(330, 130, 44, 0, 7); g.fill(); g.strokeStyle = "#ffe3a3"; g.lineWidth = 10; g.beginPath(); g.ellipse(330, 130, 74, 16, -.35, 0, 7); g.stroke();
-  g.save(); g.translate(w / 2 - 20, 250); g.rotate(.35); g.fillStyle = "#e8432f"; g.beginPath(); g.moveTo(-34, 60); g.lineTo(-78, 118); g.lineTo(-30, 104); g.moveTo(34, 60); g.lineTo(78, 118); g.lineTo(30, 104); g.fill(); g.fillStyle = "#f7f1e4"; g.beginPath(); g.moveTo(0, -150); g.bezierCurveTo(66, -80, 58, 40, 34, 110); g.lineTo(-34, 110); g.bezierCurveTo(-58, 40, -66, -80, 0, -150); g.fill(); g.fillStyle = "#e8432f"; g.beginPath(); g.moveTo(0, -150); g.bezierCurveTo(30, -118, 42, -92, 47, -70); g.lineTo(-47, -70); g.bezierCurveTo(-42, -92, -30, -118, 0, -150); g.fill(); g.fillStyle = "#58b4ee"; g.beginPath(); g.arc(0, -14, 24, 0, 7); g.fill(); g.fillStyle = "#ffd23f"; g.beginPath(); g.moveTo(-24, 112); g.lineTo(0, 190); g.lineTo(24, 112); g.fill(); g.restore();
-}, "RUMO À LUA", "#ffe3a3");
-const cartazRaio = () => cartaz("#4b2f8f", (g, w, h) => {
-  g.fillStyle = "#f0559c"; g.beginPath(); g.arc(w / 2, 230, 160, 0, 7); g.fill(); g.fillStyle = "#4b2f8f"; for (let i = 0; i < 7; i++) g.fillRect(0, 240 + i * 24, w, 5 + i * 2.4);
-  g.fillStyle = "#1a1330"; g.beginPath(); g.moveTo(250, 30); g.lineTo(110, 262); g.lineTo(206, 262); g.lineTo(150, 440); g.lineTo(322, 190); g.lineTo(222, 190); g.closePath(); g.fill(); g.fillStyle = "#ffd23f"; g.beginPath(); g.moveTo(238, 24); g.lineTo(98, 256); g.lineTo(194, 256); g.lineTo(138, 434); g.lineTo(310, 184); g.lineTo(210, 184); g.closePath(); g.fill();
-}, "A MIL POR HORA", "#ffffff");
-const quadroPraia = () => impressao(640, 420, (g, w, h) => {
-  const c = g.createLinearGradient(0, 0, 0, h * .6); c.addColorStop(0, "#e2793a"); c.addColorStop(1, "#ffd98a"); g.fillStyle = c; g.fillRect(0, 0, w, h); g.fillStyle = "#fff0c0"; g.beginPath(); g.arc(420, 190, 46, 0, 7); g.fill();
-  g.fillStyle = "#8a5a6a"; g.beginPath(); g.moveTo(0, 250); g.lineTo(110, 150); g.lineTo(190, 215); g.lineTo(270, 130); g.lineTo(390, 250); g.fill(); g.fillStyle = "#3f7f8f"; g.fillRect(0, 248, w, 90); g.fillStyle = "#ffe3a0"; for (let i = 0; i < 9; i++) g.fillRect(372 + (i % 3) * 14 - i * 2, 256 + i * 9, 96 - i * 7, 3); g.fillStyle = "#e0b878"; g.fillRect(0, 334, w, 90);
-  g.strokeStyle = "#5a3318"; g.lineWidth = 12; g.beginPath(); g.moveTo(96, 390); g.quadraticCurveTo(120, 250, 170, 150); g.stroke(); g.strokeStyle = "#2c6b3a"; g.lineWidth = 14; [[-90, 10], [-60, -46], [10, -60], [78, -30], [84, 34]].forEach(([a, b]) => { g.beginPath(); g.moveTo(170, 150); g.quadraticCurveTo(170 + a * .5, 150 + b - 26, 170 + a, 150 + b + 20); g.stroke(); });
-});
-const quadroCasa = () => impressao(640, 460, (g, w, h) => {
-  const c = g.createLinearGradient(0, 0, 0, h); c.addColorStop(0, "#5f8fb0"); c.addColorStop(.6, "#e8d6a8"); g.fillStyle = c; g.fillRect(0, 0, w, h); g.fillStyle = "#4f7d5a"; g.beginPath(); g.moveTo(0, 260); g.quadraticCurveTo(200, 150, 420, 260); g.quadraticCurveTo(540, 200, w, 250); g.lineTo(w, h); g.lineTo(0, h); g.fill(); g.fillStyle = "#7da35a"; g.beginPath(); g.moveTo(0, 330); g.quadraticCurveTo(300, 260, w, 340); g.lineTo(w, h); g.lineTo(0, h); g.fill();
-  g.fillStyle = "#f2e6cc"; g.fillRect(380, 250, 120, 80); g.fillStyle = "#a8452a"; g.beginPath(); g.moveTo(364, 252); g.lineTo(440, 200); g.lineTo(516, 252); g.fill(); g.fillStyle = "#5a3a24"; g.fillRect(428, 284, 26, 46); g.fillStyle = "#4a86a8"; g.beginPath(); g.moveTo(230, h); g.bezierCurveTo(260, 380, 160, 350, 250, 310); g.lineTo(276, 312); g.bezierCurveTo(210, 352, 330, 384, 330, h); g.fill();
-});
-const capaCaderno = () => impressao(430, 550, (g, w, h) => {
-  g.fillStyle = "#e8432f"; g.fillRect(0, 0, w, h); g.fillStyle = "#ffd23f"; g.beginPath(); g.moveTo(0, 380); g.lineTo(w, 250); g.lineTo(w, h); g.lineTo(0, h); g.fill(); g.fillStyle = "#2f7de0"; g.beginPath(); g.moveTo(0, 460); g.lineTo(w, 330); g.lineTo(w, h); g.lineTo(0, h); g.fill();
-  g.fillStyle = "#fffaf0"; g.beginPath(); g.roundRect(70, 110, w - 130, 130, 14); g.fill(); escrever(g, "CADERNO", w / 2 + 5, 152, 230, 50, "#1c2f6b"); g.fillStyle = "#9aa7c8"; g.fillRect(100, 188, w - 190, 4); g.fillRect(100, 214, w - 190, 4);
-});
-
-// Sala de casa em 1983, no fim da tarde: TV de madeira com seletor de canais e toalhinha de crochê.
-function salaDeCasa(kit, tela) {
-  const k = mobilia(kit), c = k.camada(0, 0), { plastico, liso, metal } = k;
-  k.parede(c, papelGomos(), { u: 10.5 });
-  k.mesa(c, tabuas({ cores: ["#b87a40", "#aa6d36", "#c28548", "#b0733a"], escuro: "#5a2e10", claro: "#e8b478", semente: 4, n: 5 }), { baixo: "#6b3d1c" });
-  k.quadro(c, 9.6, 6.3, quadroPraia(), 13.6, 18.6, -22.7, { moldura: metal("#c9a14a", .35) });
-  // TV
-  const nogueira = k.mapa(tabuas({ cores: ["#6a3b1c", "#744322"], escuro: "#2c1406", claro: "#a86a38", n: 2, semente: 12, fresta: 0 }), .36), latao = metal("#d6b46a", .28);
-  const t = k.televisor(c, tela, { x: 2.6, z: -8, giro: -.08, w: 21, h: 14.6, d: 13, tela: [12.8, 9.7, -2.9, 7.7], corpo: nogueira, aro: metal("#c9c2b2", .3), canto: .7, grossura: 1.2, abaulado: .75 });
-  k.caixa(t, 5.4, 12, .1, plastico("#221d1a", .5), 7.1, 1.3, .02, null, .08); k.seletor(t, 7.1, 10.7, 1.5, ["2", "4", "5", "7", "9", "11", "13"]); k.seletor(t, 7.1, 7, 1.5, ["14", "20", "32", "44", "56", "68", "83"]);
-  k.grade(t, 9, 5.2, 1.7, .12, { passo: .32, w: 3.8, h: .13, m: latao, emLinha: false, x0: 7.1 }); [6, 8.2].forEach((x) => k.deitado(k.tubo(t, .34, .5, latao, x, 4.95, .1)));
-  k.letreiro(t, "TELESTAR", .5, "#e9d6a4", -2.9, 1.5, .02, { de: "frente", espaco: 8 }); k.caixa(t, 20.2, .12, .08, latao, 0, .75, 0, null, .02); const av = k.plugues(t, -8.4, 1.9, .02, ["#e8b71e", "#c22a22"], -1);
-  k.croche(t, 4.6, -3, 14.64, -3.1); k.antena(t, -3, 14.66, -4.4, { t: .95 });
-  k.vaso(t, 5.6, 14.7, -5, plastico("#e8e0cc", .18, .01), 1.05); k.flores(t, 5.6, 16.8, -5, ["#e8432f", "#f2a23c", "#f6e6c0", "#e8432f", "#f2a23c"]);
-  // Objetos
-  k.abajur(c, -12.2, -12.4, { base: "#8f5a2a", pano: "#ffb469", forca: 1, t: 1.12 });
-  k.telefone(c, -11.2, -2.4, .55, "#a32c20");
-  const papel = [k.selo("ESPAÇO", "#24346e", "#ffe25a", (g, w, h) => { g.fillStyle = "#ffffff"; for (let i = 0; i < 24; i++) g.fillRect((i * 83) % w, 80 + (i * 47) % (h - 90), 5, 5); g.fillStyle = "#e8432f"; g.fillRect(150, 170, 60, 40); g.fillRect(170, 140, 20, 40); }), k.selo("LABIRINTO", "#7a1f3a", "#ffd9e4", (g, w, h) => { g.strokeStyle = "#ffb14a"; g.lineWidth = 9; for (let i = 0; i < 4; i++) g.strokeRect(40 + i * 28, 90 + i * 24, w - 80 - i * 56, h - 110 - i * 48); }), k.selo("PESCARIA", "#1f6f6a", "#eafff7", (g, w, h) => { g.fillStyle = "#f2b63c"; g.beginPath(); g.ellipse(170, 180, 60, 30, 0, 0, 7); g.moveTo(220, 180); g.lineTo(270, 150); g.lineTo(270, 210); g.fill(); })];
-  k.cartuchos(c, 3.9, .85, 4.2, "#1c1b1e", papel, [[12, -5.4, -.35], [12.2, -5.2, -.15, .86], [11.8, -5.5, -.5, 1.72], [-6.4, 6.2, .35]]);
-  const fio = k.controle(c, CONTROLES.atari, 7.4, 6.6, -.3, .74, [.8, 2.1]);
-  return {
-    fundo: "#3b1f0e", ceu: ["#ffeccb", "#8a5a34", .85], sol: { cor: "#ffe6bd", forca: 2.5, de: [10, 16, 9], suave: 4 },
-    pontos: [["#ffb870", 430, -12.2, 9.4, -10, 34], ["#ffe0b0", 150, 14, 16, 8, 46]],
-    reflexo: { parede: "#c79a5c", mesa: "#b87a40", teto: "#fff0d8", lado: "#ffd09a", outro: "#ffe6c4", forca: .36 },
-    vista: { x: .4, y: 7.2, z: -4, alto: 27.5, largo: 27.5, elev: .26, nitido: 15 },
-    tv: { frente: [.4, 8.6, -10.4], brilho: 210 },
-    cabo: { cor: "#2a1a10", caminho: [[-6.6, .19, -3.4], ...av] },
-    controle: { cor: "#1b1b1e", plugue: "#1b1b1e", raio: .15, caminho: [[7.6, .17, -1.6], [9.6, .17, .8], ...fio] },
-  };
-}
-
-// Quarto de criança em 1988, manhã de sol: TV pequena, antena com palha de aço e brinquedos.
-function quartoDeCrianca(kit, tela) {
-  const k = mobilia(kit), c = k.camada(0, 0), { plastico, liso, metal } = k;
-  k.parede(c, papelNuvens(), { u: 17, v: 11.3 });
-  k.mesa(c, tabuas({ cores: ["#dfb473", "#d6a763", "#e8c081", "#dcae6b"], escuro: "#9a6428", claro: "#fbe6bd", semente: 6, n: 5 }), { baixo: "#e9e2d0", puxador: "#d8432f" });
-  k.janela(c, 13, 14.6, 10.6, 8.6, -22.8, bairro(), { cor: "#ffffff", forca: 1.05 });
-  const pano = k.mapa(listras(["#ffd64a", "#fff3c4"]), .95, { side: DoubleSide }); k.cortina(c, 5.4, 19, 3.2, 6.4, -21.2, pano, { pregas: 4, fundo: .6 }); k.cortina(c, 5.4, 19, 18, 6.4, -21.2, pano, { pregas: 4, fundo: .6 }); k.tubo(c, .28, 22, plastico("#d8432f", .3), 21.6, 25.2, -21.2).rotation.z = Math.PI / 2;
-  k.quadro(c, 7, 9.3, cartazFoguete(), -12.4, 16, -22.8, { giro: -.04 });
-  // TV
-  const branco = plastico("#efe8d8", .4, .06), t = k.televisor(c, tela, { x: -1.4, z: -8.4, giro: .06, w: 17.6, h: 13.6, d: 12.4, tela: [11.8, 8.9, -1.5, 7.7], corpo: branco, aro: plastico("#33333b", .45), canto: 1.2, quina: .34 });
-  k.caixa(t, 2.9, 9.6, .1, plastico("#d9d1be", .5), 6.7, 2.6, .02, null, .25); k.seletor(t, 6.7, 10.4, 1.1, ["2", "4", "5", "7", "9", "11", "13"], { cor: "#d8432f" }); [7.6, 6.1].forEach((y) => k.deitado(k.tubo(t, .5, .5, plastico("#33333b", .4), 6.7, y, .1, null, .5, .1)));
-  k.grade(t, 7, 5.3, 3, .12, { passo: .32, w: 2, h: .13, emLinha: false, x0: 6.7 }); k.letreiro(t, "PORTÁTIL 14", .42, "#7d7565", -4.6, 1.6, .02, { de: "frente", espaco: 4 }); const av = k.plugues(t, -7.2, 1.7, .02, ["#e8b71e", "#c22a22"], -1);
-  k.antena(t, -1.5, 13.7, -5.4, { t: .8, palha: true });
-  [[-7.6, 11.8, "#ffd23f", -.2], [-7.7, 3.4, "#46b07c", .3]].forEach(([x, y, cor, giro]) => { const s = new Shape(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 + Math.PI / 2 + giro, r = i % 2 ? .28 : .62; if (i) s.lineTo(Math.cos(a) * r, Math.sin(a) * r); else s.moveTo(Math.cos(a) * r, Math.sin(a) * r); } k.laje(t, s, .03, liso(cor, .35), x, y, .0, null, .005).rotation.x = Math.PI / 2; });
-  // Brinquedos e escola
-  k.robo(c, 11.2, -8.4, -.4); k.blocos(c, 9.4, -1.6, -.35, [[0, 0, 0, 4, 2, "#d8302a"], [0, 1, 0, 2, 2, "#ffd23f"], [2, 1, 0, 2, 2, "#2f7de0"], [1, 2, 0, 2, 2, "#1f9a4a"], [5, 0, 1, 2, 2, "#2f7de0"]]);
-  k.lapis(c, -12.2, -8.6, "#2f7de0", ["#e8504a", "#ffd23f", "#46b07c", "#d76bc0", "#f07a1c", "#4f8bff"]);
-  k.caderno(c, -11.6, 1.4, .3, capaCaderno(), { w: 7.4, d: 9.6 }); const l = k.tubo(c, .2, 5.6, plastico("#ffd23f", .4, .02), -9.4, .56, 3.4); l.rotation.set(Math.PI / 2, 0, .9);
-  k.gudes(c, [[-6.6, 7.8, .5, "#2f7de0"], [-5.2, 8.7, .42, "#e8432f"], [-7.4, 9.2, .42, "#1f9a4a"]]);
-  const fio = k.controle(c, CONTROLES.nes, 7.4, 7.8, -.25, .82, [.46, 1.9]);
-  return {
-    fundo: "#5c94b4", ceu: ["#dff3ff", "#d9b684", 1.15], sol: { cor: "#fff0cc", forca: 3.1, de: [11, 19, 6], suave: 2.6 },
-    pontos: [["#cfe9ff", 150, 9, 15, -14, 34]],
-    reflexo: { parede: "#a9d4ea", mesa: "#dfb473", teto: "#ffffff", lado: "#fff2d4", outro: "#e4f5ff", forca: .4 },
-    vista: { x: .2, y: 7, z: -4, alto: 27.5, largo: 27.5, elev: .28, nitido: 15 },
-    tv: { frente: [-2.8, 8.4, -10.8], brilho: 90 },
-    cabo: { cor: "#26252a", caminho: [[-8, .19, -3.6], ...av] },
-    controle: { cor: "#26252a", plugue: "#26252a", raio: .13, caminho: [[5.4, .16, 5], ...fio] },
-  };
-}
-
-// Quarto de adolescente em 1991: som portátil, fitas, skate e parede cheia de riscos.
-function quartoRadical(kit, tela) {
-  const k = mobilia(kit), c = k.camada(0, 0), { plastico, liso, metal, luz } = k;
-  k.parede(c, papelRadical(), { u: 21 });
-  k.mesa(c, pintura("#e8e3ea", 9), { baixo: "#4b2f8f", rough: .3, puxador: "#f0559c" }); k.caixa(c, 120, .5, .2, plastico("#f0559c", .4), 0, -.85, 12.5, null, .05);
-  k.quadro(c, 8, 10.6, cartazRaio(), -11, 16.6, -22.8, { giro: .05 });
-  // TV
-  const preto = plastico("#26262c", .42), t = k.televisor(c, tela, { x: 4.4, z: -8.2, giro: -.1, w: 18.4, h: 15, d: 13, tela: [14.2, 10.7, 0, 8.7], corpo: preto, aro: plastico("#141417", .4), canto: .8, abaulado: .5 });
-  k.caixa(t, 17, 1.9, .1, plastico("#1a1a1e", .35), 0, .75, .02, null, .1); k.letreiro(t, "TURBO SOM", .46, "#d9dde4", -5.6, 1.7, .13, { de: "frente", espaco: 5 }); k.repetir(t, k.gCaixa(.8, .36, .2, .08), plastico("#3b3b43", .4), Array.from({ length: 3 }, (_, i) => [5.4 + i * 1.05, 1.5, .1])); k.caixa(t, .3, .3, .1, luz("#ff3b26", 1), 8, 1.52, .1, null, .06);
-  const av = k.plugues(t, 2.6, 1.8, .12, ["#e8b71e", "#e9e6df", "#c22a22"]);
-  [[-7.6, 13.3, "#ffd23f"], [7.8, 12.9, "#f0559c"]].forEach(([x, y, cor]) => { const a = k.deitado(k.tubo(t, .75, .03, liso(cor, .35), x * .98, y + .2, 0)); a.scale.setScalar(1); k.letreiro(t, x < 0 ? "90" : "OK", .62, "#1a1330", x * .98, y + .2, .036, { de: "frente", peso: 800 }); });
-  // Som, fitas, cubo e skate
-  const som = k.grupo(c, 0, 0, 0); k.radio(som, 0, 0, 0); som.position.set(-11.4, 0, -10.6); som.rotation.y = .3; som.scale.setScalar(.82);
-  k.fitas(c, [[-11.4, .6, .35, 0, "#f0559c", "Mix do verão"], [-11.1, .5, .12, .52, "#ffd23f", "Rock 91"], [-10.2, 4.7, -.3, 0, "#2aa39a", "Gravadas do rádio"]]);
-  k.cubo(c, 12.2, -3.6, .5); k.skate(c, 18.4, -20.4, -.1, impressao(256, 1024, (g, w, h) => { g.fillStyle = "#1a1330"; g.fillRect(0, 0, w, h); [["#f0559c", 0], ["#ffd23f", 60], ["#2aa39a", 120]].forEach(([q, d]) => { g.fillStyle = q; g.beginPath(); g.moveTo(0, 240 + d * 2); g.lineTo(w, 120 + d * 2); g.lineTo(w, 190 + d * 2); g.lineTo(0, 310 + d * 2); g.fill(); }); g.save(); g.translate(w / 2, 700); g.rotate(-Math.PI / 2); escrever(g, "RADICAL", 0, 0, 420, 150, "#ffffff"); g.restore(); }));
-  const fio = k.controle(c, CONTROLES.mega, 7.6, 7.8, -.24, .82, [.5, 1.7]);
-  return {
-    fundo: "#123f46", ceu: ["#c9e6ff", "#a07cc4", .95], sol: { cor: "#fff1dc", forca: 2.6, de: [-10, 18, 8], suave: 3 },
-    pontos: [["#ff8fc4", 230, -13, 14, 4, 40], ["#6fe0e8", 210, 16, 16, 4, 44]],
-    reflexo: { parede: "#4fa9ac", mesa: "#e8e3ea", teto: "#ffffff", lado: "#ffd9ec", outro: "#bdf4f6", forca: .4 },
-    vista: { x: .6, y: 7, z: -4, alto: 27.5, largo: 27.5, elev: .27, nitido: 15 },
-    tv: { frente: [3.8, 9, -10.6], brilho: 130 },
-    cabo: { cor: "#1c1a20", caminho: [[7.6, .19, -3], [9.4, .19, -.6], [10.6, .19, -2.8], ...av] },
-    controle: { cor: "#1c1c20", plugue: "#26252a", raio: .14, caminho: [[5.6, .17, 5.2], ...fio] },
-  };
-}
-
-// Sala de madrugada em 1997: só a TV e um abajur acesos, videocassete e fitas da locadora.
-function salaDeMadrugada(kit, tela) {
-  const k = mobilia(kit), c = k.camada(0, 0), { plastico, liso, metal, luz } = k;
-  k.parede(c, pintura("#2f5a50", 11));
-  k.mesa(c, tabuas({ cores: ["#5a2a1c", "#522518", "#633021", "#57281a"], escuro: "#210a05", claro: "#9a5236", semente: 15, n: 4 }), { baixo: "#3a180f", rough: .3 });
-  k.quadro(c, 11, 7.9, quadroCasa(), -12.4, 17.4, -22.7, { moldura: metal("#a8803a", .4) });
-  // TV em cima do videocassete
-  k.videocassete(c, 2.4, 0, -6.6, 18, -.06);
-  const grafite = plastico("#4b4b53", .45), t = k.televisor(c, tela, { x: 2.5, y: 2.92, z: -8, giro: -.06, w: 19.4, h: 15.4, d: 13, tela: [14.6, 11, 0, 9.1], corpo: grafite, aro: plastico("#2a2a30", .45), canto: .9 });
-  [-7.2, 7.2].forEach((x) => k.grade(t, 15, x - 1.7, 1.2, .02, { h: 1.5 })); k.letreiro(t, "STEREO 29", .46, "#cfd2da", 0, 2.65, .02, { de: "frente", espaco: 6 }); k.caixa(t, 5.6, 1.4, .1, plastico("#3b3b42", .5), 1.6, .8, .02, null, .1); k.repetir(t, k.gCaixa(.62, .34, .2, .07), plastico("#6a6a74", .4), [2, 2.9, 3.8].map((x) => [x, 1.3, .08])); k.caixa(t, .26, .26, .1, luz("#46e05a", 1), .8, 1.35, .1, null, .06);
-  const av = k.plugues(t, -5, 1.6, .02, ["#e8b71e", "#e9e6df", "#c22a22"], -1);
-  // Objetos
-  k.torreCds(c, -11.6, -8.6, .35, [["#d8302a", "ROCK"], ["#2f7de0"], ["#e8e4da"], ["#1f9a4a", "MPB"], ["#f7c51e"], ["#1d1d22", "TRILHAS"], ["#c23a90"], ["#e8e4da", ""], ["#f07a1c", "AO VIVO"], ["#2aa39a"], ["#5a3f9c"], ["#d8302a"], ["#e8e4da"]]);
-  const altura = k.vhs(c, 12.6, -4.6, -.3, [["AVENTURA NA SELVA", "#d8302a"], ["FESTA 1996", "#2f7de0", .07], ["O ROBÔ PERDIDO", "#1f9a4a", -.05]]); k.caneca(c, -8.8, -.2, .6, "#d9d2c2");
-  k.abajur(c, 14.4, -14.6, { base: "#23403a", pano: "#ffb45e", forca: 1.25, t: 1.12 });
-  k.remoto(c, -8.8, 5, .5);
-  const fio = k.controle(c, CONTROLES.ps, 7.4, 7.2, -.22, .82, [.5, 1.8]);
-  return {
-    fundo: "#0f1f1c", ceu: ["#7fb5c9", "#4a2418", .5], sol: { cor: "#ffd2a0", forca: 2.1, de: [12, 15, 7], suave: 5 },
-    pontos: [["#ffa14a", 640, 13.6, 9.6, -11.6, 34], ["#7fc4ff", 130, -14, 14, 6, 44]],
-    reflexo: { parede: "#3c6e62", mesa: "#5a2a1c", teto: "#d9ecff", lado: "#9fd0ff", outro: "#ffc27a", forca: .32 },
-    vista: { x: .4, y: 7.8, z: -4, alto: 28.5, largo: 28, elev: .26, nitido: 15 },
-    tv: { frente: [2.2, 12, -10.4], brilho: 190 },
-    cabo: { cor: "#1c1a20", caminho: [[-7, .19, -2.8], [-7.2, .3, -4], [-5.6, 2.2, -5], av[1]] },
-    controle: { cor: "#8d8c92", plugue: "#8d8c92", raio: .13, caminho: [[5.4, .16, 4.6], ...fio] },
-  };
-}
-
-// Sábado na casa do amigo em 1998: TV grande, pipoca, refrigerante e controle para todo mundo.
-function salaDoAmigo(kit, tela) {
-  const k = mobilia(kit), c = k.camada(0, 0), { plastico, liso, metal, luz } = k;
-  k.parede(c, listras(["#f7dfa0", "#fbeac0"]), { u: 5.2 }); k.caixa(c, 150, .7, .5, plastico("#ffffff", .4), 0, 7.6, -22.8, null, .1); const lambri = k.bloco(c, 150, 8, .3, plastico("#fff6e2", .5), 0, 0, -22.9); lambri.castShadow = false;
-  k.mesa(c, tabuas({ cores: ["#d9a566", "#cf9857", "#e2b176", "#d49f5f"], escuro: "#86501e", claro: "#f8dcae", semente: 21, n: 4 }), { baixo: "#b9793c" });
-  k.quadro(c, 7.4, 9.6, cartazRobo("#2f7de0", "#ffd23f", "#1c2f6b"), -13, 17.6, -22.7, { giro: .04 });
-  // TV
-  const prata = plastico("#a9abb3", .4), t = k.televisor(c, tela, { x: 1.6, z: -8.6, giro: -.04, w: 21.6, h: 16.6, d: 13.4, tela: [15, 11.3, 0, 9.6], corpo: prata, aro: plastico("#3a3b42", .4), canto: 1.3, quina: .45 });
-  [-9.2, 9.2].forEach((x) => { k.caixa(t, 1.9, 11.6, .1, plastico("#8b8d96", .5), x, 3.8, .02, null, .3); k.grade(t, 30, 4.5, 4.4, .12, { passo: .35, w: 1.3, h: .14, emLinha: false, x0: x }); });
-  k.caixa(t, 14, 1.7, .1, plastico("#8b8d96", .5), 0, 1, .02, null, .3); k.letreiro(t, "CINEMA EM CASA", .46, "#3a3b42", 3.4, 1.85, .13, { de: "frente", espaco: 3 }); k.caixa(t, .3, .3, .1, luz("#46e05a", 1), 6.4, 1.7, .1, null, .06);
-  const av = k.plugues(t, -5.6, 1.9, .12, ["#e8b71e", "#e9e6df", "#c22a22"], -1);
-  // Lanche e os outros controles
-  k.pipoca(c, 11.6, -6.6); k.garrafa(c, -12.2, -9.4, impressao(512, 160, (g, w, h) => { g.fillStyle = "#ffd23f"; g.fillRect(0, 0, w, h); g.fillStyle = "#e0342a"; g.fillRect(0, 0, w, 22); g.fillRect(0, h - 22, w, 22); [w * .2, w * .7].forEach((x) => escrever(g, "GUARANÁ", x, h / 2 + 4, w * .42, 84, "#1f6b2e")); })); k.copo(c, -8.8, -7.6, "#a9560f"); k.copo(c, 12.6, -.6, "#a9560f", "#2f7de0");
-  [[-11.6, 1.4, .55, "#d8a21c", "#a87a10"], [12.4, 6.4, -.7, "#2f63c9", "#1f438f"]].forEach(([x, z, giro, cor, escuro]) => { const g = k.grupo(c, x, 0, z, giro); CONTROLES.n64(k, g, { cor, escuro }); k.cabo(g, [[0, .5, -2], [.3, .5, -2.9], [1.6, .16, -3.6], [2.8, .16, -2.8], [1.4, .16, -2.4], [-1.4, .16, -3.4], [-3.4, .16, -3.2], [-4.6, .16, -4.4]], .12, plastico("#3a3b42", .5)); });
-  return {
-    fundo: "#b98f4a", ceu: ["#fff6e4", "#d9a566", 1.1], sol: { cor: "#fff2d6", forca: 2.7, de: [-9, 19, 9], suave: 3 },
-    pontos: [["#ffd9a0", 190, 13, 17, 2, 44]],
-    reflexo: { parede: "#f3dfae", mesa: "#d9a566", teto: "#ffffff", lado: "#fff2d8", outro: "#e6f0ff", forca: .4 },
-    vista: { x: .2, y: 7.4, z: -3.6, alto: 28.5, largo: 28, elev: .3, nitido: 15 },
-    tv: { frente: [1.4, 10, -11], brilho: 110 },
-    cabo: { cor: "#26252a", caminho: [[-6.8, .19, -3.4], [-8.6, .19, -1.4], [-9.6, .19, -3.4], ...av] },
-  };
-}
-
-// Quarto em 2004, pôr do sol: TV prateada de tela plana, DVDs, celular e fone.
-function quartoDoisMil(kit, tela) {
-  const k = mobilia(kit), c = k.camada(0, 0), { plastico, liso, metal, luz } = k;
-  k.parede(c, pintura("#a79cc9", 17));
-  k.mesa(c, pintura("#d4d6df", 19), { baixo: "#8f93a3", rough: .28, puxador: "#e4e7ea" });
-  k.janela(c, 17, 13.4, -9.4, 9.4, -22.8, cidade({ ceu: ["#5a4aa8", "#b06bc0", "#ff8f9c", "#ffc58a", "#ffe6b4"], predios: ["#8a5a9c", "#4a3a78"], janelas: "#ffe39a", estrelas: 6 }), { cor: "#f0edf5", forca: 1.05 });
-  k.quadro(c, 7, 9.2, cartaz("#ff5f6d", (g, w) => { g.fillStyle = "#ffd98a"; g.beginPath(); g.arc(w / 2, 210, 120, 0, 7); g.fill(); g.fillStyle = "#1d1430"; g.fillRect(0, 300, w, 140); g.fillStyle = "#3b2a5c"; g.beginPath(); g.moveTo(w * .42, 300); g.lineTo(w * .58, 300); g.lineTo(w, 440); g.lineTo(0, 440); g.fill(); g.fillStyle = "#ffe39a"; [310, 338, 380].forEach((y, i) => g.fillRect(w / 2 - 3 - i * 2, y, 6 + i * 4, 14 + i * 8)); g.fillStyle = "#b3202c"; g.beginPath(); g.roundRect(120, 340, 180, 56, 18); g.fill(); g.beginPath(); g.moveTo(152, 344); g.lineTo(176, 300); g.lineTo(246, 300); g.lineTo(270, 344); g.fill(); g.fillStyle = "#ffe6b4"; g.fillRect(130, 356, 30, 14); g.fillRect(260, 356, 30, 14); }, "FIM DE TARDE", "#ffffff"), 14.6, 17.8, -22.7, { giro: -.03 });
-  // TV plana com caixas de som dos lados
-  const prata = metal("#c3c7d0", .42), t = k.televisor(c, tela, { x: 3.2, z: -8.4, giro: -.09, w: 23, h: 14.4, d: 12.6, tela: [14, 10.5, 0, 8.3], corpo: plastico("#b9bcc7", .34, .04), aro: plastico("#4a4c57", .35), canto: .7, abaulado: .12 });
-  [-9.4, 9.4].forEach((x) => { k.caixa(t, 3.2, 10.4, .16, plastico("#7d808d", .5), x, 3, .02, null, .5); k.repetir(t, k.gCaixa(2.7, .1, .06, .02), plastico("#5d606c", .5), Array.from({ length: 21 }, (_, i) => [x, 3.8 + i * .42, .18])); });
-  k.letreiro(t, "TELA PLANA 29", .42, "#4a4c57", 2.6, 1.5, .02, { de: "frente", espaco: 4 }); k.caixa(t, 13.6, .1, .06, prata, 0, 2.5, 0, null, .02); k.caixa(t, .3, .3, .1, luz("#46b4ff", 1.2), 6.4, 1.36, .02, null, .06);
-  const av = k.plugues(t, -10.2, 1.7, .02, ["#e8b71e", "#e9e6df", "#c22a22"], -1);
-  // Objetos
-  k.dvds(c, 11.6, -4.4, -.3, [["#1f49b8", "CORRIDA NOTURNA"], ["#c23a2a", "GOL DE OURO"], ["#2a8a5a", "ILHA PERDIDA"], ["#6b3fb0", "CASTELO"], ["#e08a1c", "RITMO", -.1]]); k.pinoCds(c, -12, -8.8);
-  k.celular(c, -10.2, 2.2, .45);
-  const fio = k.controle(c, CONTROLES.ps, 7.6, 7.2, -.22, .82, [.5, 1.8], { cor: "#26262c", escuro: "#3a3a42", alavancas: true });
-  return {
-    fundo: "#3d3466", ceu: ["#ffc9d9", "#8f8ab5", .95], sol: { cor: "#ffc79a", forca: 2.7, de: [-12, 15, 5], suave: 3.5 },
-    pontos: [["#ff9d8f", 210, -13, 15, -12, 40], ["#a9c4ff", 170, 15, 16, 7, 46]],
-    reflexo: { parede: "#a99fd0", mesa: "#d4d6df", teto: "#fff0ea", lado: "#ffb9a0", outro: "#cddcff", forca: .42 },
-    vista: { x: .8, y: 7, z: -4, alto: 27.5, largo: 28, elev: .27, nitido: 15 },
-    tv: { frente: [2.4, 9, -10.8], brilho: 150 },
-    cabo: { cor: "#1c1a20", caminho: [[-7.6, .19, -2.6], [-9.2, .19, -1], [-10, .19, -3.4], ...av] },
-    controle: { cor: "#1c1c20", plugue: "#26252a", raio: .13, caminho: [[5.6, .16, 4.6], ...fio] },
-  };
-}
-
-// A cena do topo da página inicial (arte/topo.js) usa os mesmos móveis.
-export { mobilia, tabuas, pintura, cidade, cartazRobo };
-export const COMODOS = { atari: salaDeCasa, nes: quartoDeCrianca, mega: quartoRadical, snes: quartoNoite, ps1: salaDeMadrugada, n64: salaDoAmigo, ps2: quartoDoisMil };
+export const cartazRobo = (fundo, dentro, tinta) => impressao(420, 540, (g, w, h) => { g.fillStyle = fundo; g.fillRect(0, 0, w, h); g.fillStyle = dentro; g.fillRect(22, 22, w - 44, h - 44); g.fillStyle = tinta; ROBO.forEach((l, y) => [...l].forEach((c, x) => c === "#" && g.fillRect(75 + x * 30, 70 + y * 30, 30, 30))); escrever(g, "JOGAR DE NOVO?", w / 2, 460, w * .72, 60, tinta); });
+export const liso2 = (w, h, desenhar) => repetida(impressao(w, h, desenhar));
+export const listras = (cores) => liso2(512, 64, (g, w, h) => { const l = w / cores.length; cores.forEach((c, i) => { g.fillStyle = c; g.fillRect(i * l, 0, l + 1, h); }); });
+export const cartaz = (fundo, desenhar, titulo, tinta) => impressao(420, 560, (g, w, h) => { g.fillStyle = fundo; g.fillRect(0, 0, w, h); desenhar(g, w, h); if (titulo) escrever(g, titulo, w / 2, h - 56, w * .84, 70, tinta); });
