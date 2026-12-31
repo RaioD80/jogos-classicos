@@ -1,5 +1,5 @@
 // Controles de 2005 em diante, para a mesa. Cada função monta o controle no centro do grupo.
-import { IcosahedronGeometry } from "./lib/three.js";
+import { IcosahedronGeometry, PlaneGeometry } from "./lib/three.js";
 import { Shape, redondo, circulo, comFuros, curvas } from "./pecas.js";
 
 const cruz = (k, g, m, x, y, z, t, alto = .2) => { [[t, t * .34], [t * .34, t]].forEach(([w, d]) => k.caixa(g, w, alto, d, m, x, y, z, null, .06)); };
@@ -91,4 +91,15 @@ export function ps5(k, g) {
   k.tubo(g, 1, .05, branco, -2.85, 1.14, -.4, null, 1.04, .03); [[0, -.44, 0], [.44, 0, Math.PI / 2], [0, .44, 0], [-.44, 0, Math.PI / 2]].forEach(([x, z, r]) => { k.caixa(g, .36, .16, .5, claro, -2.85 + x, 1.16, -.4 + z, null, .08).rotation.y = r; });
   [["t", 0, -.58], ["o", .58, 0], ["x", 0, .58], ["q", -.58, 0]].forEach(([f, x, z]) => { k.tubo(g, .3, .18, claro, 2.85 + x, 1.14, -.4 + z, null, .3, .07); simbolo(k, g, f, risco, 2.85 + x, 1.322, -.4 + z, .15); });
   [-1.32, 1.32].forEach((x) => alavanca(k, g, x, 1.18, .78, preto, { r: .55, topo: "#26262c" })); k.letreiro(g, "PS", .3, "#8a8f9c", 0, 1.225, .5, { peso: 800 }); k.caixa(g, .42, .06, .13, preto, 0, 1.2, 1, null, .03); k.encostar(g, 8.4, 5.2, 0, .8);
+}
+
+// Wii U: o GamePad, um controle largo com uma tela no meio. tela: material aceso, com o desenho do jogo.
+export function wiiu(k, g, { tela, cor = "#17181b" } = {}) {
+  const corpo = k.liso(cor, .16), fosco = k.plastico("#26272c", .5), tecla = k.plastico("#2c2d33", .3), claro = "#c9ccd4";
+  k.laje(g, redondo(9.8, 5.2, 1.15), .84, corpo, 0, .06, 0, null, .3, 7); k.laje(g, redondo(9, 4.4, 1), .2, k.plastico("#111113", .7), 0, 0, 0, null, .05); [-1, 1].forEach((l) => k.caixa(g, 2.1, .4, .6, fosco, l * 3.5, .36, -2.45, null, .18));
+  k.laje(g, redondo(5.9, 3.62, .16, 0, .12), .03, k.liso("#070709", .1), 0, .89, 0, null, .01); const vidro = k.por(g, new PlaneGeometry(5.44, 3.06), tela, 0, .925, -.16); vidro.rotation.x = -Math.PI / 2; vidro.castShadow = false;
+  alavanca(k, g, -3.88, .88, -1.25, corpo, { r: .46, topo: "#2b2c31" }); alavanca(k, g, 3.88, .88, -1.25, corpo, { r: .46, topo: "#2b2c31" }); k.tubo(g, .74, .03, fosco, -3.88, .88, .42, null, .76, .01); cruz(k, g, tecla, -3.88, .9, .42, 1.16, .16);
+  botoes(k, g, 3.88, .89, .42, .47, .26, [[0, -1, "#2c2d33", "X", claro], [1, 0, "#2c2d33", "A", claro], [0, 1, "#2c2d33", "B", claro], [-1, 0, "#2c2d33", "Y", claro]], { aspero: .3 }); [[3.6, "+"], [4.05, "-"]].forEach(([x, l], i) => { k.tubo(g, .13, .08, tecla, x, .88, 1.5 + i * .12, null, .13, .03); k.letreiro(g, l, .2, claro, x, .962, 1.5 + i * .12, { peso: 800 }); });
+  k.tubo(g, .2, .06, tecla, 0, .89, 2.06, null, .2, .03); k.laje(g, comFuros(circulo(.27), circulo(.21)), .02, k.luz("#4fb8ff", 1.5), 0, .89, 2.06, null, .005); k.tubo(g, .12, .06, tecla, 3.9, .88, 2.02, null, .12, .02); k.tubo(g, .13, .03, k.liso("#1c2740", .08), 0, .89, -2.12, null, .13, .01); k.letreiro(g, "WII U", .19, "#8d929b", -2.2, .925, 2.06, { peso: 700 });
+  k.repetir(g, k.gTubo(.04, .012, .04, .003), k.liso("#000000", .9), [-1, 1].flatMap((l) => Array.from({ length: 8 }, (_, i) => [l * (3.3 + (i % 4) * .13) + (l < 0 ? -.2 : -.35), .9, 1.86 + Math.floor(i / 4) * .14]))); k.laje(g, comFuros(redondo(.5, .4, .06), redondo(.42, .32, .04)), .01, k.plastico("#8d929b", .5), -3.88, .9, 1.62, null, 0); k.encostar(g, 9.8, 5.2, 0, 0);
 }
