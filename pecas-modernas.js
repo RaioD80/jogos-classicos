@@ -24,13 +24,13 @@ const suave = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); re
  * Portátil: fechado, fica inclinado em um suporte de acrílico. Para abrir, o suporte sai de baixo e ele deita na mesa.
  * larg, prof e alto: tamanho dele deitado. Devolve pose e pisoEmPe, que entram nas medidas do console.
  */
-export function apoiado({ camada, perfil, laje, translucido }, larg, prof, alto, { angulo = 1.02, w = Math.min(larg * .56, 5.4), para = [0, -1] } = {}) {
-  const c = Math.cos(angulo), s = Math.sin(angulo), pe = .42, e = .13, m = translucido("#dcebf2", .34, .08), z0 = prof / 2 * c; // pe: altura da ponta de baixo
+export function apoiado({ camada, perfil, laje, translucido }, larg, prof, alto, { angulo = 1.02, w = Math.min(larg * .56, 5.4), para = [0, -1], frente = prof / 2, aba = .4 } = {}) {
+  const c = Math.cos(angulo), s = Math.sin(angulo), pe = .42, e = .13, m = translucido("#dcebf2", .34, .08), z0 = frente * c; // pe: altura da ponta de baixo. frente: distância da origem até a beirada da frente
   const em = (sobe, sai) => [z0 - c * sobe + s * sai, pe + s * sobe + c * sai]; // ponto a partir da ponta de baixo: subindo pelas costas e saindo para a frente
   const apoio = camada(0, 0, { solta: true, mover: (v, total) => { const a = suave(.02, .42, total); return [para[0] * (larg * .5 + 3) * a, 0, para[1] * (prof * .5 + 4) * a]; } });
-  perfil(apoio, [em(-e, -e), em(-e, alto + .16), em(.4, alto + .16), em(.4, alto + .04), em(0, alto + .04), em(0, 0), em(prof * .74, 0), em(prof * .74, -e)], w, m, 0, 0, 0, null, .03);
-  const fim = -prof / 2 * c - .7; perfil(apoio, [[z0 + s * (alto + .1), 0], [z0 + s * (alto + .1), e], em(prof * .3, -e), em(prof * .3 + .2, -e), [fim + .3, e], [fim, e], [fim, 0]], w * .9, m, 0, 0, 0, null, .03);
-  const pose = (v) => { const u = 1 - v, volta = 1 - suave(.3, 1, u), noAr = 2.6 * suave(0, .42, u) * (1 - suave(.52, 1, u)), t = angulo * volta; return { rx: t, y: prof / 2 * Math.sin(t) + pe * volta + noAr, noAr }; };
+  perfil(apoio, [em(-e, -e), em(-e, alto + .16), em(aba, alto + .16), em(aba, alto + .04), em(0, alto + .04), em(0, 0), em(prof * .74, 0), em(prof * .74, -e)], w, m, 0, 0, 0, null, .03);
+  const fim = z0 - prof * c - .7; perfil(apoio, [[z0 + s * (alto + .1), 0], [z0 + s * (alto + .1), e], em(prof * .3, -e), em(prof * .3 + .2, -e), [fim + .3, e], [fim, e], [fim, 0]], w * .9, m, 0, 0, 0, null, .03);
+  const pose = (v) => { const u = 1 - v, volta = 1 - suave(.3, 1, u), noAr = 2.6 * suave(0, .42, u) * (1 - suave(.52, 1, u)), t = angulo * volta; return { rx: t, y: frente * Math.sin(t) + pe * volta + noAr, noAr }; };
   return { pose, pisoEmPe: [w, prof * c + 1] };
 }
 

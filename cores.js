@@ -5,7 +5,7 @@ export const comCores = (kit, trocas) => {
   const troca = (fazer) => (cor, ...resto) => { const t = trocas[cor]; return Array.isArray(t) ? kit.translucido(...t) : fazer(t ?? cor, ...resto); };
   const letreiro = (pai, texto, alt, cor, ...resto) => kit.letreiro(pai, texto, alt, Array.isArray(trocas[cor]) ? cor : trocas[cor] ?? cor, ...resto);
   // transparente: avisa o controle que as peças de dentro vão aparecer
-  return { ...kit, transparente: Object.values(trocas).some(Array.isArray), plastico: troca(kit.plastico), liso: troca(kit.liso), letreiro };
+  return { ...kit, transparente: Object.values(trocas).some(Array.isArray), plastico: troca(kit.plastico), liso: troca(kit.liso), prateado: troca(kit.prateado), letreiro };
 };
 
 /** Oficina igual à do original, com outras cores. mudancas: o que essa versão tem de diferente nos textos ou no controle. */

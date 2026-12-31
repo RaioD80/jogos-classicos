@@ -105,7 +105,7 @@ export function criarTela(canvas, nomeCena = "rio", placar = true) {
     if (defeito === "azul") { ret("#1f43d6", 0, 0, L, A); return; }
     if (defeito === "aviso") {
       ret("#101430", 0, 0, L, A); ret("#2a3270", 0, 0, L, 1); ret("#2a3270", 0, A - 1, L, 1);
-      aviso.forEach((linha, i) => lapis.escrever(linha, Math.round((L - linha.length * 8 + 2) / 2), Math.round(A / 2 - aviso.length * 8 + i * 16 + 3), "#e8ecff", 2));
+      aviso.forEach((linha, i) => lapis.escrever(linha, Math.round((L - linha.length * 8 + 2) / 2), Math.round(A * (A > L ? .75 : .5) - aviso.length * 8 + i * 16 + 3), "#e8ecff", 2));
       return;
     }
     // O vídeo que engasga para e depois salta um pedaço.
@@ -139,6 +139,14 @@ export function criarTela(canvas, nomeCena = "rio", placar = true) {
     if (defeito === "linhas") [[.07, 2], [.115, 1], [.21, 3], [.37, 1], [.4, 2], [.55, 1], [.665, 4], [.71, 1], [.83, 2], [.9, 1]].forEach(([x, w]) => ret(avulsa?.vazia ?? "#dfe4ec", x * L, 0, Math.max(1, w * L / 160), A));
     // Tela de portátil com a imagem fraca: quase tudo escuro e sem contraste.
     if (defeito === "fraco") { g.globalAlpha = .8; ret("#23262c", 0, 0, L, A); g.globalAlpha = 1; }
+    // Portátil de duas telas com a fita da tampa rompida: a tela de cima apaga e a de baixo continua.
+    if (defeito === "metade") ret("#08090c", 0, 0, L, A / 2);
+    // Tela de toque fora do lugar: a caneta encosta na cruz e o ponto aparece longe dela.
+    if (defeito === "toque") {
+      const y0 = A > L ? A / 2 : 0, h = A - y0, w = A > L * 1.3 ? L : L * .8, x0 = (L - w) / 2, n = Math.floor(t / 2.6) % 3, v = (t % 2.6) / 2.6, [cx, cy] = [[.2, .26], [.8, .4], [.42, .8]][n].map((q, i) => Math.round(i ? y0 + q * h : x0 + q * w));
+      ret("#f4f6fb", x0, y0, w, h); lapis.escrever("TOQUE NA CRUZ", Math.round(L / 2 - 51), y0 + Math.round(h * .53), "#4a5270", 2); ret("#1a2038", cx - 8, cy, 17, 1); ret("#1a2038", cx, cy - 8, 1, 17);
+      if (v > .3) { const px = cx + 24 * (n === 1 ? -1 : 1), py = cy + (n === 2 ? -13 : 15), r = 4 + Math.sin(t * 6); lapis.bola("#ff5a4855", px, py, r + 5, r + 5); lapis.bola("#ff3b2a", px, py, 4, 4); }
+    }
     if (defeito === "tremendo") {
       for (let y = 0; y < A; y += 4) g.drawImage(canvas, 0, y, L, 4, Math.round(Math.sin(y * .13 + t * 3) * 7), y, L, 4);
       const barra = (t * 22) % (A + 30) - 30;
@@ -149,9 +157,9 @@ export function criarTela(canvas, nomeCena = "rio", placar = true) {
 }
 
 // Um instante da cena em tamanho grande, para etiquetas de cartucho e discos do modelo 3D.
-export function pintarCena(g, w, h, nomeCena, t) {
+export function pintarCena(g, w, h, nomeCena, t, placar = false) {
   const c = document.createElement("canvas"), [L, A] = tamanhoDa(nomeCena);
-  criarTela(c, nomeCena, false)(t);
+  criarTela(c, nomeCena, placar)(t);
   const e = Math.max(w / L, h / A);
   g.imageSmoothingEnabled = false;
   g.drawImage(c, (w - L * e) / 2, (h - A * e) / 2, L * e, A * e);

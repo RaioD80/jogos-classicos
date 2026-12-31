@@ -8,6 +8,7 @@ import { CARTOES } from "./cartoes.js";
 import { A, CHAO, DIA, L, PX, console3d, espalhar, espelhar, piso, telaParada } from "./partes.js";
 import { MODERNAS } from "./faixas-modernas.js";
 import { NOVAS } from "./faixas-novas.js";
+import { FAIXAS_PORTATEIS } from "./faixas-portateis.js";
 import * as O from "./objetos.js";
 import * as F from "./fundos.js";
 
@@ -133,7 +134,7 @@ const FAIXAS = {
     },
   },
 };
-Object.assign(FAIXAS, MODERNAS, NOVAS); // GameCube, Xbox e os consoles seguintes; depois, os que entraram mais tarde
+Object.assign(FAIXAS, MODERNAS, NOVAS, FAIXAS_PORTATEIS); // GameCube, Xbox e os consoles seguintes; depois, os que entraram mais tarde
 export const JOGOS = Object.keys(FAIXAS);
 
 export async function faixa(nome) {

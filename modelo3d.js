@@ -353,8 +353,9 @@ export async function criarModelo(canvas, oficina, { tv, aoTocar, aoEscolher, et
     // A camada escolhida vem para a mão: chega perto da câmera e o resto fica desfocado atrás.
     // Quando uma peça é escolhida, as camadas que estão por cima dela sobem e saem de cena.
     camadas.forEach((c) => {
-      const m = suave(0, 1, c.mao), [ax, ay, az] = c.mover?.(aberto, abertura) ?? [0, 0, c.frente * aberto], y = c.y + c.sobe * aberto + ay;
+      const m = suave(0, 1, c.mao), [ax, ay, az, gx = 0] = c.mover?.(aberto, abertura) ?? [0, 0, c.frente * aberto], y = c.y + c.sobe * aberto + ay;
       c.g.position.set(ax * (1 - m) - 15 * sem * m, mais(y, 13 - (c.solta ? 0 : y0), m) + c.fora * 18, az + 15 * cos * m);
+      c.g.rotation.x = gx * (1 - m); // a tampa do portátil que abre como um caderno
       c.g.visible = c.fora < .97;
     });
     const meia = Math.tan((camera.fov * Math.PI) / 360), coberto = painel(), livre = Math.max(.35, (largura - coberto) / altura), cabe = (alto, largo) => Math.max(alto / 2 / meia, largo / 2 / (meia * livre));

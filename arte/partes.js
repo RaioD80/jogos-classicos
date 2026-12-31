@@ -10,14 +10,15 @@ import * as NOVOS from "../controles-novos.js";
 const CONTROLES = { ...ANTIGOS, ...MODERNOS, ...NOVOS };
 
 /** Tela dos portáteis: um instante parado do jogo. Na página, quem anima essa imagem é o modelo3d.js. */
-export const telaParada = (cena) => () => { const [w, h] = tamanhoDa(cena); return new T.MeshStandardMaterial({ color: "#000000", emissive: "#ffffff", emissiveMap: textura(w * 4, h * 4, (g, L, A) => pintarCena(g, L, A, cena, 2)), emissiveIntensity: 1 }); };
+export const telaParada = (cena) => () => { const [w, h] = tamanhoDa(cena); return new T.MeshStandardMaterial({ color: "#000000", emissive: "#ffffff", emissiveMap: textura(w * 4, h * 4, (g, L, A) => pintarCena(g, L, A, cena, 2, h > w)), emissiveIntensity: 1 }); };
 
 // comoNaMesa: na mesma posição do modelo 3D da página. Sem isso, o PlayStation 2 fica em pé.
 export async function console3d(g, nome, etiqueta, comoNaMesa = false) {
   const { default: { montar, cena } } = await import(`../oficinas/${nome}.js`), kit = criarKit(g), medidas = montar(kit, etiqueta, telaParada(cena)), { pose, escala } = medidas;
+  kit.camadas.forEach(({ g: c, mover }) => { const [x, y, z, gx = 0] = mover?.(0, 0) ?? [0, 0, 0]; c.position.add(new T.Vector3(x, y, z)); c.rotation.x = gx; }); // cada parte no lugar em que fica montada
   medidas.escondidas?.forEach((p) => g.traverse((m) => { if (m.userData.peca === p) m.visible = false; }));
   // Casca transparente: na figura ela fica cheia, porque o contorno não enxerga vidro.
-  if (medidas.cascaFechada) g.traverse((m) => { if (!m.material?.transparent || m.material.map) return; m.material = m.material.clone(); Object.assign(m.material, { transparent: false, opacity: 1, depthWrite: true }); });
+  if (medidas.cascaFechada) kit.camadas.filter((c) => !c.solta).forEach((c) => c.g.traverse((m) => { if (!m.material?.transparent || m.material.map) return; m.material = m.material.clone(); Object.assign(m.material, { transparent: false, opacity: 1, depthWrite: true }); }));
   const dele = kit.camadas.filter((c) => c.nome !== "Fonte de fora" || void c.g.removeFromParent()); // a fonte que fica na mesa não aparece
   if (pose || escala) {
     // Consoles de 2001 em diante: do tamanho certo e, os que ficam em pé, no suporte.

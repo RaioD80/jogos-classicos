@@ -54,7 +54,9 @@ insert into public.consoles (nome, ano, cor) values
   ('Master System', 1985, '#9c2230'),
   ('Sega Saturn', 1994, '#3a3f8f'),
   ('Dreamcast', 1998, '#bf5713'),
-  ('Game Gear', 1990, '#2b3a55');
+  ('Game Gear', 1990, '#2b3a55'),
+  ('Game Boy', 1989, '#5d6b2f'),
+  ('Game Boy Advance', 2001, '#5a3fae');
 
 insert into public.jogos (nome, ano, descricao, console_id)
 select v.nome, v.ano, v.descricao, c.id
@@ -82,6 +84,8 @@ from (values
   ('Alex Kidd in Miracle World', 1986, 'Pedra, papel e tesoura para vencer os chefes.', 'Master System'),
   ('NiGHTS into Dreams', 1996, 'Voar pelos sonhos, de argola em argola.', 'Sega Saturn'),
   ('Crazy Taxi', 2000, 'Levar o passageiro a tempo, pela rua ou por cima dela.', 'Dreamcast'),
-  ('Columns', 1990, 'Três pedras da mesma cor em linha, e elas somem.', 'Game Gear')
+  ('Columns', 1990, 'Três pedras da mesma cor em linha, e elas somem.', 'Game Gear'),
+  ('Tetris', 1989, 'As peças caem, as linhas somem e ninguém larga.', 'Game Boy'),
+  ('Castlevania: Aria of Sorrow', 2003, 'Um castelo dentro de um eclipse e almas para colecionar.', 'Game Boy Advance')
 ) as v (nome, ano, descricao, console)
 join public.consoles c on c.nome = v.console;

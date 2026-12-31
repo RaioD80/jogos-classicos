@@ -58,6 +58,10 @@ const CAPAS = new Map([
     curiosidade: "Kenji Kanno teve a ideia preso em um engarrafamento. O jogo nasceu no fliperama, em 1999, com músicas de The Offspring e Bad Religion." }],
   ["Columns", { ...imagensDe("columns"), cor: "#f3bfe6", cena: "columns",
     curiosidade: "Jay Geertsen criou o jogo em 1989, na HP, para treinar programação. A Sega comprou os direitos no ano seguinte e fez dele a sua resposta ao Tetris." }],
+  ["Tetris", { ...imagensDe("tetris"), cor: "#c3d45e", cena: "tetris",
+    curiosidade: "Henk Rogers convenceu a Nintendo a vender o Game Boy junto com o Tetris: com o Mario, os meninos comprariam; com o Tetris, todo mundo. Foram mais de 35 milhões de cópias." }],
+  ["Castlevania: Aria of Sorrow", { ...imagensDe("aria-of-sorrow"), cor: "#d9b8ff", cena: "aria",
+    curiosidade: "A história se passa em 2035. Cada inimigo pode deixar a sua alma, que vira um poder novo, e dois amigos podiam trocar almas com o cabo que liga um console no outro." }],
 ]);
 
 // Dois jogos do mesmo console em um cartão largo. Só vale quando os dois estão cadastrados.
@@ -92,4 +96,6 @@ const CONSOLES = new Map([
   ["Sega Saturn", { arquivo: "saturn", ano: 1995, versoes: [["saturnjp", "Saturn japonês", 1994], ["saturn2", "Saturn 2", 1996], ["saturnbranco", "Saturn branco", 1996]], falha: "a lente do leitor, que cansava: o disco estava ali e o console dizia que não havia nenhum." }],
   ["Dreamcast", { arquivo: "dreamcast", ano: 1998, versoes: [["dreamcastpreto", "Dreamcast preto", 2000], ["divers", "Divers 2000", 2000]], falha: "os pinos da fonte, que oxidavam e faziam o console reiniciar sozinho no meio do jogo." }],
   ["Game Gear", { arquivo: "gamegear", ano: 1990, versoes: [["gamegearbranco", "Game Gear branco", 1991], ["gamegearazul", "Game Gear azul", 1994], ["gamegearmicro", "Game Gear Micro", 2020]], falha: "os capacitores, que vazavam e deixavam a tela quase apagada." }],
+  ["Game Boy", { arquivo: "gameboy", ano: 1989, versoes: [["gameboypocket", "Game Boy Pocket", 1996], ["gameboylight", "Game Boy Light", 1998], ["gameboycolor", "Game Boy Color", 1998]], falha: "a tela, que perdia colunas inteiras de pontos quando a fita dela descolava." }],
+  ["Game Boy Advance", { arquivo: "gba", ano: 2003, versoes: [["gbasp", "Game Boy Advance SP", 2003], ["gbamicro", "Game Boy Micro", 2005], ["gbamicrofamicom", "Micro vinho e dourado", 2005]], falha: "a chave de ligar, que oxidava por dentro: o console não ligava nem com pilhas novas." }],
 ]);

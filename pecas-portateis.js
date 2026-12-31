@@ -1,12 +1,37 @@
 // Partes que se repetem nos portáteis: pilhas, bateria, alto-falante, borrachas dos botões e cartuchos pequenos.
 import { Group, Shape, circulo, comFuros } from "./pecas.js";
-import { modernas } from "./pecas-modernas.js";
+import { modernas, apoiado } from "./pecas-modernas.js";
 
 export * from "./pecas-modernas.js";
 
 /** A imagem toda da tela, sem cortar as sobras. Serve para a tela que tem outra proporção. */
 export const inteira = (m) => { const u = m.geometry.attributes.uv, p = m.geometry.attributes.position; m.geometry.computeBoundingBox(); const { min, max } = m.geometry.boundingBox; for (let i = 0; i < u.count; i++) u.setXY(i, (p.getX(i) - min.x) / (max.x - min.x), (p.getY(i) - min.y) / (max.y - min.y)); return m; };
 export const suave = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
+
+/** Portátil que abre como um caderno. Devolve uma função que cria as camadas da tampa, desenhadas a partir da dobradiça: z vai de 0 até o fundo da tampa.
+ * y e z: lugar da dobradiça. dobra: quanto a tampa se levanta em relação à base. Antes de as peças se separarem, ela deita inteira. afasta: quanto ela vai para trás nessa hora; negativo traz para cima da base. */
+export const dobradica = (camada, { y, z = 0, dobra = .62, afasta = -1.2 }) => (sobe, opcoes) => camada(y, sobe, { ...opcoes, mover: (_, total) => [0, 0, z - afasta * suave(.3, 1, total), dobra * (1 - suave(0, .5, total))] });
+
+/** Retângulo de cantos redondos, de z0 (atrás) até z1 (na frente). r: raio dos cantos de trás. R: dos cantos da frente. b: quanto a beirada da frente é arqueada. */
+export const folha = (w, z0, z1, r, R = r, b = 0) => { const s = new Shape(), t = -z0, f = -z1; s.moveTo(-w + r, t); s.lineTo(w - r, t); s.quadraticCurveTo(w, t, w, t - r); s.lineTo(w, f + R + b); s.quadraticCurveTo(w, f + b, w - R, f + b * .5); s.quadraticCurveTo(0, f - b * .5, -w + R, f + b * .5); s.quadraticCurveTo(-w, f + b, -w, f + R + b); s.lineTo(-w, t - r); s.quadraticCurveTo(-w, t, -w + r, t); return s; };
+
+/** As quatro cascas do portátil dobrável. A dobradiça fica em z = 0: a base vem para a frente e a tampa vai para trás.
+ * raio: cantos longe da dobradiça. R: grossura da dobradiça. nos: onde ficam os dois anéis da base, em partes da meia largura. */
+export function conchas(kit, k, { LARG, PROF, BASE, TAMPA, raio = .36, junto = .12, R = .27, nos = [.36, .66], angulo = .5, dobra = .62, afasta = -1.2, arco = 0 }) {
+  const { camada, laje, rolo, metal } = k, W = LARG / 2, Z0 = R * .7, ZF = Z0 + PROF, EY = BASE - .07;
+  const { pose, pisoEmPe } = apoiado(kit, LARG, PROF, BASE, { angulo, frente: ZF, w: Math.min(LARG * .62, 4.4), para: [.6, -.6] });
+  const chao = (f = 0) => folha(W - f, Z0 + f, ZF - f, Math.max(.04, junto - f), Math.max(.05, raio - f), arco), ceu = (f = 0) => folha(W - f, -ZF + f, -Z0 - f, Math.max(.05, raio - f), Math.max(.04, junto - f)), tampa = dobradica(camada, { y: EY, dobra, afasta }), [n0, n1] = nos.map((n) => n * W);
+  /** Metade de baixo: o fundo, com os furos pedidos, e a parede em volta. */
+  const fundo = (pai, m, furos = [], alto = BASE * .5) => { laje(pai, furos.length ? comFuros(chao(0), ...furos) : chao(0), .08, m, 0, 0, 0, null, .04, 3); laje(pai, comFuros(chao(0), chao(.1)), alto, m, 0, .04, 0, null, .03, 3); };
+  /** Metade de cima da base, com os dois anéis da dobradiça. y: de onde ela começa. */
+  const painel = (pai, m, y, furos, peca, quina = .09) => { laje(pai, furos.length ? comFuros(chao(0), ...furos) : chao(0), BASE - y, m, 0, 0, 0, peca, quina, 5); [-1, 1].forEach((l) => rolo(pai, R, n1 - n0, m, l * (n0 + n1) / 2, EY - y, 0, false, peca)); };
+  /** Costas da tampa e o miolo da dobradiça. */
+  const capa = (pai, m, peca, { face = .07, quina = .09 } = {}) => { laje(pai, ceu(0), .1, m, 0, face - TAMPA, 0, peca, quina * .5, 4); laje(pai, comFuros(ceu(0), ceu(.09)), TAMPA * .6, m, 0, face - TAMPA + .03, 0, peca, .03, 3); };
+  const miolo = (pai, m, peca) => { rolo(pai, R * .97, n0 * 2 - .05, m, 0, 0, 0, false, peca); [-1, 1].forEach((l) => rolo(pai, R * .42, .3, metal("#c9cdd3", .28), l * (n0 + .1), 0, 0, false, peca)); };
+  /** Face de dentro da tampa. */
+  const moldura = (pai, m, furos, peca, { face = .07, alto = TAMPA * .4, quina = .07 } = {}) => laje(pai, furos.length ? comFuros(ceu(0), ...furos) : ceu(0), alto, m, 0, face - alto, 0, peca, quina, 5);
+  return { W, Z0, ZF, EY, pose, pisoEmPe, piso: [LARG, PROF * 2], chao, ceu, tampa, fundo, painel, capa, miolo, moldura };
+}
 
 /** As partes modernas e as dos portáteis, em volta do kit de peças. */
 export function portateis(kit) {
