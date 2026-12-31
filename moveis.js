@@ -125,7 +125,7 @@ export function mobilia(k) {
   };
   // Controle na mesa. sai: [altura, distância] de onde o fio sai por trás. Devolve os últimos pontos do fio.
   // Fica em uma camada só dele, para outro modelo de console poder trocar pelo seu.
-  const controle = (pai, montar, x, z, giro, t, [y, d], opcoes) => { const c = k.camada(0, 0); k.controleDaMesa = { camada: c, lugar: [x, z, giro, t] }; const g = grupo(c, x, 0, z, giro, t); montar({ ...k, grupo, encostar }, g, opcoes); return [[0, y * .8, -d - 1.6], [0, y, -d - .5], [0, y, -d + .1]].map((p) => mundo(g, ...p)); };
+  const controle = (pai, montar, x, z, giro, t, [y, d], opcoes) => { const c = k.camada(0, 0); k.controleDaMesa = { camada: c, lugar: [x, z, giro, t] }; const g = grupo(c, x, 0, z, giro, t); montar({ ...k, grupo, encostar, chapa, acesa, mapa }, g, opcoes); return [[0, y * .8, -d - 1.6], [0, y, -d - .5], [0, y, -d + .1]].map((p) => mundo(g, ...p)); };
 
   // Luminária de mesa articulada, com a cúpula acesa por dentro.
   const luminaria = (pai, x, z, { cor = "#6b4a96", giro = 0, luzCor = "#ffd58a" } = {}) => {

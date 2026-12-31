@@ -1,9 +1,17 @@
-// Lápis de pixels da TV e a aparência de cada defeito. As cenas ficam em cenas.js (TV de tubo) e cenas-largas.js (TV fina).
+// Lápis de pixels da TV e a aparência de cada defeito. As cenas ficam em cenas.js (TV de tubo), em cenas-largas.js (TV fina)
+// e na pasta "cenas", com um arquivo para cada jogo, que só é baixado quando a cena vai aparecer.
 import { CENAS, PLACARES, sorte } from "./cenas.js";
 import { LARGAS } from "./cenas-largas.js";
 
-// Pontos da imagem: quase quadrada na TV de tubo e, de 2005 em diante, larga e com mais detalhe.
-export const tamanhoDa = (nomeCena) => (nomeCena in LARGAS ? [240, 135] : [160, 120]);
+// Cenas da pasta "cenas": { tamanho: [largura, altura], cena(lapis), placar?(lapis, t) }. Cada arquivo se registra aqui ao ser aberto.
+const AVULSAS = new Map();
+export const registrar = (nome, dados) => AVULSAS.set(nome, dados);
+/** Diz se a cena já pode ser desenhada. Se não puder, carregar(nome) baixa o arquivo dela. */
+export const pronta = (nome) => nome in CENAS || nome in LARGAS || AVULSAS.has(nome);
+export const carregar = (nome) => (pronta(nome) ? Promise.resolve() : import(`./cenas/${nome}.js`));
+
+// Pontos da imagem: quase quadrada na TV de tubo e, de 2005 em diante, larga e com mais detalhe. Os portáteis têm a medida da tela deles.
+export const tamanhoDa = (nomeCena) => AVULSAS.get(nomeCena)?.tamanho ?? (nomeCena in LARGAS ? [240, 135] : [160, 120]);
 const CORES = { y: "#f3d03e", k: "#161616", r: "#c8402f", w: "#fffdf0", s: "#dcd4bd", b: "#7a4a1c" };
 
 // Letras de 3 x 5 pixels: cada algarismo é uma linha, de 0 (vazia) a 7 (cheia).
@@ -56,10 +64,10 @@ export function criarMedia() {
 
 // placar: falso para desenhar só a cena, como nas etiquetas dos cartuchos.
 export function criarTela(canvas, nomeCena = "rio", placar = true) {
-  const [L, A] = tamanhoDa(nomeCena), larga = L > 200;
+  const [L, A] = tamanhoDa(nomeCena), larga = L > 200 || AVULSAS.get(nomeCena)?.fina;
   canvas.width = L; canvas.height = A;
   const g = canvas.getContext("2d", { willReadFrequently: true }), lapis = criarLapis(g), { ret } = lapis;
-  const cena = (LARGAS[nomeCena] ?? CENAS[nomeCena])(lapis);
+  const avulsa = AVULSAS.get(nomeCena), cena = (avulsa?.cena ?? LARGAS[nomeCena] ?? CENAS[nomeCena])(lapis), placarDaCena = avulsa ? avulsa.placar : PLACARES[nomeCena];
 
   // Os efeitos mudam devagar de propósito, para não piscar.
   // ligando: 0 é a TV apagada e 1, a imagem inteira. No meio, a TV fina clareia e a de tubo abre um risco branco.
@@ -101,7 +109,7 @@ export function criarTela(canvas, nomeCena = "rio", placar = true) {
     // O vídeo que engasga para e depois salta um pedaço.
     const instante = defeito === "parado" ? 3 : defeito === "pulando" ? Math.floor(t / 1.2) * 1.9 : t;
     cena(instante, { controle: defeito !== "controle", personagem: defeito !== "riscado", placar });
-    if (placar) PLACARES[nomeCena]?.(lapis, instante);
+    if (placar) placarDaCena?.(lapis, instante);
     if (defeito === "pulando") for (let i = 0; i < 9; i++) { const v = i + Math.floor(t / 1.2) * 11; g.drawImage(canvas, sorte(v) * (L - 40), sorte(v + 5) * (A - 30), 32, 8, Math.floor(sorte(v + 2) * L / 20) * 16, Math.floor(sorte(v + 3) * (A / 8 - 2)) * 8, 32, 8); }
     if (defeito === "piscando") { g.globalAlpha = .5 + Math.sin(t * 3.2) * .5; ret("#6f7278", 0, 0, L, A); g.globalAlpha = 1; }
     if (defeito === "riscado") {
@@ -123,6 +131,8 @@ export function criarTela(canvas, nomeCena = "rio", placar = true) {
       g.globalCompositeOperation = "saturation"; ret("#808080", 0, 0, L, A);
       g.globalCompositeOperation = "source-over";
     }
+    // Tubo de TV magnetizado: manchas de cor nos cantos, sempre no mesmo lugar.
+    if (defeito === "manchado") { g.globalAlpha = .34; [["#19d13a", 0, 0, .5, .56], ["#e01fc4", 1, .06, .42, .6], ["#2f5cff", .02, 1, .44, .5], ["#ff8a1a", 1, 1, .5, .46]].forEach(([cor, x, y, rx, ry]) => [1, .72, .46].forEach((r) => lapis.bola(cor, x * L, y * A, rx * L * r, ry * A * r))); g.globalAlpha = 1; }
     if (defeito === "tremendo") {
       for (let y = 0; y < A; y += 4) g.drawImage(canvas, 0, y, L, 4, Math.round(Math.sin(y * .13 + t * 3) * 7), y, L, 4);
       const barra = (t * 22) % (A + 30) - 30;

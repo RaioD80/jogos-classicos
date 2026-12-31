@@ -441,9 +441,9 @@ export async function criarModelo(canvas, oficina, { tv, aoTocar, aoEscolher, et
     kit.materiais().forEach((m) => {
       const { cor, brilho: emite, forca } = m.userData, dela = m.userData.peca === peca, some = !!peca && !dela;
       // As outras peças escurecem para a escolhida aparecer.
-      m.color.copy(cor).multiplyScalar(some ? .4 : 1); m.emissive.copy(emite); m.emissiveIntensity = some ? 0 : forca;
-      // tinta muda a cor da peça (plástico amarelado); sem ela, a peça brilha em laranja.
-      if (peca && dela) { if (tinta) m.color.set(tinta); else m.emissive.copy(LARANJA); }
+      m.color.copy(cor).multiplyScalar(some ? .4 : 1); m.emissive.copy(emite); m.emissiveIntensity = !some ? forca : m.emissiveMap ? forca * .35 : 0;
+      // tinta muda a cor da peça (plástico amarelado); sem ela, a peça brilha em laranja. A tela não: nela aparece a imagem com o defeito.
+      if (peca && dela) { if (tinta) m.color.set(tinta); else if (!m.emissiveMap) m.emissive.copy(LARANJA); }
     });
     mexeu = sombraVelha = true;
   }

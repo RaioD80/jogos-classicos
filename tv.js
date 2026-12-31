@@ -1,5 +1,5 @@
 // TV do topo da página inicial: passa a cena de cada jogo, troca de canal e ilumina o quarto com a cor do que está passando.
-import { criarMedia, criarTela, escreverNa } from "./tela.js";
+import { carregar, criarMedia, criarTela, escreverNa, pronta } from "./tela.js";
 
 const L = 160, A = 120, NITIDO = 3; // a cena é pequena; a tela é maior para continuar nítida quando o navegador ajusta o tamanho
 const TROCA = 9, CHUVISCO = .32, AVISO = 2.4; // segundos
@@ -24,7 +24,7 @@ export function ligarTv() {
     agora.replaceChildren(...(ligada ? ["Passando agora: ", quem] : ["A TV está desligada."]));
     el("tv-canal").disabled = !ligada; el("tv-liga").textContent = ligada ? "Desligar a TV" : "Ligar a TV";
   }
-  function trocar(avisar) { atual = (atual + 1) % canais.length; mudou = performance.now(); mostrarNome(avisar); pintarParada(); }
+  function trocar(avisar) { atual = (atual + 1) % canais.length; mudou = performance.now(); buscar(canais[(atual + 1) % canais.length].cena); mostrarNome(avisar); pintarParada(); }
 
   // A cor média da imagem, um pouco mais viva, vira a luz do quarto.
   function iluminar() {
@@ -34,10 +34,15 @@ export function ligarTv() {
   }
   const chuvisco = () => { for (let y = 0; y < A; y += 2) for (let x = 0; x < L; x += 2) { const v = 40 + Math.random() * 110; pincel.fillStyle = `rgb(${v} ${v} ${v + 14})`; pincel.fillRect(x, y, 2, 2); } };
 
+  const pedidas = new Set();
+  function buscar(cena) { if (pedidas.has(cena)) return; pedidas.add(cena); carregar(cena).then(pintarParada, () => pedidas.delete(cena)); }
+
   function pintar(agora, parada) {
     const { cena } = canais[atual], t = segundos(agora, mudou), q = segundos(agora, desde);
     g.imageSmoothingEnabled = false;
-    if (!parada && ligada && t < CHUVISCO && mudou !== desde) { chuvisco(); g.drawImage(miudo, 0, 0, tela.width, tela.height); return; }
+    // A cena de cada jogo novo vem de um arquivo à parte. Enquanto ele não chega, a TV mostra o chuvisco.
+    if (!pronta(cena)) buscar(cena);
+    if (!pronta(cena) || (!parada && ligada && t < CHUVISCO && mudou !== desde)) { chuvisco(); g.drawImage(miudo, 0, 0, tela.width, tela.height); return; }
     if (!cenas.has(cena)) { const imagem = document.createElement("canvas"); cenas.set(cena, { imagem, desenhar: criarTela(imagem, cena) }); }
     const { imagem, desenhar } = cenas.get(cena), abre = parada ? Number(ligada) : ligada ? Math.min(1, q / .9) : Math.max(0, 1 - q / .5);
     desenhar(parada ? 3 : agora / 1000, null, null, abre);

@@ -29,7 +29,7 @@ function montar(kit, _, telaPropria) {
 
   const cartao = camada(.46, 4.6, { nome: "Cartão do jogo", mover: (v) => [0, 0, -3.4 * suave(0, .13, v) + 2.8 * suave(.3, 1, v)] }); laje(cartao, redondo(1.5, 2.1, .1, 3.4, -2.1), .16, plastico("#3a3b42", .36, .05), 0, 0, 0, null, .04, 3); plano(cartao, 1.24, 1.24, rotuloDisco("ilha", 2, "ANIMAL CROSSING", "NEW HORIZONS", "#2f8a5ae0", "#fff6d8"), 3.4, .166, -1.85); repetir(cartao, gCaixa(1, .03, .04, .01), plastico("#26272c", .5), [0, 1, 2].map((i) => [3.4, .155, -2.95 + i * .1]));
 
-  const tela = camada(.72, 2.7, { nome: "Tela" }), T = "tela"; laje(tela, redondo(9.7, 5.5, .2), .1, fosco, 0, 0, 0, T, .03); laje(tela, redondo(9.6, 5.4, .18), .05, liso("#070709", .07), 0, .08, 0, T, .02, 3); visor(tela, 8.52, 4.79, telaPropria(), 0, .136, 0).userData.peca = T;
+  const tela = camada(.72, 2.7, { nome: "Tela" }), T = "tela"; laje(tela, redondo(9.7, 5.5, .2), .1, fosco, 0, 0, 0, T, .03); laje(tela, redondo(9.6, 5.4, .18), .05, liso("#070709", .07), 0, .08, 0, T, .02, 3); visor(tela, 8.52, 4.79, telaPropria(), 0, .136, 0, T);
 
   // Frente: a moldura colorida com os botões
   const frente = camada(.74, 5, { nome: "Frente" }), F = "frente"; laje(frente, comFuros(redondo(LARG, PROF, R), redondo(9.4, 5.2, .16), circulo(.64, -XA, -1.3), circulo(.64, XA, 1.05)), .24, casco, 0, 0, 0, F, .08, 4); [[-XA, -1.3], [XA, 1.05]].forEach(([x, z]) => laje(frente, comFuros(circulo(.76), circulo(.62)), .05, plastico("#2b9a96", .5), x, .22, z, F, .02));

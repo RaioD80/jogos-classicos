@@ -40,11 +40,14 @@ function alisar(g, limite = .75) {
   for (let f = 0; f < n; f++) for (let c = 0; c < 3; c++) {
     const i = f * 9 + c * 3, vistos = new Set();
     let x = 0, y = 0, z = 0;
-    for (const o of cantos.get(`${Math.round(p[i] * 4e3)},${Math.round(p[i + 1] * 4e3)},${Math.round(p[i + 2] * 4e3)}`)) {
+    const vizinhos = cantos.get(`${Math.round(p[i] * 4e3)},${Math.round(p[i + 1] * 4e3)},${Math.round(p[i + 2] * 4e3)}`);
+    for (const o of vizinhos) {
       if (vistos.has(plano[o]) || nx[f] * nx[o] + ny[f] * ny[o] + nz[f] * nz[o] < cosLim) continue;
       vistos.add(plano[o]); x += nx[o] * peso[o]; y += ny[o] * peso[o]; z += nz[o] * peso[o];
     }
-    const t = Math.hypot(x, y, z) || 1; s[i] = x / t; s[i + 1] = y / t; s[i + 2] = z / t;
+    // Triângulo sem área, de pontos em linha reta: fica com a direção de um vizinho. Sem direção, ele vira um pontinho branco na tela.
+    if (!x && !y && !z) { const o = vizinhos.find((v) => nx[v] || ny[v] || nz[v]); if (o === undefined) y = 1; else { x = nx[o]; y = ny[o]; z = nz[o]; } }
+    const t = Math.hypot(x, y, z); s[i] = x / t; s[i + 1] = y / t; s[i + 2] = z / t;
   }
   return g;
 }

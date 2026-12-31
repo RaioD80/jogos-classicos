@@ -43,9 +43,10 @@ export function modernas(k) {
   const botao = (pai, r, esp, m, x, y, z, peca, quina = .03) => deitar(tubo(pai, r, esp, m, x, y, z, peca, r, quina));
   const plano = (pai, w, d, map, x, y, z, peca, extra) => { const m = por(pai, new PlaneGeometry(w, d), new MeshStandardMaterial({ map, roughness: .5, polygonOffset: true, polygonOffsetFactor: -2, ...extra }), x, y, z, peca); m.rotation.x = -Math.PI / 2; m.castShadow = false; return m; };
   // Tela do próprio console com a imagem do jogo. Se a proporção for outra, corta as sobras em vez de esticar.
-  const visor = (pai, w, d, material, x, y, z, peca) => {
-    const g = new PlaneGeometry(w, d), { width, height } = material.emissiveMap.image, sobra = (w / d) / (width / height), uv = g.attributes.uv;
-    for (let i = 0; i < uv.count; i++) uv.setXY(i, .5 + (uv.getX(i) - .5) * Math.min(1, sobra), .5 + (uv.getY(i) - .5) / Math.max(1, sobra));
+  // parte: pedaço da imagem que aparece, [x, y, largura, altura] de 0 a 1 a partir do canto de cima. Serve para o portátil de duas telas.
+  const visor = (pai, w, d, material, x, y, z, peca, [px, py, pw, ph] = [0, 0, 1, 1]) => {
+    const g = new PlaneGeometry(w, d), { width, height } = material.emissiveMap.image, sobra = (w / d) / (width * pw / (height * ph)), uv = g.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, px + pw * (.5 + (uv.getX(i) - .5) * Math.min(1, sobra)), 1 - py - ph + ph * (.5 + (uv.getY(i) - .5) / Math.max(1, sobra)));
     const m = por(pai, g, material, x, y, z, peca); m.rotation.x = -Math.PI / 2; m.castShadow = false; return m;
   };
   const gravado = (nome, codigo, cor = "#ffffff") => textura(256, 256, (g, w) => {

@@ -1,6 +1,6 @@
 // Liga o texto da página ao cômodo em 3D: a rolagem aproxima e desmonta o console, e a lista mostra cada defeito.
 // Os botões de modelo trocam o console em cima da mesa, com os textos, as peças e os defeitos dele.
-import { criarTela } from "./tela.js";
+import { carregar, criarTela } from "./tela.js";
 import { criarModelo } from "./modelo3d.js";
 
 const semMovimento = matchMedia("(prefers-reduced-motion: reduce)");
@@ -178,8 +178,10 @@ export async function abrirOficina({ modelos, inicial, cena, etiqueta }) {
 
   // ---------- TV ----------
   // A mesma imagem aparece na TV do cômodo e na TV pequena, que mostra o defeito. Sem console na mesa, ela fica apagada.
+  await carregar(cena ?? oficina.cena);
   const desenhar = criarTela(el("tela"), cena ?? oficina.cena);
   tv.classList.toggle("larga", el("tela").width > 200); // de 2005 em diante, a TV é fina
+  tv.classList.toggle("alta", el("tela").height > el("tela").width); // portátil com duas telas
   let ultimo = 0, quadros = 0, visivel = true;
   new IntersectionObserver(([e]) => { visivel = e.isIntersecting; }).observe(palco);
   function animar(agora) {
