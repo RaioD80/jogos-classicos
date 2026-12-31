@@ -152,8 +152,9 @@ function estender(fio, curva, raio) {
  * montar(kit) cria as peças do console e devolve as medidas do enquadramento:
  * largo e alto (console montado), abre (altura extra ao desmontar), centro e sobe (altura do olhar), piso (base apoiada na mesa),
  * saida (tomada do cabo da TV, atrás) e porta (tomada do controle, na frente). As duas valem para o console montado.
- * pose(v): para o console que fica em pé e deita para abrir. Com v = 1 ele está em pé e com v = 0, deitado. Devolve x, y, z, rx e rz.
- * pisoEmPe: base apoiada na mesa enquanto ele está em pé.
+ * pose(v): para o console que fica em pé e deita para abrir. Com v = 1 ele está em pé e com v = 0, deitado. Devolve x, y, z, rx, rz e
+ * noAr (altura acima do apoio: a câmera acompanha e a mancha de sombra some).
+ * pisoEmPe: base apoiada na mesa enquanto ele está em pé. escala: tamanho do console na mesa, para os que são desenhados maiores do que são.
  * comodo(kit, tela) monta o ambiente e devolve as luzes, a vista e o caminho dos cabos.
  * tv: canvas com a animação do jogo. painel(): largura, em pixels, coberta pelo texto à direita.
  * etiqueta: jogo impresso no cartucho, quando não é o jogo principal do console.
@@ -191,14 +192,15 @@ export async function criarModelo(canvas, { montar, comodo }, { tv, aoTocar, aoE
   await new Promise((ok) => setTimeout(ok)); // o navegador atende a rolagem antes da próxima etapa
 
   // ---------- Console ----------
-  const modelo = new Group(); cena.add(modelo);
+  const modelo = new Group(), palco = new Group(); cena.add(palco); palco.add(modelo);
   const kit = criarKit(modelo), medidas = montar(kit, etiqueta), { camadas, alvos } = kit;
   kit.fundir();
   modelo.rotation.order = "YXZ";
+  const escala = medidas.escala ?? 1; palco.scale.setScalar(escala);
 
   const mancha = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ map: contato(), transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -4 }));
   mancha.rotation.x = -Math.PI / 2; mancha.position.y = .012;
-  const pe = new Group(); pe.add(mancha); cena.add(pe);
+  const pe = new Group(); pe.add(mancha); palco.add(pe);
   // O suporte continua em pé na mesa quando o console deita.
   camadas.forEach((c) => c.solta && pe.add(c.g));
 
@@ -217,14 +219,14 @@ export async function criarModelo(canvas, { montar, comodo }, { tv, aoTocar, aoE
 
   // ---------- Cabos ----------
   // Saem do console, contornam o que estiver no caminho e chegam ao destino. Quando o console abre, soltam da tomada.
-  const eixo = new Vector3(0, 1, 0), contorno = Math.hypot(...medidas.piso) / 2 + .7;
+  const eixo = new Vector3(0, 1, 0), contorno = Math.hypot(...medidas.piso) / 2 * escala + .7;
   const cabos = [[sala.cabo, medidas.saida], [sala.controle, medidas.porta]].filter(([c, tomada]) => c && tomada).map(([c, tomada]) => {
     const raio = c.raio ?? .17, reta = new CatmullRomCurve3([new Vector3(), new Vector3(1, 0, 0)]);
     const fio = new Mesh(new TubeGeometry(reta, 110, raio, 8), kitSala.plastico(c.cor ?? "#1d1c20", .55, .05)), plugue = new Group();
     kitSala.caixa(plugue, .62, .42, .9, kitSala.plastico(c.plugue ?? "#26252a", .5), 0, -.21, .3, null, .1);
     kitSala.tubo(plugue, .16, .7, kitSala.plastico(c.plugue ?? "#26252a", .5), 0, 0, .6).rotation.x = Math.PI / 2;
     fio.castShadow = fio.receiveShadow = true; fio.frustumCulled = false; cena.add(fio, plugue);
-    return { ...c, tomada: new Vector3(...tomada), lado: Math.sign(tomada[2]), fio, plugue, raio, chave: "" };
+    return { ...c, tomada: new Vector3(...tomada).multiplyScalar(escala), lado: Math.sign(tomada[2]), fio, plugue, raio, chave: "" };
   });
   kitSala.materiais().forEach(marcarCenario); marcarCenario(mancha.material);
   // GIRO: posição do console na mesa. Ao abrir, ele gira mais um pouco.
@@ -272,11 +274,11 @@ export async function criarModelo(canvas, { montar, comodo }, { tv, aoTocar, aoE
   function posicionar() {
     // Quem fica em pé deita primeiro, e só depois as camadas se separam.
     const { pose, piso, pisoEmPe = piso } = medidas, emPe = pose ? 1 - suave(0, .5, abertura) : 0, aberto = pose ? Math.max(0, (abertura - .36) / .64) : abertura;
-    const { x: dx = 0, y: dy = 0, z: dz = 0, rx = 0, rz = 0 } = pose?.(emPe) ?? {};
+    const { x: dx = 0, y: dy = 0, z: dz = 0, rx = 0, rz = 0, noAr = 0 } = pose?.(emPe) ?? {};
     // A base fica na mesa e as outras camadas sobem.
     const vira = giro + ABRE_GIRANDO * abertura, sem = Math.sin(vira), cos = Math.cos(vira), y0 = -Math.min(...camadas.filter((c) => !c.solta).map((c) => c.y + c.sobe * aberto));
     modelo.rotation.set(rx, vira, rz); pe.rotation.y = vira; modelo.position.set(dx * cos + dz * sem, y0 + dy, dz * cos - dx * sem);
-    mancha.scale.set(mais(piso[0], pisoEmPe[0], emPe) * 1.5, mais(piso[1], pisoEmPe[1], emPe) * 1.5, 1);
+    mancha.scale.set(mais(piso[0], pisoEmPe[0], emPe) * 1.5, mais(piso[1], pisoEmPe[1], emPe) * 1.5, 1); mancha.material.opacity = 1 - suave(0, 3, noAr);
     // A camada escolhida vem para a mão: chega perto da câmera e o resto fica desfocado atrás.
     // Quando uma peça é escolhida, as camadas que estão por cima dela sobem e saem de cena.
     camadas.forEach((c) => {
@@ -286,21 +288,21 @@ export async function criarModelo(canvas, { montar, comodo }, { tv, aoTocar, aoE
     });
     const meia = Math.tan((camera.fov * Math.PI) / 360), coberto = painel(), livre = Math.max(.35, (largura - coberto) / altura), cabe = (alto, largo) => Math.max(alto / 2 / meia, largo / 2 / (meia * livre));
     const v = sala.vista, perna = suave(0, 1, chegada), longe = { x: v.x, y: v.y, z: v.z, d: cabe(v.alto, v.largo), elev: v.elev };
-    const console = { x: 0, y: medidas.centro + (medidas.sobe * abertura) + y0, z: 0, d: cabe(medidas.alto + medidas.abre * abertura, medidas.largo) + 3, elev: mais(.4, .5, abertura) };
+    const console = { x: 0, y: (medidas.centro + medidas.sobe * abertura + y0 + noAr * .5) * escala, z: 0, d: cabe(medidas.alto + medidas.abre * abertura, medidas.largo) * escala + 3, elev: mais(.4, .5, abertura) };
     const base = Object.fromEntries(Object.keys(longe).map((k) => [k, mais(longe[k], console[k], perna)]));
     if (destaque) {
-      modelo.updateMatrixWorld(true);
+      palco.updateMatrixWorld(true);
       caixaPeca.makeEmpty();
       alvos.forEach((m) => { if (m.userData.peca === destaque) caixaPeca.expandByObject(m); });
       caixaPeca.getCenter(foco);
       // Peça pequena é vista mais de perto; conjunto espalhado, de mais longe.
       const raio = caixaPeca.getSize(ponto).length() / 2;
-      Object.assign(alvo, { x: foco.x, y: foco.y, z: foco.z, d: Math.min(console.d * .62, Math.max(console.d * .25, (raio + .9) / (meia * Math.min(1, livre)))), elev: .62, raio: raio + 1.5 });
+      Object.assign(alvo, { x: foco.x, y: foco.y, z: foco.z, d: Math.min(console.d * .62, Math.max(console.d * .25, (raio + .9 * escala) / (meia * Math.min(1, livre)))), elev: .62, raio: raio + 1.5 });
     } else if (perto) {
       // Camada deitada é vista mais de cima; o cartucho em pé, de frente.
       const { meio, tamanho: t, g } = perto, mx = meio.x + g.position.x, mz = meio.z + g.position.z, alta = t.y > t.z * 1.4, e = alta ? .2 : .86;
       const vista = (alta ? t.y : t.y * Math.cos(e) + (Math.abs(t.x * sem) + Math.abs(t.z * cos)) * Math.sin(e)) * .5 + .3;
-      Object.assign(alvo, { x: mx * cos + mz * sem, y: meio.y + g.position.y + (perto.solta ? 0 : y0), z: mz * cos - mx * sem, d: Math.max(vista / meia, ((Math.abs(t.x * cos) + Math.abs(t.z * sem)) * .5 + .3) / (meia * livre)) + t.z * .25, elev: e, raio: Math.hypot(t.x, t.z) / 2 + .5 });
+      Object.assign(alvo, { x: (mx * cos + mz * sem) * escala, y: (meio.y + g.position.y + (perto.solta ? 0 : y0)) * escala, z: (mz * cos - mx * sem) * escala, d: (Math.max(vista / meia, ((Math.abs(t.x * cos) + Math.abs(t.z * sem)) * .5 + .3) / (meia * livre)) + t.z * .25) * escala, elev: e, raio: Math.hypot(t.x, t.z) / 2 * escala + .5 });
     }
     const f = suave(0, 1, voo), r = Object.fromEntries(Object.keys(base).map((k) => [k, mais(base[k], alvo[k], f)]));
     camera.position.set(r.x, r.y + Math.sin(r.elev) * r.d, r.z + Math.cos(r.elev) * r.d);
@@ -314,7 +316,7 @@ export async function criarModelo(canvas, { montar, comodo }, { tv, aoTocar, aoE
     passarCabos();
     // A peça na mão fica longe da mesa, no ponto (0, 13, 15): a área da sombra vai com ela.
     const naMao = suave(0, 1, Math.max(...camadas.map((c) => c.mao)));
-    sol.target.position.set(0, 13 * naMao, 18 * naMao - 3); sol.position.copy(solDe).add(sol.target.position);
+    sol.target.position.set(0, 13 * naMao * escala, 18 * naMao * escala - 3); sol.position.copy(solDe).add(sol.target.position);
     // A câmera pode andar à vontade: a sombra só fica velha quando alguma peça muda de lugar.
     const posicao = [abertura, vira, ...camadas.flatMap((c) => [c.mao, c.fora])].map((n) => n.toFixed(4)).join();
     if (posicao !== posicaoDaSombra) { posicaoDaSombra = posicao; sombraVelha = true; }
@@ -343,7 +345,7 @@ export async function criarModelo(canvas, { montar, comodo }, { tv, aoTocar, aoE
     const forca = Math.max(0, abertura * 4 - 3) * (1 - voo);
     etiquetas.style.opacity = forca; etiquetas.style.visibility = forca ? "visible" : "hidden";
     if (!forca) return;
-    camera.updateMatrixWorld(); modelo.updateMatrixWorld(true);
+    camera.updateMatrixWorld(); palco.updateMatrixWorld(true);
     let anterior = -99;
     camadas.filter((c) => c.etiqueta).map((c) => {
       let x = 9, y = 0;

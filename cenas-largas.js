@@ -206,6 +206,55 @@ function mar(p) {
     bola("#5a3a12", 14, 13, 7.5, 7.5); bola("#ffcf4a", 14, 13, 6, 6); bola("#e09a1e", 14, 13, 3.6, 3.6); contorno(numero(12750 + Math.floor(t / 2) * 25, 5), 25, 10, "#ffe9b0"); poli("#3a241a", 207, 4, 235, 5, 234, 27, 206, 26); poli("#ecd3a0", 209, 6, 233, 7, 232, 25, 208, 24); bola("#7fae7a", 216, 15, 5, 5); bola("#7fae7a", 226, 12, 4, 3); for (let i = 0; i < 5; i++) ret("#8a5a34", 217 + i * 2.4, 19 - i * .8, 1, 1); [-1, 0, 1].forEach((i) => { ret("#c8342a", 229 + i, 15 + i, 1, 1); ret("#c8342a", 229 + i, 15 - i, 1, 1); });
   };
 }
+
+// Ilha tranquila na primavera: casinhas, barraca, cerejeiras e vizinhos. O personagem corre atrás da borboleta.
+function ilha(p) {
+  const { g, ret, poli, bola, contorno } = p;
+  const nuvem = (x, y, s) => { [[-14, 2, 12, 6], [0, -3, 13, 9], [14, 1, 12, 7]].forEach(([a, b, rx, ry]) => bola("#ffffff", x + a * s, y + b * s, rx * s, ry * s)); bola("#dcf0fa", x, y + 5 * s, 24 * s, 2.4 * s); };
+  const arvore = (x, y, [c1, c2, c3], fruta, t) => { const b = Math.sin(t * .9 + x) * .7; bola("#57a04e", x + 2, y, 15, 3); ret("#7d5033", x - 3, y - 13, 7, 14); ret("#a5714a", x - 3, y - 13, 3, 14); bola(c3, x, y - 21, 18, 13); bola(c1, x + b, y - 25, 16, 13); bola(c1, x - 10 + b, y - 20, 8, 8); bola(c1, x + 10 + b, y - 20, 8, 8); bola(c2, x - 5 + b, y - 31, 8, 4); bola(c2, x + 7 + b, y - 26, 4, 3); if (fruta) [[-9, -19], [8, -21], [-1, -15]].forEach(([a, d]) => { bola(fruta, x + a, y + d, 3, 3); ret("#ffffffaa", x + a - 1, y + d - 2, 1, 1); }); };
+  const casa = (x, y, w, parede, sombra, telha, telhaLuz, porta, t) => {
+    bola("#57a04e", x + w / 2, y, w * .62, 3); ret("#c9b8a4", x + w - 9, y - 38, 5, 12); for (let i = 0; i < 3; i++) { const v = ciclo(t * .35 + i / 3, 1); g.globalAlpha = .7 * (1 - v); bola("#ffffff", x + w - 6 + Math.sin(v * 5) * 3, y - 40 - v * 18, 2 + v * 4, 2 + v * 3); } g.globalAlpha = 1;
+    ret(parede, x, y - 19, w, 19); ret(sombra, x, y - 19, w, 3); ret(sombra, x + w - 4, y - 19, 4, 19); poli(telha, x - 5, y - 17, x + 5, y - 34, x + w - 5, y - 34, x + w + 5, y - 17); poli(telhaLuz, x - 2, y - 20, x + 6, y - 33, x + w - 7, y - 33, x + w - 5, y - 30, x + 9, y - 30, x + 4, y - 20); ret("#ffffff55", x - 5, y - 18, w + 10, 1);
+    ret("#6b4530", x + w * .5 - 5, y - 13, 10, 13); ret(porta, x + w * .5 - 4, y - 12, 8, 12); ret("#ffe08a", x + w * .5 + 2, y - 6, 1, 1); [[4, 0], [w - 11, 0]].forEach(([a]) => { ret("#fffaf0", x + a - 1, y - 14, 9, 8); ret("#8fd3ee", x + a, y - 13, 7, 6); ret("#fffaf0", x + a + 3, y - 13, 1, 6); ret("#d8f2fb", x + a, y - 13, 3, 2); });
+  };
+  // Morador de cabeça grande. tipo: "gente", "urso" ou "gato".
+  const morador = (x, y, tipo, [pele, detalhe, roupa, faixa], dir, passo, oi) => {
+    bola("#57a04e", x, y + 1, 9, 2.4); const a = Math.sin(passo) * 2; ret(detalhe, x - 4, y - 4, 3, 5 - Math.max(0, a)); ret(detalhe, x + 1, y - 4, 3, 5 + Math.min(0, a)); poli(roupa, x - 6, y - 3, x - 4, y - 13, x + 4, y - 13, x + 6, y - 3); ret(faixa, x - 5, y - 8, 10, 2);
+    ret(pele, x - 8, y - 11 + a * .5, 3, 4); if (oi) { ret(roupa, x + 5, y - 13 + Math.sin(passo * .5) * 2, 3, 3); ret(pele, x + 6, y - 16 + Math.sin(passo * .5) * 2, 3, 3); } else ret(pele, x + 5, y - 11 - a * .5, 3, 4);
+    if (tipo === "urso") [-6, 6].forEach((o) => { bola(pele, x + o, y - 26, 3.4, 3.4); bola(faixa, x + o, y - 26, 1.6, 1.6); }); if (tipo === "gato") [-6, 6].forEach((o) => { poli(pele, x + o - 4, y - 23, x + o, y - 31, x + o + 4, y - 23); poli(faixa, x + o - 2, y - 24, x + o, y - 28, x + o + 2, y - 24); });
+    bola(pele, x, y - 19, 9, 8); if (tipo === "gente") { bola(detalhe, x, y - 24, 9, 5); poli(detalhe, x - 9, y - 24, x - 8, y - 17, x - 6, y - 21, x + 5 * dir, y - 21, x + 9, y - 24); } else bola("#fff6e4", x + dir, y - 16, 4.4, 3.2);
+    [-3, 3].forEach((o) => { ret("#33251d", x + o + dir - 1, y - 20, 2, 3); ret("#ffffff", x + o + dir - 1, y - 20, 1, 1); }); ret("#ff9d8c", x - 6 + dir, y - 16, 2, 1); ret("#ff9d8c", x + 5 + dir, y - 16, 2, 1); ret("#33251d", x + dir - 1, y - 16, 2, 1);
+  };
+  const flor = (x, y, c) => { ret("#3f8a3f", x, y, 1, 4); ret(c, x - 1, y - 2, 3, 2); ret("#ffffff88", x - 1, y - 2, 1, 1); };
+  const VERDE = ["#5fb950", "#8bd66e", "#3d8f42"], ROSA = ["#ff9fc4", "#ffd0e2", "#dd6f9e"];
+  return (t, { controle, personagem, placar }) => {
+    faixas(p, ["#69c4f0", "#86d1f3", "#a6def5", "#c6eaf6", "#e4f5f4"], 0, 62); bola("#fff6c8", 30, 16, 12, 12); bola("#ffe883", 30, 16, 8.5, 8.5); nuvem(ciclo(t * 2.2 + 90, 310) - 35, 18, .9); nuvem(ciclo(t * 1.5 + 210, 310) - 35, 30, .7); nuvem(ciclo(t * 3 + 20, 310) - 35, 42, .5);
+    // Balão com um presente
+    const bx = ciclo(t * 7 + 120, 290) - 25, by = 28 + Math.sin(t * .9) * 4; g.strokeStyle = "#ffffff"; g.lineWidth = 1; g.beginPath(); g.moveTo(bx, by + 8); g.lineTo(bx, by + 20); g.stroke(); bola("#c8342a", bx, by, 7, 8.4); bola("#f0564a", bx - 1, by - 1, 5.6, 6.6); bola("#ffb0a4", bx - 3, by - 4, 1.8, 2.2); ret("#f3c84a", bx - 5, by + 20, 10, 8); ret("#c8342a", bx - 1, by + 20, 2, 8); ret("#c8342a", bx - 5, by + 23, 10, 1);
+    // Mar ao fundo, morros e gramado
+    ret("#45b6d6", 0, 58, L, 12); for (let i = 0; i < 9; i++) ret("#c9f1f7", ciclo(i * 31 + t * 3, 250) - 8, 60 + (i % 3) * 3, 9, 1); bola("#8fd07a", 40, 78, 66, 17); bola("#7cc56b", 186, 80, 84, 20); bola("#a6de8c", 176, 76, 58, 10); [[64, 64], [76, 66], [226, 66]].forEach(([x, y]) => { ret("#7d5033", x - 1, y, 2, 5); bola("#5fae58", x, y - 3, 6, 5); });
+    ret("#7ecb62", 0, 72, L, 63); for (let i = 0; i < 80; i++) { const x = sorte(i) * L, y = 76 + sorte(i + 100) * 38; poli(i % 2 ? "#8fd873" : "#6cba54", x, y, x + 3, y, x + 1.5, y - 3); }
+    poli("#e3c48f", 96, 135, 104, 112, 92, 98, 92, 88, 104, 88, 106, 97, 124, 112, 120, 135); poli("#efd6a8", 100, 135, 108, 112, 95, 98, 95, 88, 101, 88, 103, 98, 118, 112, 114, 135); poli("#e3c48f", 104, 107, 150, 101, 190, 103, 190, 98, 150, 95, 104, 99); poli("#efd6a8", 106, 105, 150, 99, 189, 101, 189, 99, 150, 97, 106, 101);
+    casa(76, 88, 40, "#fff0d4", "#e6cfa6", "#e0663a", "#f58d5c", "#4fa06a", t); casa(166, 98, 44, "#dff0f2", "#b9d5dc", "#3f7fc0", "#6aa9e2", "#e0883a", t + 1.7);
+    // Barraca de acampar
+    bola("#57a04e", 141, 97, 18, 3); poli("#3f8f5a", 123, 97, 139, 72, 157, 97); poli("#5fb676", 123, 97, 139, 72, 144, 97); poli("#f6e7b8", 131, 97, 139, 80, 146, 97); poli("#5a4632", 135, 97, 139, 85, 143, 97); ret("#7d5033", 138, 67, 1, 6); poli("#f3c84a", 139, 67, 147, 69, 139, 72);
+    arvore(20, 98, ROSA, null, t); arvore(52, 92, VERDE, "#ff9a3a", t); arvore(226, 92, ROSA, null, t + 1); arvore(150, 84, VERDE, null, t + 2);
+    // Cerca, poste e flores
+    for (let i = 0; i < 6; i++) { ret("#fffaf0", 2 + i * 7, 103, 3, 8); poli("#fffaf0", 2 + i * 7, 103, 3.5 + i * 7, 101, 5 + i * 7, 103); } ret("#fffaf0", 0, 105, 41, 2); ret("#e4d9c2", 0, 107, 41, 1); ret("#4a4f5a", 160, 86, 2, 26); bola("#ffe9a0", 161, 84, 4, 4); ret("#4a4f5a", 157, 79, 8, 2); ret("#4a4f5a", 158, 111, 6, 2);
+    ["#f0564a", "#ffd23f", "#ffffff", "#b07ae0", "#ff8fc0"].forEach((c, i) => { flor(48 + i * 7, 106 + (i % 2) * 3, c); flor(196 + i * 8, 111 + (i % 2) * 3, c); flor(130 + i * 6, 119 + (i % 2) * 2, c); }); if (sorte(3)) for (let i = 0; i < 16; i++) ret("#ffc4da", ciclo(sorte(i) * L - t * (5 + i % 4), L), ciclo(sorte(i + 40) * 90 + t * (6 + i % 3 * 2), 96) + 18, 2, 1);
+    // Praia
+    poli("#efd9a4", 0, 126, 60, 121, 150, 124, 240, 120, 240, 135, 0, 135); const o = Math.sin(t * .9) * 2; poli("#ffffff", 0, 130 + o, 60, 126 + o, 150, 129 + o, 240, 125 + o, 240, 135, 0, 135); poli("#4cc0d8", 0, 132 + o, 60, 128 + o, 150, 131 + o, 240, 127 + o, 240, 135, 0, 135); bola("#ffb3a0", 84, 124, 2, 1.4); poli("#fff6e4", 170, 123, 174, 119, 176, 124);
+    if (!personagem) return;
+    morador(186, 116, "urso", ["#b98250", "#6b4530", "#3f7fc0", "#f3e2c0"], -1, t * 1.6, true); morador(66, 118, "gato", ["#9aa4b8", "#565e70", "#f3b63f", "#ffd0c4"], 1, t * 1.3 + 2, Math.sin(t * .6) > 0);
+    // A borboleta foge e o personagem corre atrás com a rede
+    const f = controle ? ciclo(t, 9) / 9 : .3, vai = f < .5, x = vai ? mais(92, 168, suave(f * 2)) : mais(168, 92, suave(f * 2 - 1)), dir = vai ? 1 : -1, corre = controle ? t * 13 : 0, ax = x + dir * (24 + Math.sin(t * 2.3) * 5), ay = 92 + Math.sin(t * 3.4) * 6, b = 2 + Math.abs(Math.sin(t * 14)) * 4;
+    poli("#ffffff", ax, ay, ax - b, ay - 5, ax - b - 1, ay + 2); poli("#ffffff", ax, ay, ax + b, ay - 5, ax + b + 1, ay + 2); poli("#f3a03a", ax, ay, ax - b + 1, ay - 3, ax - b, ay + 1); poli("#f3a03a", ax, ay, ax + b - 1, ay - 3, ax + b, ay + 1); ret("#33251d", ax, ay - 2, 1, 4);
+    const y = 117 - Math.abs(Math.sin(corre * .5)) * 2; g.strokeStyle = "#a5714a"; g.lineWidth = 2; g.beginPath(); g.moveTo(x + dir * 6, y - 9); g.lineTo(x + dir * 15, y - 25); g.stroke(); g.globalAlpha = .8; poli("#e9f7ff", x + dir * 11, y - 30, x + dir * 21, y - 25, x + dir * 22, y - 15, x + dir * 17, y - 21); g.globalAlpha = 1; g.strokeStyle = "#f0564a"; g.lineWidth = 1.6; g.beginPath(); g.ellipse(x + dir * 16, y - 28, 6, 3.4, dir * .5, 0, 7); g.stroke();
+    morador(x, y, "gente", ["#f5cfa4", "#6b4230", "#e0564a", "#fff6e4"], dir, corre, false);
+    if (!placar) return;
+    bola("#ffffffe6", 27, 119, 24, 11); bola("#ffffffe6", 40, 121, 20, 9); p.escrever("10:24", 9, 113, "#5a4632", 2); p.escrever("SAB 12 JUN", 11, 124, "#a5714a"); bola("#8a5a2a", 198, 13, 7, 6); poli("#8a5a2a", 194, 8, 198, 4, 202, 8); bola("#e8b04a", 198, 13, 5.4, 4.6); ret("#8a5a2a", 195, 7, 7, 1); contorno("12500", 210, 10, "#fff6d8");
+  };
+}
 const mais = (a, b, v) => a + (b - a) * v;
 
-export const LARGAS = { trincheira, cidadeverde, boliche, neve, mar };
+export const LARGAS = { trincheira, cidadeverde, boliche, neve, mar, ilha };

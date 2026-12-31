@@ -87,6 +87,7 @@ export function criarTela(canvas, nomeCena = "rio", placar = true) {
       ret("#0a0c12", 0, 0, L, A); ret("#4a5270", x, y, 96, 30); ret("#1a2038", x + 1, y + 1, 94, 28); lapis.escrever("SEM SINAL", x + 13, y + 10, "#e8ecff", 2);
       return;
     }
+    if (defeito === "azul") { ret("#1f43d6", 0, 0, L, A); return; }
     if (defeito === "aviso") {
       ret("#101430", 0, 0, L, A); ret("#2a3270", 0, 0, L, 1); ret("#2a3270", 0, A - 1, L, 1);
       aviso.forEach((linha, i) => lapis.escrever(linha, Math.round((L - linha.length * 8 + 2) / 2), Math.round(A / 2 - aviso.length * 8 + i * 16 + 3), "#e8ecff", 2));

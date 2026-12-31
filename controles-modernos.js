@@ -63,3 +63,13 @@ export function xone(k, g, { cor = "#1b1b1f", luzCor = "#f2f6ff" } = {}) {
   [[0, -1, "#e8b21c", "Y"], [1, 0, "#e0463a", "B"], [0, 1, "#5fc04a", "A"], [-1, 0, "#4a86e8", "X"]].forEach(([x, z, c, l]) => { k.tubo(g, .29, .22, k.liso("#141417", .12), 2.55 + x * .56, 1.08, -.64 + z * .56, null, .29, .09); k.letreiro(g, l, .32, c, 2.55 + x * .56, 1.302, -.64 + z * .56, { peso: 800 }); });
   k.tubo(g, .36, .08, k.luz(luzCor, .9), 0, 1.12, -1.15, null, .36, .04); [-1, 1].forEach((l) => k.letreiro(g, "|", .4, "#1b1b1f", 0, 1.202, -1.15, { peso: 800 }).rotation.set(-Math.PI / 2, 0, l * .7)); [-1, 1].forEach((l) => k.tubo(g, .13, .08, tecla, l * .46, 1.08, -.36, null, .13, .04)); k.encostar(g, 8.2, 5, 0, .4);
 }
+
+// Controle grande dos consoles da Nintendo de 2017 em diante: preto, com as letras claras e a cruz.
+export function pro(k, g, { cor = "#212126", anel = null, tampa = "#2c2c33" } = {}) {
+  const corpo = k.plastico(cor, .46), tecla = k.plastico(tampa, .34), fosco = k.plastico("#17171b", .6);
+  const s = curvas([-2.1, 1.95], [-1, 1.85, 1, 1.85, 2.1, 1.95], [3.6, 2.1, 4.15, 1, 4.25, -.6], [4.4, -2.5, 3.7, -3.4, 2.95, -2.7], [2.3, -2, 1.9, -1.5, 1, -1.45], [.3, -1.42, -.3, -1.42, -1, -1.45], [-1.9, -1.5, -2.3, -2, -2.95, -2.7], [-3.7, -3.4, -4.4, -2.5, -4.25, -.6], [-4.15, 1, -3.6, 2.1, -2.1, 1.95]);
+  k.laje(g, s, 1.12, corpo, 0, 0, 0, null, .44, 8); [-1, 1].forEach((l) => { k.caixa(g, 1.9, .36, .5, tecla, l * 2.6, .56, -1.84, null, .16); k.caixa(g, 1.5, .5, .7, tecla, l * 2.7, .12, -1.94, null, .18).rotation.x = -.3; });
+  alavanca(k, g, -2.5, 1.08, -.66, corpo, { r: .56, topo: "#26262b", anel }); alavanca(k, g, 1.25, 1.08, .7, corpo, { r: .56, topo: "#26262b", anel }); k.tubo(g, .86, .04, fosco, -1.25, 1.08, .7, null, .88, .02); cruz(k, g, tecla, -1.25, 1.1, .7, 1.3);
+  botoes(k, g, 2.55, 1.1, -.6, .56, .31, [[0, -1, tampa, "X", "#e9ebf0"], [1, 0, tampa, "A", "#e9ebf0"], [0, 1, tampa, "B", "#e9ebf0"], [-1, 0, tampa, "Y", "#e9ebf0"]], { aspero: .3 });
+  [[-1.05, -1.02, "-"], [1.05, -1.02, "+"]].forEach(([x, z, l]) => { k.tubo(g, .19, .1, tecla, x, 1.1, z, null, .19, .04); k.letreiro(g, l, .34, "#e9ebf0", x, 1.202, z, { peso: 800 }); }); k.caixa(g, .3, .1, .3, tecla, -.5, 1.1, -.42, null, .05); k.tubo(g, .2, .1, tecla, .5, 1.1, -.42, null, .2, .04); k.laje(g, comFuros(circulo(.27), circulo(.21)), .02, k.prateado("#aeb2ba"), .5, 1.1, -.42, null, .005); k.encostar(g, 8.2, 5, 0, .4);
+}
