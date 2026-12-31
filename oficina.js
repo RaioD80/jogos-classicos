@@ -8,7 +8,7 @@ const estreita = matchMedia("(max-width: 700px), (max-width: 900px) and (max-asp
 const el = (id) => document.getElementById(id);
 const novo = (tag, texto) => Object.assign(document.createElement(tag), { textContent: texto });
 const limitar = (v) => Math.min(1, Math.max(0, v));
-const ICONES = { "Lançamento": "calendario", "Processador": "chip", "Memória": "memoria", "Jogo": "cartucho", "Vendidos": "sacola", "Mudou": "estrela" };
+const ICONES = { "Lançamento": "calendario", "Processador": "chip", "Memória": "memoria", "Jogo": "cartucho", "Vendidos": "sacola", "Mudou": "estrela", "Tela": "tela", "Pilhas": "pilha", "Bateria": "pilha", "Preço": "preco" };
 const abrirArquivo = ({ arquivo }) => import(`./oficinas/${arquivo}.js`).then((m) => m.default);
 
 /**

@@ -77,5 +77,32 @@ export function novos(kit) {
   const taxi = (pai, x, z, giro, t = 1) => { const g = grupo(pai, x, 0, z, giro, t), a = liso("#ffc91f", .2), preto = plastico("#17171b", .5), cromo = metal("#d9dde2", .16); [[-2.3, 1.62], [2.2, 1.62], [-2.3, -1.62], [2.2, -1.62]].forEach(([u, v]) => { const r = tubo(g, .78, .55, preto, u, .78, v - .27, null, .78, .14); r.rotation.x = Math.PI / 2; const c = tubo(g, .42, .06, cromo, u, .78, v + (v > 0 ? .28 : -.34), null, .42, .02); c.rotation.x = Math.PI / 2; });
     k.perfil(g, [[-3.9, .7], [3.9, .7], [4, 1.3], [3.7, 1.75], [1.4, 1.95], [-1.9, 1.95], [-3.8, 1.85], [-4.05, 1.3]], 3.2, a, 0, 0, 0, null, .16).rotation.y = Math.PI / 2; caixa(g, 3.2, .16, 2.4, preto, -.4, 1.9, 0, null, .05); [-1.1, .3].forEach((u) => { caixa(g, .5, .9, 2.3, liso("#c23a2a", .5), u - .5, 1.7, 0, null, .14); }); const v = caixa(g, .1, .9, 2.7, new MeshStandardMaterial({ color: "#bfe4f2", transparent: true, opacity: .5, roughness: .05 }), 1.35, 1.9, 0, null, .04); v.rotation.z = .5; [-1, 1].forEach((l) => k.repetir(g, k.gCaixa(.3, .26, .04, .01), liso("#141416", .4), Array.from({ length: 11 }, (_, i) => [-3 + i * .6, 1.28 + (i % 2) * .13 + .06, l * 1.64]))); [-1, 1].forEach((l) => { const f = tubo(g, .3, .1, k.luz("#fff3c4", .7), 3.95, 1.3, l * 1.15); f.rotation.z = -Math.PI / 2; caixa(g, .08, .3, .6, liso("#d8261c", .2), -4.06, 1.36, l * 1.1, null, .03); caixa(g, .16, .26, 3.3, cromo, l * 4.02, .72, 0, null, .06); }); encostar(pai, 8.4 * t, 3.8 * t, x, z, giro); return g; };
 
-  return { ...k, dePe, arvoreDeNatal, presente, gorro, panetone, prancha, coco, oculos, taxi, futebol, bandeirinhas, pipa, botoes, trave, album, figurinhas, filtro, estrela, PlaneGeometry, SphereGeometry, laje, metal };
+  // Almofada fofa: uma bola achatada com jeito de quadrado
+  const almofada = (pai, x, y, z, w, h, d, m, { rx = 0, giro = 0, rz = 0, n = 3.4 } = {}) => {
+    const geo = new SphereGeometry(1, 48, 32), p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const a = p.getX(i), b = p.getY(i), c = p.getZ(i), v = Math.atan2(b, a), e = Math.hypot(a, b), r = 1 / (Math.abs(Math.cos(v)) ** n + Math.abs(Math.sin(v)) ** n) ** (1 / n); p.setXYZ(i, Math.cos(v) * r * e * w / 2, Math.sin(v) * r * e * h / 2, c * d / 2 * (.55 + .45 * (1 - e ** 6))); }
+    geo.computeVertexNormals(); const g = grupo(pai, x, y, z, giro); g.rotation.x = rx; g.rotation.z = rz; por(g, geo, m); return g;
+  };
+  // Mapa de papel dobrado em sanfona
+  const mapaDobrado = (pai, x, z, giro, map, { n = 6, w = 2.1, h = 8, alto = .5 } = {}) => {
+    const g = grupo(pai, x, 0, z, giro), geo = new PlaneGeometry(n * w, h, n, 1), p = geo.attributes.position;
+    for (let i = 0; i < p.count; i++) p.setZ(i, i % (n + 1) % 2 ? alto : 0); const folha = geo.toNonIndexed(); folha.computeVertexNormals(); const m = por(g, folha, mapa(map, .8, { side: DoubleSide }), 0, .07, 0); m.rotation.x = -Math.PI / 2; return g;
+  };
+  // Saco de salgadinho em pé, com as pontas serrilhadas
+  const salgadinho = (pai, x, z, giro, map, { w = 5, h = 7.4, t = 1 } = {}) => {
+    const g = grupo(pai, x, 0, z, giro, t), geo = new CylinderGeometry(1, 1, h, 40, 20, true), p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const v = Math.atan2(p.getX(i), p.getZ(i)), y = p.getY(i) / h + .5, cheio = Math.sin(Math.min(1, Math.max(0, (y - .04) / .92)) * Math.PI) ** .55; p.setXYZ(i, Math.sin(v) * w / 2 * (1 - .06 * cheio), p.getY(i) + h / 2, Math.cos(v) * (.05 + 1.35 * cheio)); }
+    geo.computeVertexNormals(); const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * 2 + (uv.getX(i) < .5 ? .5 : -1.5)); encostar(pai, w, 2.6, x, z, giro); const m = por(g, geo, mapa(map, .3, { side: DoubleSide, metalness: .25 })); m.rotation.x = -.1; return g;
+  };
+  // Cachorrinho que balança a cabeça, daqueles que iam atrás no carro
+  const cachorrinho = (pai, x, y, z, giro, t = 1) => {
+    const g = grupo(pai, x, y, z, giro, t), pelo = plastico("#a8652c", .8, .2), escuro = plastico("#5a2f14", .8, .2), claro = plastico("#e6c295", .8, .2), preto = liso("#17120f", .2), bola = (m, r, a, b, c, sx = 1, sy = 1, sz = 1) => { const e = por(g, new SphereGeometry(r, 28, 20), m, a, b, c); e.scale.set(sx, sy, sz); return e; };
+    bola(pelo, 1.1, 0, .95, -.5, .9, .8, 1.5); bola(claro, .7, 0, .9, .5, .9, .9, .8); [[-.6, .8], [.6, .8]].forEach(([a, c]) => { tubo(g, .26, .7, pelo, a, 0, c, null, .24); bola(claro, .32, a, .16, c + .1, 1, .6, 1.2); }); bola(pelo, .3, .3, 1.3, -1.9, .7, 2, .7);
+    tubo(g, .4, .24, plastico("#d3262e", .5), 0, 1.7, .5); bola(pelo, .86, 0, 2.5, .75, 1, .95, 1); bola(claro, .5, 0, 2.2, 1.45, .95, .75, .9); bola(preto, .17, 0, 2.42, 1.86); [-1, 1].forEach((l) => { bola(preto, .13, l * .36, 2.72, 1.44); const o = bola(escuro, .42, l * .86, 2.3, .62, .42, 1.5, .8); o.rotation.z = l * .22; });
+    return g;
+  };
+  // Cinto de segurança: a fita com o fecho cinza de botão vermelho
+  const cinto = (pai, x, z, giro, comp = 14, cor = "#23242a") => {
+    const g = grupo(pai, x, 0, z, giro), fita = plastico(cor, .8, .3), cinza = plastico("#5b5d66", .5); encostar(pai, comp, 1.8, x, z, giro); caixa(g, comp, .1, 1.6, fita, -comp / 2, .04, 0, null, .04); [-.52, .52].forEach((d) => caixa(g, comp, .02, .05, plastico("#4a4c56", .8), -comp / 2, .13, d));
+    caixa(g, 1.5, .08, 1.5, metal("#c9ccd2", .3), .5, .1, 0, null, .03); caixa(g, 2.9, .72, 1.76, cinza, 2.2, .02, 0, null, .24); caixa(g, .9, .2, 1.2, plastico("#e0301e", .4), 3.1, .62, 0, null, .08); k.letreiro(g, "PRESS", .24, "#ffffff", 3.1, .83, 0, { peso: 800 }).rotation.z = Math.PI / 2; caixa(g, 3.4, .1, 1.2, fita, 5, .05, 0, null, .04); return g;
+  };
+  return { ...k, almofada, mapaDobrado, salgadinho, cachorrinho, cinto, dePe, arvoreDeNatal, presente, gorro, panetone, prancha, coco, oculos, taxi, futebol, bandeirinhas, pipa, botoes, trave, album, figurinhas, filtro, estrela, PlaneGeometry, SphereGeometry, laje, metal };
 }

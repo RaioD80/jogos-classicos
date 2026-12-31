@@ -383,6 +383,7 @@ export async function criarModelo(canvas, oficina, { tv, aoTocar, aoEscolher, et
     camera.lookAt(r.x, r.y, r.z);
     // O texto cobre a direita; as etiquetas pedem um pouco de espaço à esquerda.
     const folga = -(largura - coberto) * (largura < 520 ? .1 : .055) * abertura * (1 - f);
+    camera.near = Math.min(4, r.d * .28); // peça pequena é vista tão de perto que sairia cortada
     camera.setViewOffset(largura, altura, coberto / 2 + folga, 0, largura, altura);
     // Na sala tudo fica nítido até a TV. Perto do console, o fundo desfoca logo atrás dele.
     foto.foco = r.d + mais(mais(v.nitido ?? 16, 1, perna), alvo.raio, f); foto.faixa = mais(mais(18, 11, perna), 9, f); foto.folga = 7 * perna * (1 - f);

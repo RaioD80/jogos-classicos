@@ -133,6 +133,8 @@ export function criarTela(canvas, nomeCena = "rio", placar = true) {
     }
     // Tubo de TV magnetizado: manchas de cor nos cantos, sempre no mesmo lugar.
     if (defeito === "manchado") { g.globalAlpha = .34; [["#19d13a", 0, 0, .5, .56], ["#e01fc4", 1, .06, .42, .6], ["#2f5cff", .02, 1, .44, .5], ["#ff8a1a", 1, 1, .5, .46]].forEach(([cor, x, y, rx, ry]) => [1, .72, .46].forEach((r) => lapis.bola(cor, x * L, y * A, rx * L * r, ry * A * r))); g.globalAlpha = 1; }
+    // Tela de portátil com a imagem fraca: quase tudo escuro e sem contraste.
+    if (defeito === "fraco") { g.globalAlpha = .8; ret("#23262c", 0, 0, L, A); g.globalAlpha = 1; }
     if (defeito === "tremendo") {
       for (let y = 0; y < A; y += 4) g.drawImage(canvas, 0, y, L, 4, Math.round(Math.sin(y * .13 + t * 3) * 7), y, L, 4);
       const barra = (t * 22) % (A + 30) - 30;

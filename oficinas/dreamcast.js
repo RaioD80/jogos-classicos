@@ -52,7 +52,7 @@ export default {
   montar: criar({ corpo: "#e6e3dc", painel: "#c8c5be", tecla: "#cfccc5", letra: "#7d7c80", nome: "#5f6a9c" }),
   cena: "taxi",
   sobre: "O último console da Sega e um dos mais queridos. Foi o primeiro a sair de fábrica com modem para jogar pela internet. No Brasil ele chegou em 1999, pela Tectoy, sem essa peça para ficar mais barato.",
-  ficha: [["Processador", "SH-4 de 200 MHz"], ["Memória", "16 MB"], ["Jogo", "GD-ROM de 1 GB"], ["Vendas", "9,13 milhões"]],
+  ficha: [["Processador", "SH-4 de 200 MHz"], ["Memória", "16 MB"], ["Jogo", "GD-ROM de 1 GB"], ["Vendidos", "9,13 milhões"]],
   dentro: ["De cima para baixo: a tampa do disco, a tampa, o disco, o leitor, a fonte, a placa dos controles, o dissipador, a placa e a base. O modem sai pelo lado.", "Um cano de cobre leva o calor dos dois chips principais até a ventoinha. A fonte se apoia na placa só por seis pinos."],
   defeitos: [
     { titulo: "O console reinicia sozinho", nome: "Pinos da fonte", falha: "Mau contato", peca: "pinos", tela: "piscando", texto: "É o defeito mais famoso dele. A fonte se liga à placa por seis pinos que escurecem com o tempo, e qualquer balanço corta a energia por um instante.", conserto: "Tire a fonte, lixe os pinos de leve, limpe com álcool isopropílico e entorte cada um bem pouquinho para apertar o contato." },
