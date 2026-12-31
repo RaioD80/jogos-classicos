@@ -163,6 +163,49 @@ function neve(p) {
     ret("#14101acc", 124, 122, 80, 8); ret("#2f7a3f", 126, 124, 76, 4); ret("#5fd05a", 126, 124, 60 + Math.sin(t * .5) * 5, 4); ret("#b6f0a0", 126, 124, 58, 1); ret("#14101acc", 124, 115, 52, 5); ret("#c8342a", 125, 116, 32, 3); contorno("N", 118, 6, "#ffffff"); [-40, -26, -13, 13, 26, 40].forEach((a) => ret("#ffffffaa", 119.5 + a, 8, 1, a % 13 ? 3 : 4));
   };
 }
+
+// Galeão no pôr do sol, perto de uma ilha em forma de caveira. De vez em quando um tentáculo sai da água.
+function mar(p) {
+  const { g, ret, poli, bola, contorno } = p;
+  const pano = (x, y, w, h, b, riscas) => {
+    const forma = (m) => { g.beginPath(); g.moveTo(x - m, y - m); g.lineTo(x + w + m, y - m); g.quadraticCurveTo(x + w + b + m, y + h * .55, x + w + 1 + m, y + h + m); g.quadraticCurveTo(x + w * .5 + b * .5, y + h - 4 + m, x - m, y + h + m); g.quadraticCurveTo(x + b * .8 - m, y + h * .5, x - m, y - m); };
+    g.fillStyle = "#2a1a16"; forma(1); g.fill(); g.save(); forma(0); g.clip(); ret("#f6e6c2", x - 4, y - 2, w + 20, h + 6); ret("#d9bd8e", x - 4, y - 2, w * .3 + b * .7, h + 6); if (riscas) { ret("#c8452f", x + w * .42, y - 2, 5, h + 6); ret("#c8452f", x + w * .78, y - 2, 5, h + 6); } ret("#fff6dc", x - 4, y - 2, w + 20, 2); g.restore(); ret("#4a2c1c", x - 3, y - 2, w + 6, 2);
+  };
+  const palmeira = (x, y, h, t) => { for (let i = 0; i < h; i++) ret(i % 4 ? "#7a5a3a" : "#5a4028", x + Math.sin(i / h * 1.4) * 5, y - i, 2, 1); const cx = x + 5, cy = y - h; [[-10, 2], [-8, -4], [0, -7], [8, -4], [10, 3]].forEach(([a, b], i) => poli(i % 2 ? "#3f8a4a" : "#2f6f42", cx, cy, cx + a * .5, cy + b - 3, cx + a, cy + b + 2 + Math.sin(t + i), cx + a * .5, cy + b)); };
+  const pirata = (x, y, casaco, chapeu, luneta) => { ret("#2a1a16", x - 2, y - 4, 5, 4); ret(casaco, x - 3, y - 10, 7, 7); ret("#e8b98a", x - 1, y - 14, 5, 4); ret(chapeu, x - 4, y - 16, 10, 2); ret(chapeu, x - 2, y - 18, 6, 2); if (luneta) { ret("#e0b04a", x + 4, y - 13, 6, 1); ret(casaco, x + 3, y - 11, 4, 2); } else ret("#e8b98a", x + 4, y - 8, 2, 2); };
+  return (t, { controle, personagem, placar }) => {
+    faixas(p, ["#1c5f78", "#2f8291", "#5aa8a2", "#94c9a6", "#d6dc9c", "#f8d684", "#ffb95e", "#ff9a4e"], 0, 82);
+    bola("#ffe7a0", 128, 70, 25, 25); bola("#fff0b8", 128, 70, 19, 19); bola("#fffbe0", 128, 70, 14, 14);
+    for (let i = 0; i < 7; i++) { const x = ciclo(sorte(i) * 320 + t * (1.4 + i % 3), 320) - 44, y = 9 + sorte(i + 9) * 40; bola("#f7b77e", x, y + 2, 26, 4); bola("#ffe3b0", x + 5, y, 20, 4); bola("#ffe3b0", x - 7, y - 2, 10, 4); }
+    for (let i = 0; i < 4; i++) { const x = ciclo(150 + i * 19 + t * 5, 270) - 15, y = 20 + i * 5 + Math.sin(t * 2 + i) * 2, a = Math.sin(t * 6 + i * 2) * 2; poli("#fff6dc", x - 5, y - a, x, y + 1, x + 5, y - a, x, y - 1); }
+    // Ilha da caveira
+    poli("#2b4a4c", 152, 84, 158, 66, 166, 60, 169, 44, 178, 30, 194, 23, 211, 25, 223, 35, 228, 52, 236, 60, 240, 62, 240, 84); poli("#4d6f66", 155, 84, 161, 68, 169, 61, 172, 45, 180, 33, 194, 26, 208, 28, 200, 40, 204, 60, 214, 72, 214, 84); poli("#6f9280", 172, 52, 175, 44, 182, 34, 194, 28, 190, 36, 182, 44);
+    bola("#142a30", 187, 49, 8, 8); bola("#142a30", 208, 49, 7, 8); bola("#ffb95e", 187, 51, 2, 3 + Math.sin(t * 5) * .6); bola("#ffb95e", 208, 51, 2, 3 + Math.sin(t * 5 + 1) * .6); poli("#142a30", 197, 55, 193, 63, 201, 63); for (let i = 0; i < 6; i++) { ret("#142a30", 182 + i * 6, 68, 5, 9); ret("#8fae98", 183 + i * 6, 68, 3, 6); }
+    for (let i = 0; i < 12; i++) bola(i % 2 ? "#3f8a4a" : "#2f6f42", 178 + i * 4.2, 27 + Math.abs(i - 5) * 1.2 + sorte(i) * 3, 5, 4); palmeira(160, 80, 17, t); palmeira(228, 80, 20, t + 2); palmeira(168, 82, 12, t + 1); poli("#f3d798", 146, 84, 158, 80, 200, 79, 240, 80, 240, 85); ret("#5a3a24", 176, 77, 8, 5); ret("#e0b04a", 176, 78, 8, 1); ret("#e0b04a", 179, 79, 2, 2);
+    // Mar, em ondas que cobrem o casco
+    const onda = (y, a, c, v, cor, crista) => { const linha = () => { g.beginPath(); for (let x = -2; x <= L + 2; x += 3) g.lineTo(x, y + Math.sin(x / c + t * v) * a + Math.sin(x / (c * .41) - t * v * .8) * a * .45); }; linha(); g.lineTo(L + 2, A); g.lineTo(-2, A); g.fillStyle = cor; g.fill(); if (crista) { linha(); g.strokeStyle = crista; g.lineWidth = 1; g.stroke(); } };
+    ret("#4fb0a4", 0, 82, L, 60); onda(86, 1, 16, .9, "#3a9f9c", "#a8e0c4"); for (let i = 0; i < 12; i++) { const w = 30 - i * 1.5 + Math.sin(t * 3 + i) * 5; ret(i % 2 ? "#ffe7a0" : "#ffc873", 128 - w / 2 + Math.sin(t * 2 + i * 2) * 3, 84 + i * 2.6, w, 1); } onda(93, 1.8, 20, 1.1, "#2a8a90", "#7fd0c0");
+    // Navio
+    const b = Math.sin(t * 1.1), tiro = controle ? ciclo(t, 6) : 9, x0 = 74, y0 = 101 + Math.sin(t * 1.3) * 2; g.save(); g.translate(x0, y0); g.rotate(b * .032);
+    const v = 6 + Math.sin(t * 1.7) * 1.4; [[-26, -58, 3], [2, -80, 3], [28, -64, 3]].forEach(([x, y, w]) => { ret("#2a1a16", x - 1, y, w + 2, -y - 8); ret("#6b4428", x, y, w, -y - 8); });
+    g.strokeStyle = "#3a241a"; g.lineWidth = 1; [[3, -78, -44, -20], [3, -78, 54, -16], [29, -62, 56, -17], [-25, -56, -46, -21]].forEach(([a, c, d, e]) => { g.beginPath(); g.moveTo(a, c); g.lineTo(d, e); g.stroke(); });
+    pano(-35, -52, 17, 24, v); pano(-10, -73, 23, 19, v, true); pano(-13, -51, 29, 27, v + 1, true); pano(19, -57, 18, 16, v); pano(17, -39, 22, 20, v); poli("#2a1a16", 42, -24, 62, -21, 40, -46); poli("#f6e6c2", 43, -26, 59, -22, 41, -43);
+    for (let i = 0; i < 13; i++) ret("#17131a", 5 + i, -88 + Math.sin(t * 6 - i * .7) * 1.4 * i / 12, 1, 8); ret("#f6e6c2", 9, -87 + Math.sin(t * 6 - 3) * .5, 4, 3); ret("#f6e6c2", 10, -84 + Math.sin(t * 6 - 3) * .5, 2, 2);
+    if (personagem) { pirata(-32, -20, "#8a2f3a", "#1d1a24", false); pirata(38, -12, "#2f5f8a", "#5a3a24", true); }
+    g.strokeStyle = "#e0b04a"; g.lineWidth = 1; g.beginPath(); g.arc(-23, -25, 4, 0, 7); g.moveTo(-28, -25); g.lineTo(-18, -25); g.moveTo(-23, -30); g.lineTo(-23, -20); g.stroke();
+    poli("#241410", -50, -24, -50, -9, -42, 9, 34, 10, 48, -3, 68, -20, 66, -23, 46, -15, 40, -13, -15, -11, -17, -20, -47, -24); poli("#7a4728", -48, -22, -48, -9, -40, 8, 33, 8, 46, -4, 60, -17, 44, -12, -14, -9, -16, -18, -46, -22); poli("#9d6237", -47, -13, -45, -6, 44, -6, 52, -12, 43, -10, -13, -7, -18, -12); poli("#e0b04a", -47, -14, -46, -12, -17, -11, -14, -7, 43, -10, 50, -14, 43, -12, -13, -9, -16, -13);
+    [-42, -34, -26].forEach((x) => { ret("#241410", x, -20, 5, 5); ret("#ffd66b", x + 1, -19, 3, 3); }); [-8, 4, 16, 28].forEach((x) => { ret("#241410", x, -4, 6, 5); ret("#5a6068", x + 1, -2, 5, 2); }); bola("#e0b04a", 64, -21, 3, 3); ret("#241410", -49, -31, 3, 7); bola("#ffe08a", -47.5, -33, 2.6, 3);
+    if (tiro < .9) { const f = tiro / .9; if (f < .16) { poli("#ffe08a", 8, -2, 18, -7, 15, -1, 21, 1, 14, 2, 16, 7, 8, 1); poli("#ffffff", 8, -2, 14, -3, 13, 0, 8, 1); } g.globalAlpha = 1 - f; for (let i = 0; i < 5; i++) bola("#fff6dc", 12 + i * 4 + f * 16, -1 - f * 9 - (i % 2) * 3, 4 + f * 5, 3 + f * 4); g.globalAlpha = 1; } g.restore();
+    if (tiro > .1 && tiro < 1.3) { const f = (tiro - .1) / 1.2; bola("#241410", 90 + f * 78, 98 - Math.sin(f * 3.1) * 26 - f * 6, 2, 2); } if (tiro > 1.3 && tiro < 2) { const f = (tiro - 1.3) / .7; for (let i = 0; i < 6; i++) ret("#dff6e8", 160 + i * 3 + (i - 2.5) * f * 5, 90 - Math.sin(f * 3.1) * (12 - Math.abs(i - 2.5) * 3), 2, 4); }
+    onda(105, 2.4, 24, 1.3, "#1f7480", "#64c0b6"); for (let i = 0; i < 12; i++) ret("#e6fbef", 28 + i * 8 + sorte(i + Math.floor(t * 5)) * 5, 102 + sorte(i + 5) * 4, 5, 1); for (let i = 0; i < 6; i++) bola("#e6fbef", 124 + sorte(i + Math.floor(t * 6)) * 12, 101 + sorte(i + 3 + Math.floor(t * 6)) * 5, 2, 1.6);
+    // Tubarão e tentáculo
+    const s = ciclo(t * 11, 330) - 40; poli("#123f4e", s, 114, s + 9, 104, s + 12, 114); poli("#3a6d7a", s + 3, 113, s + 9, 106, s + 10, 113); ret("#a8e0c4", s - 6, 114, 22, 1);
+    onda(116, 2.8, 28, 1.5, "#165a6c", "#4aa6a6"); const e = suave(Math.sin(t * .5 - 1) * 1.6 + .5); if (e > .02) { const c = (i) => { const q = i / 30; return [204 + Math.sin(q * 3.4 + t * .8) * 13 * q + q * 9, 134 - q * 56 * e + Math.max(0, q - .75) * 34 * e, 6.5 * (1 - q) + 1.4]; }; for (let i = 0; i < 30; i++) { const [x, y, r] = c(i); bola("#3a1838", x, y, r + 1, r + 1); } for (let i = 0; i < 30; i++) { const [x, y, r] = c(i); bola("#a8486f", x, y, r, r); bola("#d0708a", x - r * .4, y, r * .4, r * .6); if (i % 3 === 0) bola("#ffd0c0", x + r * .55, y, r * .32, r * .32); } }
+    onda(127, 2.4, 22, 1.8, "#0f4458", "#368e96");
+    if (!placar) return;
+    bola("#5a3a12", 14, 13, 7.5, 7.5); bola("#ffcf4a", 14, 13, 6, 6); bola("#e09a1e", 14, 13, 3.6, 3.6); contorno(numero(12750 + Math.floor(t / 2) * 25, 5), 25, 10, "#ffe9b0"); poli("#3a241a", 207, 4, 235, 5, 234, 27, 206, 26); poli("#ecd3a0", 209, 6, 233, 7, 232, 25, 208, 24); bola("#7fae7a", 216, 15, 5, 5); bola("#7fae7a", 226, 12, 4, 3); for (let i = 0; i < 5; i++) ret("#8a5a34", 217 + i * 2.4, 19 - i * .8, 1, 1); [-1, 0, 1].forEach((i) => { ret("#c8342a", 229 + i, 15 + i, 1, 1); ret("#c8342a", 229 + i, 15 - i, 1, 1); });
+  };
+}
 const mais = (a, b, v) => a + (b - a) * v;
 
-export const LARGAS = { trincheira, cidadeverde, boliche, neve };
+export const LARGAS = { trincheira, cidadeverde, boliche, neve, mar };
