@@ -76,3 +76,13 @@ export const pista = (k, objeto, x0 = -20, x1 = 20) => {
   const e = objeto(m, 0, 0, { traco: 0 }), claro = O.cor("#fff6e4", .6), vermelho = O.cor("#e0392e", .5); for (let i = 0; i < larg / 2; i++) k.caixa(e, 2, .4, 1.1, i % 2 ? claro : vermelho, -larg / 2 + 1 + i * 2, -.12, 10.6, null, .08);
   for (let i = 0; i < larg / 4.4; i++) k.caixa(e, 2.5, .03, .4, O.cor("#ffe28a", .6), -larg / 2 + 2 + i * 4.4, 0, 4.9, null, .005); return g;
 };
+
+// ---------- Faixas da página do jogo ----------
+
+export const L = 560, A = 96, PX = 10; // tamanho em pixels e pixels por unidade da maquete
+export const CHAO = 74; // altura do horizonte na faixa
+/** Terreno raso, para a vista de lado. */
+export const piso = (k, objeto, medidas, y = 0) => O.terreno(k, objeto(0, y, 0, { traco: 0 }), { ...medidas, larg: 62, z0: -4.4, z1: 2.4 });
+export const espalhar = (lista, montar) => lista.forEach(([x, z = -2, esc = 1, ...resto], i) => montar(x, z, esc, i, ...resto));
+/** Repete a paisagem de 280 em 280 pixels, com o segundo trecho espelhado para não haver emenda. */
+export const espelhar = (g, pintar) => { [0, 1].forEach((i) => { g.save(); if (i) { g.translate(L, 0); g.scale(-1, 1); } g.beginPath(); g.rect(0, 0, L / 2, A); g.clip(); pintar(g, i); g.restore(); }); };

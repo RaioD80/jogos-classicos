@@ -3,30 +3,13 @@ import { T, acaso, textura } from "./base.js";
 import * as O from "./objetos.js";
 import * as N from "./objetos-modernos.js";
 import * as F from "./fundos.js";
+import { anel, arcoIris, arvoreSeca, bola, fumaca, ondas, picos, pinheiros, poligono, respingo, ruina } from "./fundos.js";
 import { DIA, campina, colar, lombada, pista, radial, retrato, titulo } from "./partes.js";
 
-const TAU = Math.PI * 2;
 const chao = (k, objeto, piso) => O.terreno(k, objeto(0, 0, 0, { traco: 0 }), piso);
 /** Espalha uma peça pequena: [x, z, tamanho]. */
-const varios = (objeto, lista, fazer) => lista.forEach(([x, z, esc = 1], i) => fazer(objeto(x, 0, z, { giro: i * 1.7, esc }), i));
+const varios = (objeto, lista, fazer) => lista.forEach(([x, z, esc = 1], i) => fazer(objeto(x, 0, z, { giro: (i % 3 - 1) * .3, esc, traco: 1 }), i));
 const degrade = (c, w, h, cores, y0 = 0, y1 = h) => { const d = c.createLinearGradient(0, y0, 0, y1); cores.forEach(([p, q]) => d.addColorStop(p, q)); c.fillStyle = d; c.fillRect(0, y0, w, y1 - y0); };
-const poligono = (g, c, pontos) => { g.fillStyle = c; g.beginPath(); pontos.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.fill(); };
-const bola = (g, c, x, y, rx, ry = rx) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.fill(); };
-
-// ---------- Pinturas de fundo ----------
-
-/** Mundo em forma de anel, que sobe do horizonte e se fecha no alto. */
-const anel = (g, x, base, rx, ry, e = 1) => { for (const [d, c, f] of [[1.5, "#2f6488", 1], [0, "#cfeae4", 1], [-.4, "#8ec6c0", .62]]) for (let i = 0; i <= 220; i++) { const a = Math.PI * i / 220, s = Math.sin(a); bola(g, c, x + Math.cos(a) * rx + d * Math.sign(Math.cos(a)) * -1, base - s * ry + d * .5, (1.6 + 5.4 * (1 - s) ** 1.2) * e * f); } for (let i = 0; i < 34; i++) { const a = Math.PI * acaso(i * 3 + 2), s = Math.sin(a), r = (.8 + 2.6 * (1 - s)) * e; bola(g, i % 3 ? "#5d9f78" : "#fdfff8", x + Math.cos(a) * rx, base - s * ry, r, r * .8); } };
-const arvoreSeca = (g, x, base, alt, c, semente = 1) => { g.strokeStyle = c; g.lineCap = "round"; const galho = (x0, y0, a, l, e, n) => { const x1 = x0 + Math.cos(a) * l, y1 = y0 + Math.sin(a) * l; g.lineWidth = e; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); if (n) [-1, 1].forEach((d) => galho(x1, y1, a + d * (.35 + acaso(semente + n * 3 + d + x0) * .4), l * .68, e * .62, n - 1)); }; galho(x, base, -Math.PI / 2, alt * .36, alt * .06, 4); };
-/** Montanha com o topo branco. */
-const picos = (g, base, lista, c, luz, neve = "#ffffff") => { F.serra(g, base, lista, c, luz); lista.forEach(([x, a, l]) => poligono(g, neve, [[x, base - a], [x + l * .3, base - a * .7], [x + l * .14, base - a * .76], [x + l * .04, base - a * .64], [x - l * .1, base - a * .75], [x - l * .28, base - a * .72]])); };
-const respingo = (g, c, x, y, r, semente = 1) => { bola(g, c, x, y, r); for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + acaso(i + semente), q = r * (1 + acaso(i * 3 + semente) * .7), e = r * (.2 + acaso(i * 5 + semente) * .2); g.strokeStyle = c; g.lineWidth = e; g.lineCap = "round"; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); g.stroke(); bola(g, c, x + Math.cos(a) * q, y + Math.sin(a) * q, e * .8); } };
-const arcoIris = (g, x, y, r, e = 5) => ["#ff5f6a", "#ffa53a", "#ffe45a", "#6fe07a", "#4ab8ff", "#a87aff"].forEach((c, i) => { g.strokeStyle = c; g.lineWidth = e + .6; g.beginPath(); g.arc(x, y, r - i * e, Math.PI, 0); g.stroke(); });
-const fumaca = (g, x, y, c, passos = 7, r = 5, vento = 5) => { for (let i = 0; i < passos; i++) bola(g, c, x + i * vento * .8 + Math.sin(i * 1.7) * 3, y - i * r * 1.25, r * (.7 + i * .2)); };
-const pinheiros = (g, base, xs, alt, c) => xs.forEach((x, i) => { const a = alt * (.7 + acaso(i + x) * .5); [0, .28, .54].forEach((p) => poligono(g, c, [[x - a * (.24 - p * .2), base - a * p], [x, base - a * (p + .5)], [x + a * (.24 - p * .2), base - a * p]])); });
-const ondas = (g, y0, y1, w, c, luz) => { g.fillStyle = c; g.fillRect(0, y0, w, y1 - y0); g.fillStyle = luz; for (let i = 0; i < 46; i++) { const y = y0 + 3 + acaso(i * 3) * (y1 - y0 - 4); g.fillRect(acaso(i * 7) * w, Math.round(y), 5 + acaso(i) * 16 * ((y - y0) / (y1 - y0) + .3), 1.4); } };
-/** Prédio em ruínas, com o topo quebrado. */
-const ruina = (g, x, base, l, a, c, luz, janelas) => { const p = [[x, base]]; for (let i = 0; i <= 5; i++) p.push([x + l * i / 5, base - a * (.76 + acaso(i * 3 + x) * .24)]); p.push([x + l, base]); poligono(g, c, p); g.fillStyle = luz; g.fillRect(x, base - a * .76, l * .2, a * .76); g.fillStyle = janelas; for (let i = 0; i < Math.floor(l / 6); i++) for (let j = 0; j < Math.floor(a * .7 / 8); j++) if (acaso(i * 5 + j * 3 + x) > .35) g.fillRect(x + 3 + i * 6, base - a * .7 + j * 8, 3, 4.4); };
 
 export const MODERNOS = {
   "halo": {
@@ -123,7 +106,7 @@ export const MODERNOS = {
   },
 
   "the-last-of-us": {
-    luz: { sol: ["#fff0c4", 3.1, [-15, 22, 14]], ceu: ["#eefae0", "#6a7a5a", .9], contra: ["#ffd88a", 1.7, [13, 9, -17]], reflexo: { parede: "#d8e0b8", mesa: "#74845e", teto: "#fdfbea", lado: "#f4ecc0", outro: "#ffdf9a", forca: .52 } },
+    luz: { sol: ["#fff0c4", 3.1, [-15, 22, 14]], ceu: ["#eefae0", "#6a7a5a", .9], contra: ["#ffd88a", 1.7, [13, 9, -17]], reflexo: { parede: "#c4d0c8", mesa: "#74845e", teto: "#fdfbf4", lado: "#e8ecd8", outro: "#d8dcc8", forca: .38 } },
     fundo(g, w, h) {
       F.ceu(g, w, h, [[0, "#5fa8b4"], [.22, "#98cfc0"], [.42, "#e4eab4"], [.6, "#ffdc92"]]); F.sol(g, 146, 134, 21, "#fff8d8", "#fff0b0"); F.nuvem(g, 24, 40, .85, "#eefaf0", "#c0e0d0"); F.nuvem(g, 196, 26, .7, "#eefaf0", "#c0e0d0"); F.nuvem(g, 128, 66, .5, "#f8fbe8", "#d8e8c8"); F.serra(g, 190, [[70, 60, 90], [220, 70, 100]], "#8fb8a0", "#a8ccae");
       // Dois prédios altos encostados um no outro
@@ -221,7 +204,7 @@ export const MODERNOS = {
     fundo(g, w, h) {
       F.ceu(g, w, h, [[0, "#4ab0f0"], [.34, "#96dcff"], [.58, "#eafcff"]]); F.nuvem(g, 22, 42, 1); F.nuvem(g, 150, 26, .85); F.nuvem(g, 236, 64, .8); F.nuvem(g, 120, 84, .55); ondas(g, 160, 206, w, "#3fc4dc", "#b8f6fa"); g.fillStyle = "#8fe8f0"; g.fillRect(0, 160, w, 2);
       // Avião com boias, chegando na ilha
-      g.fillStyle = "#ffd23f"; g.beginPath(); g.ellipse(196, 104, 17, 5.4, -.06, 0, TAU); g.fill(); g.fillStyle = "#ffffff"; g.fillRect(186, 97, 22, 3); poligono(g, "#ff8a3a", [[180, 104], [174, 94], [179, 94], [187, 102]]); g.fillStyle = "#5a7fa8"; g.fillRect(203, 101, 6, 3); g.fillStyle = "#e8f0f4"; g.fillRect(188, 113, 18, 2.6); g.fillRect(192, 108, 1.6, 6); g.fillRect(201, 108, 1.6, 6); g.fillStyle = "#5a6a88"; g.fillRect(213, 98, 1.6, 12);
+      g.fillStyle = "#ffd23f"; g.beginPath(); g.ellipse(196, 104, 17, 5.4, -.06, 0, Math.PI * 2); g.fill(); g.fillStyle = "#ffffff"; g.fillRect(186, 97, 22, 3); poligono(g, "#ff8a3a", [[180, 104], [174, 94], [179, 94], [187, 102]]); g.fillStyle = "#5a7fa8"; g.fillRect(203, 101, 6, 3); g.fillStyle = "#e8f0f4"; g.fillRect(188, 113, 18, 2.6); g.fillRect(192, 108, 1.6, 6); g.fillRect(201, 108, 1.6, 6); g.fillStyle = "#5a6a88"; g.fillRect(213, 98, 1.6, 12);
       F.morro(g, 32, 178, 130, 34, "#5fbf6a", "#8fe07e", "#48a058"); F.morro(g, 262, 182, 130, 46, "#5fbf6a", "#8fe07e", "#48a058"); pinheiros(g, 178, [6, 20, 34, 50, 236, 250, 268, 280], 26, "#2f8f5c"); g.fillStyle = "#f6e0a4"; bola(g, "#f6e0a4", 32, 180, 72, 5); bola(g, "#f6e0a4", 262, 184, 70, 5); F.morro(g, 146, 208, 260, 22, "#74cc58", "#a4ea78", "#5cb048");
     },
     montar(k, objeto, { console: con, controle: ctl, caixa }) {

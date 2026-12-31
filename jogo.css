@@ -70,10 +70,13 @@ html { scroll-padding-top: calc(var(--barra) + 14px); }
 .perto-voltar { position: absolute; right: calc(100% - var(--livre) + 8px); bottom: 20px; min-height: 48px; padding: 8px 18px; border: 3px solid var(--tinta); border-radius: 10px; background: var(--creme-claro); color: var(--tinta); font: 700 1.05rem var(--texto); box-shadow: 3px 4px 0 var(--tinta); cursor: pointer; }
 .perto-voltar:hover { background: var(--amarelo); }
 
-/* TV de tubo em miniatura: mostra o defeito. Sem 3D, ela cresce e ocupa o lugar do cômodo. */
+/* TV em miniatura: mostra o defeito. Sem 3D, ela cresce e ocupa o lugar do cômodo. */
 .tv { position: absolute; left: 20px; bottom: 20px; width: min(26%, 236px); margin: 0; padding: 13px 13px 8px; border: 3px solid var(--tinta); border-radius: 16px; background: #6b3f22; box-shadow: inset 0 0 0 4px #8a5430, 4px 5px 0 var(--tinta); }
 .tv canvas { display: block; width: 100%; border-radius: 9% / 11%; background: #000; image-rendering: pixelated; box-shadow: 0 0 0 4px #17181d; }
 .tv figcaption { padding-top: 9px; color: var(--creme-claro); font-size: .95rem; font-weight: 600; line-height: 1.2; text-align: center; }
+/* De 2005 em diante a TV é fina, com a imagem larga. */
+.tv.larga { width: min(34%, 272px); background: #23262f; box-shadow: inset 0 0 0 4px #3d4250, 4px 5px 0 var(--tinta); }
+.tv.larga canvas { border-radius: 3px; }
 .sem3d .tv { inset: 0 auto 0 0; width: min(var(--livre) - 64px, 560px); height: max-content; margin: auto 0 auto max(32px, (var(--livre) - 560px) / 2); padding: 26px; }
 .sem3d .tv figcaption { padding-top: 22px; }
 .sem3d ~ .roteiro .so3d { display: none; } /* textos que só valem com o modelo na tela */
@@ -182,6 +185,7 @@ html { scroll-padding-top: calc(var(--barra) + 14px); }
   .letreiro span { font-size: 1.15rem; }
   .letreiro small { margin-top: 3px; font-size: .9rem; }
   .tv { left: 10px; bottom: 10px; width: 118px; padding: 8px 8px 5px; border-width: 2.5px; border-radius: 12px; }
+  .tv.larga { width: 141px; }
   .tv figcaption { padding-top: 6px; font-size: .78rem; }
   .sem3d .tv { width: min(calc(var(--alto) * 1.05), 100% - 48px); margin: auto; inset: 0; padding: 16px; }
   .perto-voltar { right: 10px; bottom: 10px; min-height: 44px; padding: 6px 12px; border-width: 2.5px; font-size: .95rem; }

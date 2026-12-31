@@ -14,7 +14,7 @@ export async function abrirOficina(oficina, nomeConsole, cena, etiqueta) {
   el("oficina-sobre").textContent = oficina.sobre;
   el("oficina-ficha").append(...oficina.ficha.flatMap(([nome, valor]) => {
     const dt = novo("dt", nome);
-    dt.prepend(icone(/^(CD|DVD)/.test(valor) ? "disco" : ICONES[nome] ?? "estrela"));
+    dt.prepend(icone(/^(CD|DVD|Blu-ray|Disco|Minidisco)/.test(valor) ? "disco" : ICONES[nome] ?? "estrela"));
     return [dt, novo("dd", valor)];
   }));
   el("aberto").querySelector(".dica").before(...oficina.dentro.map((t) => novo("p", t)));
@@ -104,6 +104,7 @@ export async function abrirOficina(oficina, nomeConsole, cena, etiqueta) {
 
   // A mesma imagem aparece na TV do cômodo e na TV pequena, que mostra o defeito.
   const desenhar = criarTela(el("tela"), cena);
+  tv.classList.toggle("larga", el("tela").width > 200); // de 2005 em diante, a TV é fina
   let ultimo = 0, quadros = 0, visivel = true;
   new IntersectionObserver(([e]) => { visivel = e.isIntersecting; }).observe(palco);
   function animar(agora) {

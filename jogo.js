@@ -8,6 +8,18 @@ const OFICINAS = {
   "PlayStation": "ps1",
   "Nintendo 64": "n64",
   "PlayStation 2": "ps2",
+  "Xbox": "xbox",
+  "GameCube": "gc",
+  "Xbox 360": "x360",
+  "Wii": "wii",
+  "PlayStation 3": "ps3",
+  "Wii U": "wiiu",
+  "PlayStation 4": "ps4",
+  "Xbox One": "xone",
+  "Nintendo Switch": "switch",
+  "Xbox Series X": "xsx",
+  "PlayStation 5": "ps5",
+  "Nintendo Switch 2": "switch2",
 };
 
 const pegar = (id) => document.getElementById(id);

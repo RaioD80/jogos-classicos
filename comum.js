@@ -9,6 +9,18 @@ const CONSOLES_EXEMPLO = {
   ps1: { nome: "PlayStation", cor: "#4a5160" },
   n64: { nome: "Nintendo 64", cor: "#1c6e3d" },
   ps2: { nome: "PlayStation 2", cor: "#16307a" },
+  xbox: { nome: "Xbox", cor: "#2f7d2a" },
+  gc: { nome: "GameCube", cor: "#5a4bb0" },
+  x360: { nome: "Xbox 360", cor: "#4f8a22" },
+  wii: { nome: "Wii", cor: "#2a8fb4" },
+  ps3: { nome: "PlayStation 3", cor: "#2a2f3c" },
+  wiiu: { nome: "Wii U", cor: "#0f7fa8" },
+  ps4: { nome: "PlayStation 4", cor: "#1f4fa8" },
+  xone: { nome: "Xbox One", cor: "#1b6b2c" },
+  switch: { nome: "Nintendo Switch", cor: "#c92c1c" },
+  xsx: { nome: "Xbox Series X", cor: "#1d5a2a" },
+  ps5: { nome: "PlayStation 5", cor: "#2b5fc9" },
+  switch2: { nome: "Nintendo Switch 2", cor: "#b8202a" },
 };
 
 const JOGOS_EXEMPLO = [
@@ -20,6 +32,18 @@ const JOGOS_EXEMPLO = [
   ["Final Fantasy VII", 1997, "ps1", "Levou o RPG japonês para o mundo inteiro."],
   ["The Legend of Zelda: Ocarina of Time", 1998, "n64", "Mostrou como fazer aventura em 3D."],
   ["GTA: San Andreas", 2004, "ps2", "Um estado inteiro para explorar do seu jeito."],
+  ["Halo: Combat Evolved", 2001, "xbox", "Provou que jogo de tiro também funciona bem no controle."],
+  ["Resident Evil 4", 2005, "gc", "Colocou a câmera no ombro do herói e mudou os jogos de ação."],
+  ["Gears of War", 2006, "x360", "Ensinou todo mundo a se proteger atrás do muro antes de atirar."],
+  ["Wii Sports", 2006, "wii", "Fez a família inteira jogar tênis e boliche na sala."],
+  ["The Last of Us", 2013, "ps3", "A viagem de Joel e Ellie por cidades tomadas pela natureza."],
+  ["Splatoon", 2015, "wiiu", "Em vez de acertar o rival, o que vale é pintar o chão."],
+  ["God of War", 2018, "ps4", "Kratos troca a Grécia pela neve e leva o filho na viagem."],
+  ["Sea of Thieves", 2018, "xone", "Um navio, os amigos e um mar cheio de tesouros."],
+  ["Animal Crossing: New Horizons", 2020, "switch", "Uma ilha só sua, no ritmo que você quiser."],
+  ["Forza Horizon 5", 2021, "xsx", "O México inteiro para acelerar, do deserto ao vulcão."],
+  ["Elden Ring", 2022, "ps5", "Um mundo enorme, perigoso e cheio de segredos."],
+  ["Mario Kart World", 2025, "switch2", "Corridas com 24 pilotos em um mundo todo ligado por estradas."],
 ].map(([nome, ano, console, descricao], i) => ({
   id: i + 1, nome, ano, descricao, imagem_url: null, consoles: CONSOLES_EXEMPLO[console],
 }));
