@@ -155,6 +155,7 @@ function estender(fio, curva, raio) {
  * pose(v): para o console que fica em pé e deita para abrir. Com v = 1 ele está em pé e com v = 0, deitado. Devolve x, y, z, rx, rz e
  * noAr (altura acima do apoio: a câmera acompanha e a mancha de sombra some).
  * pisoEmPe: base apoiada na mesa enquanto ele está em pé. escala: tamanho do console na mesa, para os que são desenhados maiores do que são.
+ * escondidas: peças que só aparecem no próprio defeito.
  * comodo(kit, tela) monta o ambiente e devolve as luzes, a vista e o caminho dos cabos.
  * tv: canvas com a animação do jogo. painel(): largura, em pixels, coberta pelo texto à direita.
  * etiqueta: jogo impresso no cartucho, quando não é o jogo principal do console.
@@ -197,6 +198,8 @@ export async function criarModelo(canvas, { montar, comodo }, { tv, aoTocar, aoE
   kit.fundir();
   modelo.rotation.order = "YXZ";
   const escala = medidas.escala ?? 1; palco.scale.setScalar(escala);
+  // Peças que só existem no próprio defeito, como a película da tela descolando.
+  const escondida = (m) => medidas.escondidas?.includes(m.userData.peca); alvos.forEach((m) => { m.visible = !escondida(m); });
 
   const mancha = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ map: contato(), transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -4 }));
   mancha.rotation.x = -Math.PI / 2; mancha.position.y = .012;
@@ -362,7 +365,7 @@ export async function criarModelo(canvas, { montar, comodo }, { tv, aoTocar, aoE
   function destacar(peca, { tinta, tira } = {}) {
     destaque = peca; tingido = !!tinta;
     const donas = camadas.filter((c) => { let tem = false; c.g.traverse((m) => { tem ||= !!peca && m.userData.peca === peca; }); return tem; });
-    alvos.forEach((m) => { m.visible = !tira || m.userData.peca !== tira; });
+    alvos.forEach((m) => { m.visible = m.userData.peca === peca || (!escondida(m) && (!tira || m.userData.peca !== tira)); });
     teto = donas.some((c) => !c.solta) ? Math.max(...donas.map((c) => c.y + c.sobe)) : Infinity;
     kit.materiais().forEach((m) => {
       const { cor, brilho: emite, forca } = m.userData, dela = m.userData.peca === peca, some = !!peca && !dela;
