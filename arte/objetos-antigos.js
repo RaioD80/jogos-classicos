@@ -27,6 +27,26 @@ export function tvDeTubo(k, g, pintar, c = "#f26a22") {
   [-1, 1].forEach((l) => { const h = k.tubo(g, .1, 7, cor("#dfe3ea", .2, { metalness: .7 }), l * .5, 9.2, 0, null, .1); h.rotation.z = -l * .5; h.position.x = l * .3; }); k.por(g, esfera(.7, 20), preto, 0, 9.3, 0);
 }
 
+// ---------- Come-Come ----------
+
+/** O bichinho redondo de antenas, com a boca aberta. */
+export function comilao(k, g, { c = "#2f8fff", r = 3 } = {}) {
+  const t = grupo(g, 0, 0, 0), m = cor(c, .34), branco = cor("#ffffff", .2), preto = cor("#0e1020", .25), bola = (x, y, z, a, b, d, q) => { const e = k.por(t, esfera(1, 30), q, x * r, y * r, z * r); e.scale.set(a * r, b * r, d * r); return e; };
+  bola(0, 1.12, 0, 1, .98, .96, m); [-.48, .48].forEach((x) => bola(x, .16, .2, .36, .18, .5, cor("#1c5fc8", .4))); bola(0, .9, .62, .62, .42, .42, cor("#4a0f24", .5)); bola(0, .66, .8, .36, .16, .24, cor("#ff6a8a", .35)); [-.2, .2].forEach((x) => k.caixa(t, .28 * r, .18 * r, .1 * r, branco, x * r, 1.14 * r, .97 * r, null, .05 * r));
+  [-.36, .36].forEach((x) => { bola(x, 1.58, .7, .28, .32, .2, branco); bola(x + .05, 1.55, .87, .13, .17, .08, preto); bola(x + .1, 1.64, .94, .045, .05, .03, branco); k.cabo(t, [[x * .7 * r, 2 * r, 0], [x * 1.2 * r, 2.4 * r, .05 * r], [x * 2 * r, 2.56 * r, .1 * r]], .07 * r, m); bola(x * 2.1, 2.58, .1, .17, .17, .17, cor("#ffd23f", .3, { emissive: "#ff9a1a", emissiveIntensity: .3 })); });
+}
+/** Monstro do labirinto: cabeça redonda, olhos grandes e pernas de polvo. */
+export function polvinho(k, g, c = "#ff5a48", r = 2.3) {
+  const m = cor(c, .34), branco = cor("#ffffff", .2), preto = cor("#0e1020", .25); const e = k.por(g, esfera(r, 30), m, 0, r * 1.5, 0); e.scale.set(1, 1.02, .94);
+  for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + .45, x = Math.cos(a), z = Math.sin(a); k.cabo(g, [[x * r * .5, r * 1.1, z * r * .5], [x * r * .92, r * .5, z * r * .9], [x * r * 1.26, r * .17, z * r * 1.2], [x * r * 1.5, r * .34, z * r * 1.42]], r * .17, m); const p = k.por(g, esfera(r * .17, 12), m, x * r * 1.5, r * .34, z * r * 1.42); p.castShadow = true; }
+  [-.36, .36].forEach((x) => { const o = k.por(g, esfera(r * .33, 20), branco, x * r, r * 1.66, r * .74); o.scale.z = .6; const q = k.por(g, esfera(r * .17, 16), preto, x * r - .06 * r, r * 1.6, r * .95); q.scale.z = .5; k.cabo(g, [[x * .8 * r, r * 2.36, 0], [x * 1.5 * r, r * 2.7, 0], [x * 1.1 * r, r * 3, 0]], r * .08, m); });
+}
+/** Parede acesa do labirinto. pontos: o caminho, em [x, z]. */
+export function paredeAcesa(k, g, pontos, c = "#8a5af0", { h = 1.9, t = 1 } = {}) { const m = brilho(c, .38, .34); pontos.slice(1).forEach(([x, z], i) => { const [a, b] = pontos[i]; k.caixa(g, Math.abs(x - a) + t, h, Math.abs(z - b) + t, m, (x + a) / 2, 0, (z + b) / 2, null, .22); }); }
+/** Pontinho que foge: um quadrado amarelo ou uma barrinha branca. */
+export const pontinho = (k, g, forte = false, t = 1) => { k.caixa(g, (forte ? 1.25 : 1.5) * t, (forte ? 1.25 : .7) * t, .9 * t, brilho(forte ? "#ffcf2a" : "#f4f2ff", .5, .3), 0, 0, 0, null, .12 * t); };
+
 export const PISOS = {
+  labirinto: () => ({ tampo: { map: textura(1024, 536, (c) => { liso(c, 1024, 536, "#170f2c"); c.strokeStyle = "#3a2a78"; c.lineWidth = 7; for (let i = 0; i <= 12; i++) { c.beginPath(); c.moveTo(i * 86, 0); c.lineTo(i * 86, 536); c.stroke(); } for (let j = 0; j <= 6; j++) { c.beginPath(); c.moveTo(0, j * 86 + 10); c.lineTo(1024, j * 86 + 10); c.stroke(); } }), w: 40, h: 21, brilho: .45 }, frente: { map: textura(64, 256, (c) => ["#8a5af0", "#5a34c0", "#3a1f8a", "#241260", "#170f2c"].forEach((q, i) => { c.fillStyle = q; c.fillRect(0, i * 34, 64, 90); })), w: 8, h: 5 } }),
   quadra: () => ({ tampo: { map: textura(1024, 536, (c) => { liso(c, 1024, 536, "#16151a"); c.fillStyle = "#fffdf0"; for (let i = 0; i < 16; i++) c.fillRect(498, i * 34 + 4, 20, 20); c.fillRect(0, 500, 1024, 16); }), w: 40, h: 21, brilho: .5 }, frente: { map: textura(64, 256, (c) => ["#7a2f12", "#c8481a", "#f0932b", "#ffc94a", "#f6e3b8"].forEach((q, i) => { c.fillStyle = q; c.fillRect(0, i * 38, 64, 70); })), w: 8, h: 5 } }),
 };

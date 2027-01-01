@@ -1,6 +1,6 @@
 // Peças dos consoles mais antigos: madeira, botões giratórios, chaves de correr, teclados de números, saída de antena e transformador.
 import { Group, Shape, Vector3, redondo, circulo, comFuros, textura, sorteio } from "./pecas.js";
-import { CatmullRomCurve3, RepeatWrapping, TubeGeometry } from "./lib/three.js";
+import { CatmullRomCurve3, CylinderGeometry, RepeatWrapping, TorusGeometry, TubeGeometry } from "./lib/three.js";
 
 /** Contorno com estrias, para girar sem escorregar. */
 export const estriado = (r, n = 34, fundo = .03) => { const s = new Shape(), N = n * 4; for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2, q = r - (i % 4 < 2 ? 0 : fundo); s[i ? "lineTo" : "moveTo"](Math.cos(a) * q, Math.sin(a) * q); } s.closePath(); return s; };
@@ -75,5 +75,11 @@ export function antigas(k) {
     const al = metal("#c8ccd1", .34); caixa(pai, w, .06, d, al, x, p.T, z, peca, .015); caixa(pai, w, h, .07, al, x, p.T, z - d / 2 + .035, peca, .015); repetir(pai, gCaixa(.05, h * .84, .2, .012), al, Array.from({ length: 7 }, (_, i) => [x + (i - 3) * (w - .2) / 6, p.T + .05, z - d / 2 - .08]), peca);
     caixa(pai, .5, .46, .2, plastico("#1c1d20", .6, .1), x, p.T + .22, z - d / 2 + .18, peca, .03); tubo(pai, .08, .05, metal("#e4e6e9", .25), x, p.T + .8, z - d / 2 + .05, peca).rotation.x = Math.PI / 2; p.usar(x, z, w + .2, d + .4);
   };
-  return { giratorio, potenciometro, corredica, chaveNaPlaca, modulador, trafo, numeros, enrolado, dissipador, dela };
+  // Tubo de TV, deitado: o vidro da frente, o funil, o pescoço e a bobina de cobre. zf: onde fica a frente do vidro
+  const cinescopio = (pai, w, h, x, y, zf, { peca = "tubo", fundo = h * .5 } = {}) => {
+    const vidro = liso("#3a3f4a", .12), lado = 3.4 * Math.SQRT2, zn = zf - .7 - fundo, atras = new Group(); pai.add(atras); k.frontal(pai, redondo(w, h, h * .13, x, -y), .7, vidro, 0, 0, zf - .7, peca, .14, 4);
+    por(atras, new CylinderGeometry(.62, 3.4, fundo, 4, 1).rotateY(Math.PI / 4).rotateX(-Math.PI / 2).scale(w * .94 / lado, h * .94 / lado, 1), plastico("#4a4d57", .4), x, y, zf - .7 - fundo / 2, peca).castShadow = true; const n = tubo(atras, .4, 1.7, vidro, x, y, zn - 1.6, peca, .4, .1); n.rotation.x = Math.PI / 2;
+    [[1.15, .3, -.32], [.98, .28, .04], [.8, .24, .34]].forEach(([r, g, d]) => por(atras, new TorusGeometry(r, g, 12, 36), metal("#c47a3e", .32), x, y, zn - d, peca)); caixa(atras, 1.3, 1.3, .12, plastico("#a07a42", .6), x, y - .65, zn - 1.7, peca, .03); atras.traverse((m) => { m.userData.fio = true; }); // a seta mira no vidro
+  };
+  return { giratorio, potenciometro, corredica, chaveNaPlaca, modulador, trafo, numeros, enrolado, dissipador, cinescopio, dela };
 }

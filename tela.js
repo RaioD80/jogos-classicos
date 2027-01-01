@@ -85,6 +85,8 @@ export function criarTela(canvas, nomeCena = "rio", placar = true) {
     g.setTransform(1, 0, 0, 1, 0, 0);
     if (defeito === "chuvisco") { chuvisco(g, L, A, t); return; }
     if (defeito === "apagado") { ret("#08090c", 0, 0, L, A); return; }
+    // Tubo sem a força que espalha a imagem na altura: sobra um risco branco no meio.
+    if (defeito === "risca") { ret("#050508", 0, 0, L, A); const y = Math.round(A / 2 + Math.sin(t * 1.3)); [[.1, 11], [.24, 6], [1, 2]].forEach(([forca, h]) => { g.globalAlpha = forca; ret("#eef5ff", 0, y - h / 2, L, h); }); g.globalAlpha = 1; return; }
     if (defeito === "blocos") {
       const passo = Math.floor(t / 1.5);
       ret("#111318", 0, 0, L, A);

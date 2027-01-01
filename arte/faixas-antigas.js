@@ -3,7 +3,8 @@ import * as O from "./objetos.js";
 import * as N from "./objetos-modernos.js";
 import * as R from "./objetos-antigos.js";
 import * as F from "./fundos.js";
-import { SETENTA, arcos, partida } from "./cartoes-antigos.js";
+import { SETENTA, arcos, labirintoDeFundo, partida } from "./cartoes-antigos.js";
+import { estrelas } from "./cartoes-portateis.js";
 import { A, CHAO, L, espalhar, espelhar, piso } from "./partes.js";
 
 export const FAIXAS_ANTIGAS = {
@@ -12,6 +13,13 @@ export const FAIXAS_ANTIGAS = {
     montar(k, objeto) {
       piso(k, objeto, R.PISOS.quadra()); R.raquete(k, objeto(-26.4, 0, -1), 3.6); R.bolaQuadrada(k, objeto(-16, .6, -1), .9, [-1.1, .5, 0]); R.raquete(k, objeto(-6.6, 0, -1), 3.6); R.bolaQuadrada(k, objeto(4.4, 1.2, -1), .9, [-1.1, -.34, 0]);
       R.digito(k, objeto(13.6, 0, -2), 3, .84); R.digito(k, objeto(17.2, 0, -2), 2, .84); R.tvDeTubo(k, objeto(23.4, 0, -2.6, { giro: -.16, esc: .5 }), (c, w, h) => partida(c, w, h, w / 26));
+    },
+  },
+  "come-come": {
+    fundo(g) { const d = g.createLinearGradient(0, 0, 0, CHAO); [[0, "#3a1f9a"], [.55, "#8a4fe0"], [1, "#ff9ad0"]].forEach(([p, c]) => d.addColorStop(p, c)); g.fillStyle = d; g.fillRect(0, 0, L, CHAO); estrelas(g, L, 44, 60, 5); labirintoDeFundo(g, L, CHAO); g.save(); g.translate(288, 0); labirintoDeFundo(g, L, CHAO); g.restore(); },
+    montar(k, objeto) {
+      piso(k, objeto, R.PISOS.labirinto()); R.paredeAcesa(k, objeto(-19, 0, -3.4), [[-9, 2], [-9, 0], [-1.5, 0]], "#8a5af0", { h: 1.5, t: .6 }); R.paredeAcesa(k, objeto(-4, 0, -3.4), [[-6, 0], [5, 0], [5, 2]], "#8a5af0", { h: 1.5, t: .6 }); [-24, -20.5, -17, -13.5, -10, -6.5, -3, .5, 4, 7.5].forEach((x, i) => R.pontinho(k, objeto(x, .7, -.6), i % 4 === 1, .66));
+      R.comilao(k, objeto(14, 0, -1.6, { giro: -.5, esc: .66 })); R.polvinho(k, objeto(19.6, 0, -2, { giro: -.5, esc: .64 })); R.polvinho(k, objeto(24.4, 0, -2.2, { giro: -.5, esc: .58 }), "#4fd97a");
     },
   },
 };
