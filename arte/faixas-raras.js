@@ -20,4 +20,11 @@ export const FAIXAS_RARAS = {
       const s = objeto(13.2, 1.1, -.2, { giro: .3, esc: .44 }); s.rotation.z = .22; Q.skate(k, s); Q.radical(k, objeto(13.06, 1.72, -.2, { giro: .3, esc: .44 })); Q.bmx(k, objeto(19.8, 0, .2, { giro: .3, esc: .66 })); Q.skate(k, objeto(25.8, 0, 0, { giro: -.2, esc: .46 }), { tabua: "#7a3fb0", roda: "#22b4d8" });
     },
   },
+  "tempest-2000": {
+    fundo(g) { duasVezes(g, () => Q.espacoDeLuz(g, 280, CHAO + 2, { e: .7, n: 70 })); g.fillStyle = "#25107a"; g.fillRect(0, CHAO - 3, L, 30); },
+    montar(k, objeto) {
+      piso(k, objeto, Q.PISOS.teia()); const gira = (x, y, z, r, giro = 0) => { const q = objeto(x, y, z, { giro }); q.rotation.z = r; return q; }; Q.losango(k, objeto(-26, 1.3, -.6, {}), 1); Q.virador(k, gira(-20.6, 2.6, -1, .5), 1.2); Q.losango(k, objeto(-14.6, 1, .2, {}), .74, "#3ae86a"); Q.virador(k, gira(-8.4, 1.4, -.4, -.3), 1); Q.losango(k, objeto(-1, 2.8, -1.2, {}), .8); Q.virador(k, gira(6.2, 1.2, -.4, .4), .9, "#3ae86a");
+      Q.teia(k, objeto(20, 3.1, -2.6, {}), Q.RODA(5.6, 2.9), { fundo: 4, r: .1 }); Q.garra(k, gira(14.5, 4.1, -1.6, 1.16), 1.05); Q.virador(k, gira(22.2, 3.9, -2, -.5), .9); Q.faiscas(k, objeto(19, 3.4, -1.8, { traco: 0 }), 12, 1.5); Q.losango(k, objeto(27.2, 1.1, .4, {}), .86);
+    },
+  },
 };

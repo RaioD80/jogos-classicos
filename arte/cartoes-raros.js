@@ -44,4 +44,22 @@ export const RAROS = {
       },
     },
   },
+  "tempest-2000": {
+    luz: { ...DIA, sol: ["#fff0e6", 2.9, [-15, 24, 13]], contra: ["#ff6ad8", 2.2, [14, 12, -18]] },
+    fundo(g, w, h) { Q.espacoDeLuz(g, w, 190, { x: .52, y: .42 }); g.fillStyle = "#25107a"; g.fillRect(0, 186, w, 40); },
+    montar(k, objeto, { console: con, controle: ctl, caixa }) {
+      chao(k, objeto, Q.PISOS.teia()); caixa(-7.7, -3.4, .4); con(4.9, .2, -.32, .84); ctl(-4.3, 8.1, .1, 1.06);
+      Q.teia(k, objeto(4.6, 10.2, -7.6, { giro: -.12 }), Q.RODA(7.6, 6.4), { fundo: 5.6 }); const q = objeto(.1, 15.5, -7, { giro: -.05 }); q.rotation.z = .74; Q.garra(k, q, 1.9); const v = objeto(8.3, 12.3, -6.8, { giro: -.2 }); v.rotation.z = -.5; Q.virador(k, v, 1.7); Q.losango(k, objeto(6.2, 7.9, -7, {}), 1); Q.faiscas(k, objeto(3.6, 11.4, -6.6, { traco: 0 }), 20, 2.4);
+      const c = objeto(11.6, 1.9, 6.8, { giro: -.3 }); c.rotation.z = -.2; Q.virador(k, c, 1.7); Q.losango(k, objeto(-12, 1.7, 7.4, { giro: .3 }), 1.34);
+    },
+    console: "jaguar", controle: "jaguar", fio: [[0, .6, -2.6], [-1.35, .62, 4.5]],
+    caixa: {
+      cor: "#2a1068", lombada: lombada("#12063a", "TEMPEST 2000", "#ffe24a", "900 {}px Orbitron", 76),
+      pintar(c, w, h) {
+        c.save(); c.scale(3.4, 3.4); Q.espacoDeLuz(c, w / 3.4, h / 3.4, { e: 1.2, y: .6, n: 210 }); c.restore();
+        const b = retrato(w, h, 18, (k, g, objeto) => { Q.teia(k, objeto(0, -1.2, -3, {}), Q.RODA(8, 6.5), { fundo: 8, r: .16 }); const q = objeto(-4.4, 4.5, -1, {}); q.rotation.z = .68; Q.garra(k, q, 2.5); const v = objeto(3.7, 1.4, -1.4, { giro: -.3 }); v.rotation.z = -.9; Q.virador(k, v, 2.1); const u = objeto(-2.7, -3, -2, { giro: .2 }); u.rotation.z = .5; Q.virador(k, u, 1.2, "#3ae86a"); Q.losango(k, objeto(4.2, -4.4, -1, {}), 1.5); Q.faiscas(k, objeto(.2, .4, -1.4, { traco: 0 }), 34, 3.4, 9); }, { olho: [0, .4, 30], alvo: [0, -1.6, 0] }); colar(c, b, w * .5 - 520, 330, 1040, undefined, { cor: "#0c0428", traco: 9 });
+        titulo(c, [["TEMPEST", .9], ["2000", .9]], { x: 60, y: 150, larg: w - 120, fonte: "900 {}px Orbitron", tintas: ["#fffbd0", "#ffe24a", "#ff8a3a", "#ff3b8a"], contorno: "#12063a", traco: .2, sombra: .06, folga: .9 }); faixaDeCima(c, w, "ATARI JAGUAR", "#0c0c10", "#e8342c");
+      },
+    },
+  },
 };

@@ -228,7 +228,7 @@ export async function criarModelo(canvas, oficina, { tv, aoTocar, aoEscolher, et
     contorno = Math.hypot(...medidas.piso) / 2 * escala + .7; GIRO = medidas.giro ?? -.42; giroSolto ??= GIRO;
     alvos.forEach((m) => { m.visible = !escondida(m); });
 
-    mancha = new Mesh(new PlaneGeometry(1, 1), marcarCenario(new MeshBasicMaterial({ map: contato(), transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -4 })));
+    mancha = new Mesh(new PlaneGeometry(1, 1), marcarCenario(new MeshBasicMaterial({ map: contato(), transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1 })));
     mancha.rotation.x = -Math.PI / 2; mancha.position.y = .012;
     pe = new Group(); pe.add(mancha); palco.add(pe);
     // O suporte continua em pé na mesa quando o console deita.

@@ -1,6 +1,6 @@
 // Controles dos consoles mais raros. Cada um vem em duas partes, para abrir na oficina, e inteiro, para ficar na mesa.
 import { PlaneGeometry, SphereGeometry } from "./lib/three.js";
-import { Group, circulo, comFuros, redondo, textura } from "./pecas.js";
+import { Group, circulo, comFuros, curvas, redondo, textura } from "./pecas.js";
 import { cruz } from "./controles.js";
 import { portateis } from "./pecas-portateis.js";
 import { estriado } from "./pecas-antigas.js";
@@ -41,3 +41,16 @@ export function tampaBotoes78(k, g, { corpo, botao } = BOTOES78, pecaDirecional 
 }
 /** semFio: o modelo de 2024, com a luzinha e sem o fio. */
 export function botoes78(k, g, { semFio = false, ...outras } = {}) { const c = { ...BOTOES78, ...outras }; corpoBotoes78(k, g, c); tampaBotoes78(k, k.grupo(g, 0, .4, 0), c); if (semFio) k.caixa(g, .2, .03, .08, k.luz("#5ab0ff", 1.5), -.08, .7, .95, null, .01); else k.tubo(g, .15, .36, k.plastico("#111113", .5), 0, .34, -1.14).rotation.x = -Math.PI / 2; k.encostar(g, 5.5, 2.6, 0, 0); }
+
+// Controle do Atari Jaguar: largo, com o direcional, três botões vermelhos na diagonal e um teclado de doze teclas.
+const contornoJaguar = (f = 0) => curvas([-2.5 + f, -2.34 + f], [-1.7, -2.26 + f, -1.4, -2.02 + f, 0, -2.02 + f], [1.4, -2.02 + f, 1.7, -2.26 + f, 2.5 - f, -2.34 + f], [2.98 - f, -2.38 + f, 3.14 - f, -2.1 + f, 3.08 - f, -1.7], [2.98 - f, .1, 2.8 - f, 1.06, 2.2 - f, 1.72 - f], [1.72 - f, 2.24 - f, 1, 2.34 - f, 0, 2.34 - f], [-1, 2.34 - f, -1.72 + f, 2.24 - f, -2.2 + f, 1.72 - f], [-2.8 + f, 1.06, -2.98 + f, .1, -3.08 + f, -1.7], [-3.14 + f, -2.1 + f, -2.98 + f, -2.38 + f, -2.5 + f, -2.34 + f]);
+const teclado12 = (cor) => textura(520, 420, (g, w, h) => { g.fillStyle = cor; g.fillRect(0, 0, w, h); g.fillStyle = "#d9d6ce"; g.font = "700 30px Gabarito, sans-serif"; g.textAlign = "center"; "123456789*0#".split("").forEach((n, i) => g.fillText(n, w * (.5 + (i % 3 - 1) * .288), h * (.13 + Math.floor(i / 3) * .235))); });
+/** pro: o de 1995, com seis botões e borracha dos lados. */
+export function jaguar(k, g, { corpo = "#2b2c30", botao = "#d3281f", pro = false } = {}) {
+  const m = k.plastico(corpo, .48, .12), preto = k.plastico("#131316", .5, .04), cinza = k.plastico("#9a9ea6", .4), T = .86; k.laje(g, contornoJaguar(.05), .46, m, 0, 0, 0, null, .1, 4); k.laje(g, contornoJaguar(.08), .06, preto, 0, .43, 0, null, 0); k.laje(g, contornoJaguar(0), .4, m, 0, .46, 0, null, .13, 5);
+  k.laje(g, comFuros(circulo(.86, -1.74, -1.02), circulo(.76, -1.74, -1.02)), .05, m, 0, T - .01, 0, null, .015); k.laje(g, circulo(.77, -1.74, -1.02), .012, preto, 0, T, 0, null, 0); cruz(k, g, k.plastico("#232327", .42), -1.74, T, -1.02, 1.18, .17);
+  const B = pro ? [[1.86, -1.3, .25], [1.54, -.84, .25], [1.24, -.36, .25], [1.24, -1.68, .17], [.92, -1.24, .17], [.62, -.8, .17]] : [[1.78, -1.56, .27], [1.5, -1.02, .27], [1.22, -.48, .27]], letra = pro ? "ABCXYZ" : "ABC"; B.forEach(([x, z, r], i) => { k.laje(g, circulo(r + .05, x, z), .012, preto, 0, T, 0, null, 0); if (pro) k.tubo(g, r, .16, k.plastico(botao, .28, .02), x, T, z, null, r, .06); else { const q = k.laje(g, redondo(r * 2, r * 1.8, .16), .17, k.plastico(botao, .28, .02), x, T, z, null, .06, 4); q.rotation.y = .3; } k.letreiro(g, letra[i], .15, "#e9e6de", pro && i < 3 ? x + .36 : x - .4, T + .008, z + (pro && i < 3 ? .1 : -.12), { peso: 800 }); });
+  [[-.42, "PAUSE"], [.02, "OPTION"]].forEach(([x, t]) => { const q = k.laje(g, redondo(.17, .56, .07), .09, cinza, x + .1, T, -.64, null, .03); q.rotation.y = -.5; k.letreiro(g, t, .085, "#e9e6de", x - .02, T + .008, -.24, { peso: 700, espaco: 0 }); });
+  if (pro) k.repetir(g, k.gCaixa(.56, .03, .13, .01), preto, [-1, 1].flatMap((l) => Array.from({ length: 6 }, (_, i) => [l * (1.86 + i * .05), T + .006, .16 + i * .3]))); else k.repetir(g, k.gCaixa(1.5, .07, .1, .03), m, Array.from({ length: 5 }, (_, i) => [0, T + .01, -2.06 + i * .19])); const fora = () => redondo(2.84, 2.02, .14, 0, .9);
+  k.laje(g, comFuros(fora(), redondo(2.68, 1.86, .1, 0, .9)), .05, m, 0, T - .01, 0, null, .015); const p = k.por(g, new PlaneGeometry(2.68, 1.86), k.estampa(teclado12("#202024"), .6), 0, T + .01, .9); p.rotation.x = -Math.PI / 2; p.castShadow = false; for (let i = 0; i < 12; i++) k.laje(g, redondo(.42, .17, .08, (i % 3 - 1) * .772, .16 + Math.floor(i / 3) * .437), .09, cinza, 0, T, 0, null, .03); k.tubo(g, .17, .5, k.plastico("#111113", .5), 0, .46, -2.3).rotation.x = -Math.PI / 2; k.encostar(g, 6.2, 4.8, 0, 0);
+}
