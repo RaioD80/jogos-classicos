@@ -3,7 +3,7 @@ import { Group, redondo, circulo, comFuros, curvas, rotulo } from "../pecas.js";
 import original from "./mega.js";
 
 const LARG = 8.5, PROF = 8.2, F = PROF / 2, ZC = -1.35;
-const onda = (e = 0) => curvas([-3.6, 3.68 - e], [-1.2, 3.68 - e, 1.2, 3.68 - e, 3.6, 3.68 - e], [3.86 - e, 3.68 - e, 3.86 - e, 3.4, 3.86 - e, 3.1], [3.86 - e, 1.4, 3.86 - e, .7, 3.4 - e, 0], [2.3, -1.9 + e, -2.3, -1.9 + e, -3.4 + e, 0], [-3.86 + e, .7, -3.86 + e, 1.4, -3.86 + e, 3.1], [-3.86 + e, 3.4, -3.86 + e, 3.68 - e, -3.6, 3.68 - e]);
+const onda = (e = 0) => curvas([-3.6 + e, 3.68 - e], [-1.2, 3.68 - e, 1.2, 3.68 - e, 3.6 - e, 3.68 - e], [3.86 - e, 3.68 - e, 3.86 - e, 3.4, 3.86 - e, 3.1], [3.86 - e, 1.4, 3.86 - e, .7, 3.4 - e, 0], [2.3, -1.9 + e, -2.3, -1.9 + e, -3.4 + e, 0], [-3.86 + e, .7, -3.86 + e, 1.4, -3.86 + e, 3.1], [-3.86 + e, 3.4, -3.86 + e, 3.68 - e, -3.6 + e, 3.68 - e]);
 
 /** Cartucho preto do Mega Drive. deitado: para o Nomad, em que ele entra por cima da tela. */
 export function cartucho({ caixa, laje, repetir, adesivo, plastico, gCaixa }, cart, x, z) {

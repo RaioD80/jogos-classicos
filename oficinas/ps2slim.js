@@ -35,7 +35,7 @@ function montar(kit) {
 
   // Leitor preso em uma chapa: o disco gira direto em cima dele
   const andar = camada(.5, 2, { nome: "Leitor de DVD" }), LX = XL + 1.25;
-  laje(andar, comFuros(redondo(5, 4.7, .3, XL, ZL), redondo(2.7, 1.9, .16, LX + .1, ZL)), .06, chapa, 0, 0, 0, null, .014); laje(andar, comFuros(redondo(5, 4.7, .3, XL, ZL), redondo(4.8, 4.5, .22, XL, ZL)), .16, chapa, 0, -.1, 0, null, .01); parafusos(andar, [[XL - 2.2, ZL - 2.05], [XL + 2.2, ZL - 2.05], [XL - 2.2, ZL + 2.05], [XL + 2.2, ZL + 2.05]], .06);
+  laje(andar, comFuros(redondo(5, 4.7, .3, XL, ZL), redondo(2.16, 1.9, .16, LX + .05, ZL)), .06, chapa, 0, 0, 0, null, .014); laje(andar, comFuros(redondo(5, 4.7, .3, XL, ZL), redondo(4.8, 4.5, .22, XL, ZL)), .16, chapa, 0, -.1, 0, null, .01); parafusos(andar, [[XL - 2.2, ZL - 2.05], [XL + 2.2, ZL - 2.05], [XL - 2.2, ZL + 2.05], [XL + 2.2, ZL + 2.05]], .06);
   tubo(andar, .42, .1, metal("#c9cdd3", .2), XL, .05, ZL); tubo(andar, .32, .14, plastico("#1b1b1f", .4), XL, .08, ZL); tubo(andar, .14, .16, metal("#eef0f3", .1), XL, .2, ZL); leitorOtico(andar, LX, -.22, ZL, 1.35, null, "lente");
   // Cabo chato da lente: quando solta, faz uma barriga e encosta no disco
   const fita = plastico("#e4dcc6", .4, .03), onda = (n, sobe) => { const cima = Array.from({ length: n + 1 }, (_, i) => [i / n * 1.5, .03 + Math.sin(i / n * Math.PI) ** 2 * sobe]); return [...cima, ...cima.map(([z, y]) => [z, y - .02]).reverse()]; };

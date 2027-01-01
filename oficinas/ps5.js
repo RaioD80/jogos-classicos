@@ -22,7 +22,7 @@ function montar(kit) {
   const base = camada(0, -2.9, { nome: "Tampa branca de baixo" }); casca(base, painel(), (x, z) => -gola(x, z), .17, branco, 0, 1.1, 0); [[-4, -3], [0, -3.2], [4, -3.1], [-4, 3], [0, 3.1], [4, 3]].forEach(([x, z]) => { caixa(base, .9, .3, .16, branco, x, 1.05 - gola(x, z), z, null, .03); caixa(base, .3, .16, .3, branco, x, 1.28 - gola(x, z), z + .1, null, .03); }); letreiro(base, "PS5", .7, "#c6c5cb", 3.2, 1.04, .4, { peso: 800, italico: true });
 
   // Dissipador: lâminas, tubos de cobre e a base que encosta no chip
-  const frio = camada(1.02, -1.3, { nome: "Dissipador" }), aluminio = metal("#ccd1d7", .3); laje(frio, comFuros(redondo(13, 8.3, .6), circulo(2.1, -4.7, 0)), .05, chapa, 0, 0, 0, null, .012); aletas(frio, 3.5, .74, 7.7, -.45, .05, 0, 24, aluminio); aletas(frio, 4.6, .74, 7.7, 4, .05, 0, 30, aluminio);
+  const frio = camada(1.02, -1.3, { nome: "Dissipador" }), aluminio = metal("#ccd1d7", .3); laje(frio, comFuros(redondo(13, 8.3, .6), circulo(1.7, -4.7, 0)), .05, chapa, 0, 0, 0, null, .012); aletas(frio, 3.5, .74, 7.7, -.45, .05, 0, 24, aluminio); aletas(frio, 4.6, .74, 7.7, 4, .05, 0, 30, aluminio);
   [-1.15, -.7, -.25, .2, .65].forEach((d, i) => tuboDeCalor(frio, [[-2, .74, d * 3], [-.6, .74, d * 2.2], [.7, .8, -.5 + d], [2.3, .8, -.5 + d], [3.6, .74, d * 2.4], [6, .74, d * 3]], .15)); caixa(frio, 2.5, .2, 2.5, cobre(), 1.5, .68, -.5, null, .05); parafusos(frio, [[-6, -3.6], [6, -3.6], [-6, 3.6], [6, 3.6], [-2.4, 3.7], [-2.4, -3.7]], .05);
 
   // Placa-mãe, virada para cima. O chip principal leva metal líquido no lugar da pasta.

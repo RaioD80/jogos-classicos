@@ -21,7 +21,7 @@ function montar(kit) {
 
   // Dissipador com canaletas finas em volta do chip, para segurar o metal líquido
   const frio = camada(.76, -1.3, { nome: "Dissipador" }), aluminio = metal("#ccd1d7", .3), A = "apu";
-  laje(frio, comFuros(redondo(13.2, 6.9, .6), circulo(2.05, -4.8, 0)), .05, chapa, 0, 0, 0, null, .012); aletas(frio, 3.4, .56, 6.3, -.6, .05, 0, 24, aluminio); aletas(frio, 4.8, .56, 6.3, 3.9, .05, 0, 33, aluminio);
+  laje(frio, comFuros(redondo(13.2, 6.9, .6), circulo(1.7, -4.8, 0)), .05, chapa, 0, 0, 0, null, .012); aletas(frio, 3.4, .56, 6.3, -.6, .05, 0, 24, aluminio); aletas(frio, 4.8, .56, 6.3, 3.9, .05, 0, 33, aluminio);
   [-1.2, -.8, -.4, 0, .4].forEach((d) => tuboDeCalor(frio, [[-2, .56, d * 2.4], [-.6, .56, d * 1.8], [.7, .62, -.2 + d], [2.3, .62, -.2 + d], [3.6, .56, d * 2], [6, .56, d * 2.4]], .14)); caixa(frio, 2.6, .16, 2.5, cobre(), 1.5, .5, -.6, null, .05); repetir(frio, gCaixa(2.3, .012, .03, .003), plastico("#6e3a1c", .6), Array.from({ length: 14 }, (_, i) => [1.5, .655, -1.62 + i * .157])); parafusos(frio, [[-6, -3], [6, -3], [-6, 3], [6, 3], [-2.5, 3.1], [-2.5, -3.1]], .05);
 
   const nivel = camada(1.46, .6, { nome: "Placa-mãe" }), p = placa(nivel, 9, 6.9, 2.1, 0, { semente: 7000, verde: "#1b2f3a", claro: "#2f5f72" }), S = "ssd";

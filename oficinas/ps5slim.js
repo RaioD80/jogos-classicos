@@ -37,7 +37,7 @@ function montar(kit) {
   casca(base, topo, (x, z) => -gola(x, z), .15, brilho, 0, .82, 0, null, t); casca(base, pe, (x, z) => -gola(x, z), .15, branco, 0, .82, 0, null, e); [[-4, -2.6], [2, -2.7], [5, -2.6], [-4, 2.5], [2, 2.6], [5, 2.5]].forEach(([x, z]) => caixa(base, .8, .26, .14, branco, x, .8 - gola(x, z), z, null, .03)); letreiro(base, "PS5", .6, "#c6c5cb", 3.4, .78, .3, { peso: 800, italico: true });
 
   const frio = camada(.78, -1.2, { nome: "Dissipador" }), aluminio = metal("#ccd1d7", .3);
-  laje(frio, comFuros(redondo(12, 6.9, .6), circulo(1.95, -4.4, 0)), .05, chapa, 0, 0, 0, null, .012); aletas(frio, 3.1, .56, 6.3, -.4, .05, 0, 22, aluminio); aletas(frio, 3.9, .56, 6.3, 3.7, .05, 0, 27, aluminio);
+  laje(frio, comFuros(redondo(12, 6.9, .6), circulo(1.5, -4.4, 0)), .05, chapa, 0, 0, 0, null, .012); aletas(frio, 3.1, .56, 6.3, -.4, .05, 0, 22, aluminio); aletas(frio, 3.9, .56, 6.3, 3.7, .05, 0, 27, aluminio);
   [-.95, -.55, -.15, .25].forEach((d, i) => tuboDeCalor(frio, [[-1.8, .56, d * 2.8], [-.5, .56, d * 2], [.7, .62, -.4 + d], [2.1, .62, -.4 + d], [3.2, .56, d * 2.3], [5.4, .56, d * 2.8]], .14)); caixa(frio, 2.2, .16, 2.2, cobre(), 1.4, .5, -.4, null, .05); parafusos(frio, [[-5.5, -3], [5.5, -3], [-5.5, 3], [5.5, 3], [-2.2, 3.1], [-2.2, -3.1]], .05);
 
   const nivel = camada(1.5, .6, { nome: "Placa-mãe" }), p = placa(nivel, 8.2, 6.8, 1.9, 0, { semente: 2023, verde: "#1a2e3c", claro: "#2d596f" }), A = "apu";

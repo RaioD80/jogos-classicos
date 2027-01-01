@@ -28,7 +28,7 @@ export function comBase(kit, oled = false) {
 
   // Ventoinha fininha, tubo de cobre e chapa
   const frio = camada(.16, -1, { nome: "Ventoinha e dissipador" }), V = "ventoinha";
-  laje(frio, comFuros(redondo(11, 6.2, .3), circulo(1.02, -1.1, -1.72), redondo(5.5, 3.5, .2, 2.8, 1.35)), .04, chapa, 0, 0, 0, null, .01); laje(frio, comFuros(circulo(1.16, -1.1, -1.72), circulo(1.04, -1.1, -1.72)), .24, fosco, 0, .02, 0, null, .02);
+  laje(frio, comFuros(redondo(11, 6.2, .3), circulo(1.02, -1.1, -1.72), redondo(5.3, 3.35, .2, 2.78, 1.35)), .04, chapa, 0, 0, 0, null, .01); laje(frio, comFuros(circulo(1.16, -1.1, -1.72), circulo(1.04, -1.1, -1.72)), .24, fosco, 0, .02, 0, null, .02);
   ventoinha(frio, .98, .24, -1.1, .01, -1.72, { peca: V, quadro: false, radial: true, cor: "#24252a", corPas: "#383a42" }); aletas(frio, 3.8, .24, .56, 1.7, .04, -2.7, 30, metal("#d7935f", .3), V, { base: .04, grosso: .03 }); tuboDeCalor(frio, [[-3.4, .17, .9], [-2.7, .17, .1], [-2.9, .17, -.9], [-1.9, .17, -.5], [-.2, .17, -.5], [.9, .17, -1.7], [2.6, .2, -2.3], [3.5, .2, -2.4]], .13, V); caixa(frio, 1.5, .1, 1.5, cobre(), -2.9, .06, .2, V, .03); parafusos(frio, [[-5.2, -2.8], [5.2, -2.8], [-5.2, 2.8], [5.2, 2.8], [-.4, 2.8]], .04);
 
   // Placa-mãe à esquerda, bateria e leitor de cartão à direita

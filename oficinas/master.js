@@ -43,7 +43,7 @@ function montar(kit) {
   // Botões de pausa e reset, que descem da tampa até a placa
   const Q = "pausa"; [[XP + .85, Q], [XP - .85, null]].forEach(([x, q]) => { caixa(nivel, .5, .3, .5, plastico("#2b2b31", .5), x, .07, -.62, q, .03); tubo(nivel, .16, .16, plastico("#e8e6df", .4), x, .36, -.62, q); });
 
-  const blind = camada(.54, 1.5, { nome: "Blindagem" }); blindagem(blind, 6.4, 3.4, .5, [redondo(4.8, 1.2, .1, 1.9, -.9)], [[-2.4, .5, 14, 3]]); blind.position.x = .3;
+  const blind = camada(.54, 1.5, { nome: "Blindagem" }); blindagem(blind, 6.4, 3.4, .5, [redondo(3.5, 1.2, .1, 1.3, -.9)], [[-2.4, .5, 14, 3]]); blind.position.x = .3;
 
   // Tampa: o lado esquerdo desce em rampa
   const tampa = camada(B + .02, 4.4, { nome: "Tampa" }), a = LARG / 2, s = new Shape(); [[-a, 0], [-a, .26], [-a + 1.3, T], [a - .05, T], [a, T - .05], [a, 0]].forEach((q) => s.lineTo(...q)); s.closePath(); frontal(tampa, s, PROF - .16, preto, 0, 0, -F + .08, null, .05, 3);
