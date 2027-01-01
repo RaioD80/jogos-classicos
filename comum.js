@@ -34,6 +34,7 @@ const CONSOLES_EXEMPLO = {
   telejogo: { nome: "Telejogo", cor: "#a83f12" },
   odyssey: { nome: "Odyssey", cor: "#1a6673" },
   intellivision: { nome: "Intellivision", cor: "#7d5f1f" },
+  coleco: { nome: "ColecoVision", cor: "#8f2f5a" },
 };
 
 const JOGOS_EXEMPLO = [
@@ -70,6 +71,7 @@ const JOGOS_EXEMPLO = [
   ["Pong", 1972, "telejogo", "Duas raquetes, uma bolinha e a família inteira na frente da TV."],
   ["Come-Come", 1981, "odyssey", "Os pontinhos fogem, e o último corre tanto quanto você."],
   ["Astrosmash", 1981, "intellivision", "Pedras caem do céu sem parar, e só o seu canhão pode acertar todas."],
+  ["Donkey Kong", 1982, "coleco", "Suba a obra pulando barris e chegue ao topo, onde está o gorila."],
 ].map(([nome, ano, console, descricao], i) => ({
   id: i + 1, nome, ano, descricao, imagem_url: null, consoles: CONSOLES_EXEMPLO[console],
 }));

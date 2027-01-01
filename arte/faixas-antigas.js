@@ -3,7 +3,7 @@ import * as O from "./objetos.js";
 import * as N from "./objetos-modernos.js";
 import * as R from "./objetos-antigos.js";
 import * as F from "./fundos.js";
-import { SETENTA, arcos, ceuDeMeteoros, labirintoDeFundo, partida } from "./cartoes-antigos.js";
+import { SETENTA, arcos, ceuDeMeteoros, labirintoDeFundo, noiteNaObra, partida } from "./cartoes-antigos.js";
 import { estrelas } from "./cartoes-portateis.js";
 import { A, CHAO, L, espalhar, espelhar, piso } from "./partes.js";
 
@@ -20,6 +20,13 @@ export const FAIXAS_ANTIGAS = {
     montar(k, objeto) {
       piso(k, objeto, R.PISOS.labirinto()); R.paredeAcesa(k, objeto(-19, 0, -3.4), [[-9, 2], [-9, 0], [-1.5, 0]], "#8a5af0", { h: 1.5, t: .6 }); R.paredeAcesa(k, objeto(-4, 0, -3.4), [[-6, 0], [5, 0], [5, 2]], "#8a5af0", { h: 1.5, t: .6 }); [-24, -20.5, -17, -13.5, -10, -6.5, -3, .5, 4, 7.5].forEach((x, i) => R.pontinho(k, objeto(x, .7, -.6), i % 4 === 1, .66));
       R.comilao(k, objeto(14, 0, -1.6, { giro: -.5, esc: .66 })); R.polvinho(k, objeto(19.6, 0, -2, { giro: -.5, esc: .64 })); R.polvinho(k, objeto(24.4, 0, -2.2, { giro: -.5, esc: .58 }), "#4fd97a");
+    },
+  },
+  "donkey-kong": {
+    fundo(g) { [0, L / 2].forEach((x) => { g.save(); g.translate(x, 0); noiteNaObra(g, L / 2, CHAO, .62); g.restore(); }); },
+    montar(k, objeto) {
+      piso(k, objeto, R.PISOS.obra()); [-24.6, -10.4, 3.8].forEach((x, i) => R.barrilDaObra(k, objeto(x, 0, -1.4, { giro: i % 2 ? -.3 : .3, esc: .52 }), true)); [-17.4, -3.2].forEach((x) => R.marreta(k, objeto(x, 0, -1.4, { giro: x < -10 ? .3 : -.3, esc: .34 })));
+      R.gorilaDaObra(k, objeto(19.2, 0, -2, { giro: .1, esc: .54 })); R.escada(k, objeto(13.4, 0, -2.6, { esc: .8 }), 7.6); R.gaiola(k, objeto(25.2, 0, -1, { esc: .84 })); R.barrilDaObra(k, objeto(14.4, 0, .6, { giro: .24, esc: .56 }), true);
     },
   },
   "astrosmash": {

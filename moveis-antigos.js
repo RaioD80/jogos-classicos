@@ -1,7 +1,7 @@
 // Móveis e enfeites dos quartos dos consoles mais antigos. Junta com os do moveis-novos.js: const k = antigos(kit).
 import { impressao, novos } from "./moveis-novos.js";
 import { Shape, circulo, comFuros, redondo, sorteio, textura } from "./pecas.js";
-import { CylinderGeometry, RepeatWrapping, ShapeGeometry, SphereGeometry, TorusGeometry } from "./lib/three.js";
+import { CatmullRomCurve3, CylinderGeometry, RepeatWrapping, ShapeGeometry, SphereGeometry, TorusGeometry, TubeGeometry, Vector3 } from "./lib/three.js";
 
 export function antigos(kit) {
   const k = novos(kit), { grupo, caixa, tubo, laje, por, repetir, cabo, torno, chapa, encostar, mapa, plastico, liso, metal, luz, gCaixa, gTubo } = k;
@@ -77,5 +77,33 @@ export function antigos(kit) {
 
   /** Pino de boliche em pé. */
   const pino = (pai, x, z, t = 1, tombado = 0) => { const g = grupo(pai, x, 0, z, 0, t); if (tombado) { g.position.y = 1.2 * t; g.rotation.set(0, tombado, Math.PI / 2); } torno(g, [[0, 0], [.8, 0], [.98, .5], [1.2, 1.9], [1.12, 2.9], [.66, 4.4], [.5, 5.1], [.56, 5.7], [.72, 6.3], [.66, 6.9], [.34, 7.3], [0, 7.4]], plastico("#f8f3e6", .16, .01)); [[4.66, .6], [5.06, .5]].forEach(([y, r]) => { const a = por(g, new TorusGeometry(r, .09, 8, 30), plastico("#d22a2a", .3), 0, y, 0); a.rotation.x = Math.PI / 2; }); if (!tombado) encostar(pai, 2.2 * t, 2.2 * t, x, z); return g; };
-  return { ...k, maquinaDeEscrever, lampadaDeBanqueiro, aquario, lombadas, globo, trofeu, flamula, alvoDeDardos, abajurDeVitral, pino };
+  /** Galho grosso de árvore, com a casca. */
+  const galho = (pai, pontos, r, { cor = "#6b4a30", escuro = "#3a2414" } = {}) => {
+    const map = textura(512, 512, (c, w, h) => { const a = sorteio(17); c.fillStyle = cor; c.fillRect(0, 0, w, h); for (let i = 0; i < 260; i++) { const x = a() * w, y = a() * h, l = 20 + a() * 90; c.strokeStyle = i % 3 ? escuro : "#8f6a48"; c.globalAlpha = .35 + a() * .4; c.lineWidth = 2 + a() * 5; c.beginPath(); c.moveTo(x, y); c.bezierCurveTo(x + l * .3, y - 6 + a() * 12, x + l * .6, y - 6 + a() * 12, x + l, y); c.stroke(); } c.globalAlpha = 1; });
+    map.wrapS = map.wrapT = RepeatWrapping; map.repeat.set(4, 2); return por(pai, new TubeGeometry(new CatmullRomCurve3(pontos.map((p) => new Vector3(...p))), 50, r, 14), mapa(map, .95), 0, 0, 0);
+  };
+
+  /** Lampião aceso, com vidro e alça de arame. */
+  const lampiao = (pai, x, z, { t = 1, cor = "#c8342a" } = {}) => {
+    const g = grupo(pai, x, 0, z, .3, t), m = plastico(cor, .26, .02), al = metal("#b9bdc2", .28); torno(g, [[0, 0], [2, 0], [2.15, .2], [2.15, 1.2], [1.7, 1.7], [.95, 1.9], [.95, 2.3], [1.45, 2.5], [1.3, 2.7], [0, 2.7]], m); const q = tubo(g, .34, .3, al, 1.5, 1.56, .6); q.rotation.z = -.5; const b = tubo(g, .2, .5, al, 1.2, 2.2, 0); b.rotation.z = -Math.PI / 2;
+    const ch = por(g, new SphereGeometry(.42, 18, 14), luz("#ffd27a", 3.4), 0, 3.7, 0); ch.scale.y = 1.9; ch.castShadow = false; const v = torno(g, [[1.05, 2.6], [1.62, 3.5], [1.68, 4.4], [1.15, 5.5], [.98, 5.9]], k.translucido("#ffe2a8", .26, .06)); v.castShadow = false;
+    torno(g, [[1.3, 5.8], [1.42, 6], [1, 6.5], [.62, 6.8], [.62, 7.3], [.3, 7.5], [0, 7.5]], m); [-1, 1].forEach((l) => cabo(g, [[l * 1.9, 1.5, 0], [l * 2.1, 3, 0], [l * 2.1, 5, 0], [l * 1.3, 6.1, 0]], .13, al)); cabo(g, [[-1.9, 5.6, 0], [-2, 7.6, 0], [-1, 9, 0], [1, 9, 0], [2, 7.6, 0], [1.9, 5.6, 0]], .09, al); encostar(pai, 4.6 * t, 4.6 * t, x, z); return g;
+  };
+
+  /** Pote de vidro com vagalumes acesos dentro. */
+  const poteDeVagalumes = (pai, x, z, t = 1) => {
+    const g = grupo(pai, x, 0, z, .4, t), a = sorteio(23); cabo(g, [[-.8, .2, .1], [-.3, 1.8, .2], [.5, 3.9, -.1]], .1, plastico("#6a4424", .85, .2)); k.folhagem(g, [[-.5, 2.6, .2, 1.2, 4], [.4, 4, 0, 1.4, 4]], ["#3f8a34", "#6ab84a"], { tam: .5, semente: 3, abre: .5 });
+    repetir(g, new SphereGeometry(.13, 12, 10), luz("#d8ff4a", 2.2), Array.from({ length: 13 }, (_, i) => { const e = i * 2.4, r = .55 + a() * .85; return [Math.cos(e) * r, .7 + i * .3, Math.sin(e) * r]; })).castShadow = false;
+    const v = torno(g, [[0, .04], [1.7, .04], [1.9, .3], [1.9, 4.3], [1.55, 4.9], [1.55, 5.2]], k.translucido("#d4f2ff", .2, .05)); v.castShadow = false; tubo(g, 1.68, .72, metal("#c9a24a", .3), 0, 5.1, 0, null, 1.68, .06); repetir(g, gTubo(.12, .02), liso("#1a1208", .9), [[0, 5.83, 0], ...Array.from({ length: 6 }, (_, i) => [Math.cos(i * 1.05) * .9, 5.83, Math.sin(i * 1.05) * .9])]); encostar(pai, 4 * t, 4 * t, x, z); return g;
+  };
+
+  /** Rádio de mão, em pé, com a antena esticada. */
+  const walkieTalkie = (pai, x, z, giro, cor = "#2a2f3a") => {
+    const g = grupo(pai, x, 0, z, giro), al = metal("#d3d7dc", .25); caixa(g, 2.4, 5, 1.3, plastico(cor, .44), 0, 0, 0, null, .2); caixa(g, 2, 2.1, .06, plastico("#14161b", .6), 0, 2.5, .64, null, .03); repetir(g, gCaixa(1.6, .09, .05, .02), liso("#4a5060", .7), Array.from({ length: 8 }, (_, i) => [0, 2.74 + i * .22, .69])); caixa(g, 1.9, .56, .05, al, 0, 1.6, .65, null, .02); k.letreiro(g, "ESCOTEIRO", .22, "#1b1d24", 0, 1.88, .682, { de: "frente", peso: 800 });
+    caixa(g, .2, 1.2, .7, plastico("#e0492a", .4), -1.26, 2.6, 0, null, .06); tubo(g, .3, .4, plastico("#14161b", .5), .7, 5, 0); tubo(g, .14, .5, plastico("#14161b", .5), -.7, 4.95, 0); tubo(g, .08, 3.4, al, -.7, 5.3, 0); tubo(g, .055, 2.8, al, -.7, 8.6, 0); por(g, new SphereGeometry(.13, 12, 10), al, -.7, 11.4, 0); const p = caixa(g, .5, .5, .06, luz("#ff4a2a", 1.4), .5, .66, .64, null, .1); p.castShadow = false; encostar(pai, 2.8, 1.7, x, z, giro); return g;
+  };
+
+  /** Estilingue de galho, deitado. */
+  const estilingue = (pai, x, z, giro) => { const g = grupo(pai, x, 0, z, giro), pau = plastico("#9a6a3c", .8, .3), elas = plastico("#c8402a", .5); cabo(g, [[0, .36, 3], [.05, .38, 1.4], [0, .38, 0]], .36, pau); [-1, 1].forEach((l) => { cabo(g, [[0, .38, .4], [l * .8, .38, -.5], [l * 1.35, .36, -1.4], [l * 1.4, .36, -2.6]], .27, pau); cabo(g, [[l * 1.4, .6, -2.3], [l * 1.9, .2, -.6], [l * 1.2, .12, 1], [l * .5 + .6, .14, 2]], .08, elas); [0, .14].forEach((a) => { const o = por(g, new TorusGeometry(.3, .05, 8, 20), elas, l * 1.4, .36, -2.3 + a); o.castShadow = true; }); }); laje(g, redondo(1.3, .8, .3, .6, 2.1), .1, plastico("#5a3018", .85, .3), 0, .1, 0, null, .02); return g; };
+  return { ...k, maquinaDeEscrever, lampadaDeBanqueiro, aquario, lombadas, globo, trofeu, flamula, alvoDeDardos, abajurDeVitral, pino, galho, lampiao, poteDeVagalumes, walkieTalkie, estilingue };
 }

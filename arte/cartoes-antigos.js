@@ -11,6 +11,12 @@ const chao = (k, objeto, piso) => O.terreno(k, objeto(0, 0, 0, { traco: 0 }), pi
 const degrade = (c, w, h, cores, y0 = 0, y1 = h) => { const d = c.createLinearGradient(0, y0, 0, y1); cores.forEach(([p, q]) => d.addColorStop(p, q)); c.fillStyle = d; c.fillRect(0, y0, w, y1 - y0); };
 const faixaDeCima = (c, w, texto, fundo, tinta = "#ffffff", larg = w - 120) => { c.fillStyle = fundo; c.fillRect(0, 0, w, 118); c.fillStyle = tinta; c.font = "900 66px Gabarito"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(texto, w / 2, 62, larg); };
 
+/** Noite na obra: céu roxo, lua e esqueletos de prédios. w repete a cada volta. e: o tamanho. */
+export const noiteNaObra = (g, w, base, e = 1) => {
+  degrade(g, w, base, [[0, "#16123a"], [.55, "#43206e"], [1, "#a83a74"]], 0, base); estrelas(g, w, base * .6, 46, 12, "#ffffff"); const torre = (x, l, alt, c, n) => { g.strokeStyle = c; g.lineWidth = 3.2 * e; const q = alt / n; g.strokeRect(x, base - alt, l, alt + 6); for (let i = 0; i < n; i++) { const y = base - alt + i * q; g.beginPath(); g.moveTo(x, y); g.lineTo(x + l, y); g.moveTo(x, y); g.lineTo(x + l, y + q); g.moveTo(x + l, y); g.lineTo(x, y + q); g.stroke(); } };
+  [[.06, 40, 96, 4], [.3, 54, 64, 3], [.55, 36, 118, 5], [.78, 50, 82, 4]].forEach(([x, l, a, n]) => torre(x * w, l * e, a * e, "#6a2c7a", n)); [[.18, 32, 52, 3], [.44, 30, 40, 2], [.68, 34, 58, 3], [.93, 18, 44, 2]].forEach(([x, l, a, n]) => torre(x * w, l * e, a * e, "#2e1650", n)); g.fillStyle = "#ffd06a"; [[.1, 30], [.34, 48], [.6, 92], [.82, 60], [.22, 20], [.71, 34]].forEach(([x, y]) => { g.beginPath(); g.arc(x * w, base - y * e, 2.6 * e, 0, 7); g.fill(); });
+};
+
 /** Arcos grossos dos papéis de parede dos anos 70. x e y: o centro. r: o raio de fora. */
 export function arcos(g, x, y, r, passo, cores) { cores.forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, Math.max(1, r - i * passo), 0, 7); g.fill(); }); }
 export const SETENTA = ["#7a2f12", "#c8481a", "#f0932b", "#ffc94a", "#f6e3b8"];
@@ -62,6 +68,23 @@ export const ANTIGOS = {
         degrade(c, w, h, [[0, "#23106a"], [.55, "#6a35d8"], [1, "#ff8ac0"]]); radial(c, w, h, w * .5, h * .56, 620, "#ffe08acc"); c.strokeStyle = "#b08cff"; c.lineWidth = 26; c.lineJoin = "round"; [[[60, 560], [300, 560], [300, 760], [60, 760]], [[w - 60, 620], [w - 260, 620], [w - 260, 900], [w - 60, 900]], [[60, 1010], [210, 1010], [210, 1330]]].forEach((p) => { c.beginPath(); p.forEach(([x, y], i) => c[i ? "lineTo" : "moveTo"](x, y)); c.stroke(); });
         const b = retrato(w, h, 15.5, (k, g, objeto) => { R.comilao(k, objeto(0, 0, 0, { giro: -.1 })); R.polvinho(k, objeto(5.6, 2.4, -4, { giro: -.3, esc: .8 })); R.polvinho(k, objeto(-5.7, 3, -4, { giro: .3, esc: .8 }), "#4fd97a"); R.pontinho(k, objeto(4.9, .6, 3, { giro: -.3 }), true, 1.1); R.pontinho(k, objeto(-4.9, .7, 3, { giro: .3 }), true, 1.1); }, { olho: [0, 7, 25], alvo: [0, 3.9, 0] }); colar(c, b, w * .5 - 480, 470, 960, undefined, { cor: "#1b1030", traco: 9 });
         titulo(c, [["COME-"], ["COME"]], { x: 60, y: 150, larg: w - 120, fonte: "400 {}px 'Luckiest Guy'", tintas: ["#fff3a0", "#ffd23f", "#ff9a2a", "#f0562a"], contorno: "#1b1030", traco: .2, sombra: .07 }); faixaDeCima(c, w, "ODYSSEY", "#1b1030", "#ffd23f");
+      },
+    },
+  },
+  "donkey-kong": {
+    luz: { ...DIA, sol: ["#fff0dc", 3.1, [-15, 24, 16]], contra: ["#8ab0ff", 2.4, [14, 12, -18]] },
+    fundo(g, w, h) { noiteNaObra(g, w, 200); g.fillStyle = "#3a0c1e"; g.fillRect(0, 196, w, 30); },
+    montar(k, objeto, { console: con, controle: ctl, caixa }) {
+      chao(k, objeto, R.PISOS.obra()); caixa(-7.7, -3.4, .4); con(5.2, .5, -.34, .87); ctl(-4.3, 7.9, .12, 1.24); R.gorilaDaObra(k, objeto(8.3, 0, -7.6, { giro: -.16, esc: .9 })); const v = objeto(5.2, 13.2, -9.4); v.rotation.z = -.07; R.viga(k, v, 21, { h: 1.8, esp: 1.2 });
+      R.escada(k, objeto(.6, 0, -9.2), 13.4); R.barrilDaObra(k, objeto(3.6, 15.1, -9.4, { giro: .24, esc: .86 }), true); R.barrilDaObra(k, objeto(12.4, 0, 4.9, { giro: -.3, esc: .9 }), true); R.marreta(k, objeto(-12.3, 0, 4.4, { giro: .42, esc: .62 }));
+    },
+    console: "coleco", controle: "coleco", fio: [[0, .34, -2.6], [-6, 1.1, -1.2]], mola: [.3, 17],
+    caixa: {
+      cor: "#1f4fa8", lombada: lombada("#16123a", "DONKEY KONG", "#ffd23f", "400 {}px 'Bowlby One'", 84),
+      pintar(c, w, h) {
+        noiteNaObra(c, w, h * .9, w / 288); degrade(c, w, h, [[0, "#a8305c"], [1, "#3a0c2a"]], h * .86, h); radial(c, w, h, w * .5, h * .52, 620, "#ff6a9acc");
+        const b = retrato(w, h, 19, (k, g, objeto) => { const e = (x, y, z, giro, comp) => { const v = objeto(x, y, z); v.rotation.z = giro; R.viga(k, v, comp, { h: 1.9, esp: 1.6 }); }; e(0, 3.4, 0, .05, 21); e(0, -1.6, 2, -.05, 21); R.gorilaDaObra(k, objeto(-2.2, 5.1, -.4, { giro: .14, esc: .92 })); R.barrilDaObra(k, objeto(6.6, 5.7, .6, { giro: -.2, esc: .86 }), true); R.barrilDaObra(k, objeto(-5.4, .7, 2.4, { giro: .2, esc: .74 }), true); R.escada(k, objeto(4.8, 0, 1.4), 3.7); R.marreta(k, objeto(.4, .4, 2.8, { giro: -.3, esc: .42 })); }, { olho: [0, 7.4, 30], alvo: [0, 6.2, 0] }); colar(c, b, w * .5 - 500, 420, 1000, undefined, { cor: "#16123a", traco: 9 });
+        titulo(c, [["DONKEY"], ["KONG"]], { x: 60, y: 150, larg: w - 120, fonte: "400 {}px 'Bowlby One'", tintas: ["#fff6b8", "#ffd23f", "#ff9a2a", "#e8304a"], contorno: "#16123a", traco: .18, sombra: .07 }); faixaDeCima(c, w, "COLECOVISION", "#16123a", "#ffd23f");
       },
     },
   },

@@ -63,7 +63,8 @@ insert into public.consoles (nome, ano, cor) values
   ('PS Vita', 2011, '#2456c8'),
   ('Telejogo', 1977, '#a83f12'),
   ('Odyssey', 1978, '#1a6673'),
-  ('Intellivision', 1980, '#7d5f1f');
+  ('Intellivision', 1980, '#7d5f1f'),
+  ('ColecoVision', 1982, '#8f2f5a');
 
 insert into public.jogos (nome, ano, descricao, console_id)
 select v.nome, v.ano, v.descricao, c.id
@@ -100,6 +101,7 @@ from (values
   ('Persona 4 Golden', 2012, 'Uma TV que acende sozinha à meia-noite e um mistério para resolver com os amigos.', 'PS Vita'),
   ('Pong', 1972, 'Duas raquetes, uma bolinha e a família inteira na frente da TV.', 'Telejogo'),
   ('Come-Come', 1981, 'Os pontinhos fogem, e o último corre tanto quanto você.', 'Odyssey'),
-  ('Astrosmash', 1981, 'Pedras caem do céu sem parar, e só o seu canhão pode acertar todas.', 'Intellivision')
+  ('Astrosmash', 1981, 'Pedras caem do céu sem parar, e só o seu canhão pode acertar todas.', 'Intellivision'),
+  ('Donkey Kong', 1982, 'Suba a obra pulando barris e chegue ao topo, onde está o gorila.', 'ColecoVision')
 ) as v (nome, ano, descricao, console)
 join public.consoles c on c.nome = v.console;

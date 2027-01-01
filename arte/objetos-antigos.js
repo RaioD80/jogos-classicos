@@ -65,7 +65,40 @@ export function bombaGiratoria(k, g, r = 1.5) { const branco = cor("#f6f4ff", .2
 /** Tiro de luz, subindo. */
 export const tiro = (k, g, h = 3, c = "#ffe14a") => { k.caixa(g, .52, h, .52, brilho(c, .9, .3), 0, 0, 0, null, .2); };
 
+// ---------- Donkey Kong ----------
+
+/** Viga de aço com treliça. comp: o comprimento. A base fica em y = 0. */
+export function viga(k, g, comp = 14, { h = 1.7, c = "#e8386a", esp = .9 } = {}) {
+  const m = cor(c, .4), claro = cor("#ff8aa8", .36), n = Math.max(2, Math.round(comp / 1.6)), p = comp / n, a = .36, b = h - .36, f = .2, furos = []; for (let i = 0; i < n; i++) { const x = -comp / 2 + i * p; furos.push(poligono([x + f, a], [x + p - f, a], [x + p / 2, b - .1])); if (i) furos.push(poligono([x - p / 2 + f, b], [x + p / 2 - f, b], [x, a + .1])); }
+  chapa(k, g, comFuros(poligono([-comp / 2, .1], [comp / 2, .1], [comp / 2, h - .1], [-comp / 2, h - .1]), ...furos), esp * .34, m, 0, 0, 0, .04); k.caixa(g, comp, .26, esp, m, 0, 0, 0, null, .05); k.caixa(g, comp, .26, esp, claro, 0, h - .26, 0, null, .05);
+}
+/** Escada de obra, em pé. */
+export const escada = (k, g, h = 8, c = "#4fd8ee") => { const m = cor(c, .34); [-.95, .95].forEach((x) => k.caixa(g, .32, h, .32, m, x, 0, 0, null, .08)); for (let y = .6; y < h - .2; y += 1.05) k.caixa(g, 1.9, .24, .24, cor("#b4f2fa", .3), 0, y, 0, null, .06); };
+/** Barril de tábuas com cintas azuis. rola: deitado, com a tampa para a frente. */
+export function barrilDaObra(k, g, rola = false) {
+  const t = textura(512, 128, (c) => { for (let i = 0; i < 16; i++) { c.fillStyle = i % 2 ? "#e0913e" : "#cf7f30"; c.fillRect(i * 32, 0, 32, 128); c.fillStyle = "#8a4a18"; c.fillRect(i * 32 + 29, 0, 3, 128); } }), e = cor("#3f8ae8", .3), q = grupo(g); k.por(q, torno([[0, 0], [1.25, 0], [1.55, .9], [1.66, 1.85], [1.55, 2.8], [1.25, 3.7], [0, 3.7]], 36), pintura(t, .6), 0, 0, 0); [[.42, 1.48], [1.3, 1.7], [2.14, 1.7], [3.02, 1.5]].forEach(([y, r]) => k.tubo(q, r, .28, e, 0, y, 0, null, r, .06));
+  const tampa = k.por(q, new T.CircleGeometry(1.2, 40), pintura(textura(256, 256, (c) => { liso(c, 256, 256, "#f0b060"); c.fillStyle = "#b56c26"; [50, 102, 154, 206].forEach((x) => c.fillRect(x, 0, 5, 256)); c.strokeStyle = "#8a4a18"; c.lineWidth = 26; c.beginPath(); c.moveTo(60, 60); c.lineTo(196, 196); c.moveTo(196, 60); c.lineTo(60, 196); c.stroke(); }), .6), 0, 3.72, 0); tampa.rotation.x = -Math.PI / 2; if (rola) { q.rotation.x = Math.PI / 2; q.position.set(0, 1.7, -1.85); } return q;
+}
+/** Gorila cinza da obra, com os braços para o alto. */
+export function gorilaDaObra(k, g) {
+  const pelo = cor("#66729a", .6), claro = cor("#b9c3de", .5), preto = cor("#1c2036", .3), branco = cor("#ffffff", .2), b = (m, r, x, y, z, sx = 1, sy = 1, sz = 1) => { const e = k.por(g, esfera(r, 30), m, x, y, z); e.scale.set(sx, sy, sz); return e; }; b(pelo, 3.1, 0, 3.9, 0, 1.14, 1.06, .88); b(claro, 2.2, 0, 3.3, 1.3, 1, .98, .74);
+  [-1, 1].forEach((l) => {
+    b(pelo, 1.6, l * 2.1, 1.3, .6, 1.08, .82, 1.24); b(claro, 1, l * 2.5, .55, 2.1, 1.05, .56, 1.3); b(claro, 1.5, l * 1.25, 5.6, 1.5, 1, .72, .62); b(pelo, 1.6, l * 3, 6.2, 0); k.por(g, new T.TubeGeometry(new T.CatmullRomCurve3([[l * 2.9, 6.2, 0], [l * 4.7, 6.9, .3], [l * 5, 8.7, .6], [l * 4.4, 10.2, .8]].map((q) => new T.Vector3(...q))), 30, 1.08, 18), pelo, 0, 0, 0); b(claro, 1.36, l * 4.3, 10.9, .9, 1, 1, .94); [0, 1, 2].forEach((i) => b(pelo, .42, l * 4.3 - .8 + i * .8, 11.1, 2, 1, 1.3, .7));
+    b(pelo, .6, l * 2.05, 8.4, .2); b(claro, .34, l * 2.15, 8.4, .56); b(claro, .92, l * .74, 8.95, 1.5, 1, 1, .6); b(branco, .5, l * .7, 8.95, 2, 1, 1.1, .5); b(preto, .25, l * .6, 8.9, 2.26, 1, 1.1, .5); const s = k.caixa(g, 1.15, .32, .4, preto, l * .78, 9.5, 2.04, null, .14); s.rotation.z = l * .3;
+  });
+  b(pelo, 2, 0, 8.5, .3, 1.02, 1, .94); b(pelo, .9, 0, 10.2, 0, .9, .8, .9); b(claro, 1.5, 0, 7.55, 1.5, 1.1, .8, .84); b(preto, .9, 0, 7.3, 2.4, 1, .48, .5); k.caixa(g, 1.1, .24, .3, branco, 0, 7.42, 2.68, null, .06); [-.28, .28].forEach((x) => b(preto, .15, x, 8.2, 2.62, 1, .8, .5));
+}
+/** Marreta amarela em pé, apoiada na cabeça. */
+export const marreta = (k, g) => { const m = cor("#ffc928", .28), e = cor("#fff0a8", .24); k.caixa(g, 4, 2.3, 2.3, m, 0, 0, 0, null, .2); [-1.9, 1.9].forEach((x) => k.caixa(g, .5, 2.6, 2.6, e, x, -.0, 0, null, .16)); k.tubo(g, .42, 5.2, cor("#b0642a", .6), 0, 2.2, 0, null, .48, .08); k.tubo(g, .56, .9, cor("#e8386a", .5), 0, 6.5, 0, null, .56, .14); };
+/** Papagaio no poleiro, dentro de uma gaiola dourada. */
+export function gaiola(k, g) {
+  const ouro = cor("#ffcf4a", .24, { metalness: .5 }), verde = cor("#35c04a", .5), b = (m, r, x, y, z, sx = 1, sy = 1, sz = 1) => { const e = k.por(g, esfera(r, 24), m, x, y, z); e.scale.set(sx, sy, sz); }; k.tubo(g, 2.1, .4, ouro, 0, 0, 0, null, 2.2, .1); [1.9, 3.8].forEach((y) => { const a = k.por(g, new T.TorusGeometry(2, .1, 10, 44), ouro, 0, y, 0); a.rotation.x = Math.PI / 2; });
+  for (let i = 0; i < 14; i++) { const a = i / 14 * TAU, x = Math.cos(a), z = Math.sin(a); k.por(g, new T.TubeGeometry(new T.CatmullRomCurve3([[2 * x, .3, 2 * z], [2 * x, 3.8, 2 * z], [1.5 * x, 5.2, 1.5 * z], [0, 5.9, 0]].map((q) => new T.Vector3(...q))), 18, .075, 8), ouro, 0, 0, 0); } const argola = k.por(g, new T.TorusGeometry(.42, .11, 10, 26), ouro, 0, 6.3, 0); argola.castShadow = true;
+  k.tubo(g, .12, 3.6, ouro, -1.8, 1.5, 0).rotation.z = -Math.PI / 2; b(verde, 1, 0, 2.6, 0, .86, 1.16, .8); b(cor("#ff4a3a", .5), .74, .1, 3.9, .1); b(cor("#ffffff", .3), .3, .36, 4, .58, 1, 1, .5); b(cor("#1c2036", .3), .14, .42, 4, .74); b(cor("#ffcf3a", .4), .36, .78, 3.76, .3, 1.1, .8, .7); b(cor("#2f6ae8", .5), .7, -.5, 2.4, .5, .5, 1.1, .6); const c = k.caixa(g, .6, 1.7, .3, cor("#2f6ae8", .5), -.5, .6, -.2, null, .12); c.rotation.z = -.3;
+}
+
 export const PISOS = {
+  obra: () => ({ tampo: { map: textura(1024, 536, (c) => { liso(c, 1024, 536, "#d8305e"); for (let i = 0; i < 6; i++) { c.fillStyle = i % 2 ? "#e23c6a" : "#cb2a56"; c.fillRect(0, i * 90, 1024, 84); c.fillStyle = "#8a1636"; c.fillRect(0, i * 90 + 84, 1024, 6); for (let j = 0; j < 17; j++) { c.fillStyle = "#8a1636"; c.beginPath(); c.arc(j * 62 + 24, i * 90 + 20, 7, 0, 7); c.fill(); c.fillStyle = "#ff9ab4"; c.beginPath(); c.arc(j * 62 + 22, i * 90 + 17, 5, 0, 7); c.fill(); } } }), w: 40, h: 21 }, frente: { map: textura(256, 256, (c) => { liso(c, 256, 256, "#1a0a22"); c.fillStyle = "#ff8aa8"; c.fillRect(0, 0, 256, 26); c.strokeStyle = "#e8386a"; c.lineWidth = 26; c.beginPath(); c.moveTo(-8, 190); c.lineTo(128, 26); c.lineTo(264, 190); c.stroke(); c.fillStyle = "#e8386a"; c.fillRect(0, 168, 256, 34); c.fillStyle = "#8a1636"; c.fillRect(0, 202, 256, 54); }), w: 5, h: 5 } }),
   cratera: () => ({ tampo: { map: textura(1024, 536, (c) => {
     liso(c, 1024, 536, "#b8743c"); for (let i = 0; i < 420; i++) { c.fillStyle = i % 2 ? "#a5642f" : "#c98850"; c.beginPath(); c.ellipse(acaso(i) * 1024, acaso(i + 500) * 536, 3 + acaso(i + 900) * 9, 2 + acaso(i + 900) * 5, 0, 0, TAU); c.fill(); }
     [[130, 400, 74], [420, 486, 50], [640, 150, 60], [820, 430, 84], [330, 120, 46], [960, 200, 50], [560, 330, 40]].forEach(([x, y, r]) => { c.fillStyle = "#dba068"; c.beginPath(); c.ellipse(x, y, r * 1.16, r * .74, 0, 0, TAU); c.fill(); c.fillStyle = "#74401c"; c.beginPath(); c.ellipse(x, y, r, r * .6, 0, 0, TAU); c.fill(); c.fillStyle = "#97592a"; c.beginPath(); c.ellipse(x + r * .1, y + r * .13, r * .82, r * .44, 0, 0, TAU); c.fill(); });
