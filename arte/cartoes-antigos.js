@@ -56,6 +56,23 @@ export const espacoDeLinhas = (g, w, h, passo, n = 9, semente = 4, e = 1) => {
 };
 
 export const ANTIGOS = {
+  centipede: {
+    luz: { ...DIA, sol: ["#fff2dc", 3, [-15, 24, 16]], contra: ["#ff7ad0", 2, [14, 12, -18]] },
+    fundo(g, w, h) { R.jardimNoturno(g, w, 192); [["#fff0b822", 40], ["#fff0b844", 31], ["#fff3c8", 23]].forEach(([c, r]) => { g.fillStyle = c; g.beginPath(); g.arc(232, 42, r, 0, 7); g.fill(); }); g.fillStyle = "#f0dc9c"; [[225, 36, 5], [240, 48, 3.6], [236, 31, 2.6]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }); g.fillStyle = "#2c7a4a"; g.fillRect(0, 186, w, 40); },
+    montar(k, objeto, { console: con, controle: ctl, caixa }) {
+      chao(k, objeto, R.PISOS.canteiro()); caixa(-7.7, -3.4, .4); con(4.9, .2, -.34, .92); ctl(-4.4, 8, .3, 1.16); const cogu = (x, y, z, esc, c) => O.cogumelo(k, objeto(x, y, z, { esc }), c);
+      cogu(10.4, 0, -7.4, 2.5, "#ff4a5e"); cogu(3, 0, -8.6, 2.9, "#ff8a2a"); cogu(-12.3, 0, 3.4, 1.16, "#ff4a5e"); cogu(-13.2, 0, 7.6, .62, "#ff8a2a"); R.centopeia(k, objeto(0, 0, 0), [[-.6, 12, -4.2], [2.1, 11.2, -5], [4.5, 10.9, -5.4], [6.9, 10.3, -5.4], [9.2, 9.9, -5.2], [11.4, 10.6, -5.2], [13, 12, -5.6]], { r: 1.36, vira: -.1 }); R.aranha(k, objeto(11, 0, 8.4, { giro: -.3 }), "#b04aff", 1.16);
+    },
+    console: "atari5200", controle: "atari5200", fio: [[0, .6, -2.5], [-3.6, .76, 5.9]],
+    caixa: {
+      cor: "#c9ccd1", lombada: lombada("#5b2392", "CENTIPEDE", "#ffe27a", "900 {}px 'Bowlby One'", 84),
+      pintar(c, w, h) {
+        c.save(); c.scale(3.5, 3.5); R.jardimNoturno(c, w / 3.5, 318, 1.5); c.restore(); degrade(c, w, h, [[0, "#2c7a4a"], [1, "#123f2a"]], 1108, h);
+        const b = retrato(w, h, 18, (k, g, objeto) => { R.centopeia(k, objeto(0, 0, 0), [[-3.5, -1.8, 2.4], [-5.6, .2, 1.2], [-4.2, 2.6, .2], [-1.3, 2.9, 0], [1.5, 2.7, 0], [4.3, 2.9, 0], [6.3, 4.8, -.6], [4.9, 7, -1.2], [2.1, 7.4, -1.4]], { r: 1.72, vira: .2 }); O.cogumelo(k, objeto(5.6, -5.6, 1, { esc: 1.7 }), "#ff4a5e"); O.cogumelo(k, objeto(-6.4, -6.6, 1.6, { esc: 1.1 }), "#ff8a2a"); O.cogumelo(k, objeto(3.4, -1.6, -1, { esc: .8 }), "#ff4a5e"); const q = objeto(-.4, -7.2, 3, { giro: .1 }); R.atirador(k, q, 1.06); [[-1.2], [1.1]].forEach(([y], i) => k.tubo(objeto(-.4, y - i * .3, 3, { traco: 0 }), .17, 1, P.brilho("#fff6c0", 1, .3), 0, 0, 0)); }, { olho: [0, 3, 30], alvo: [0, -2.1, 0] }); colar(c, b, w * .5 - 520, 330, 1040, undefined, { cor: "#1b0c3c", traco: 9 });
+        titulo(c, [["CENTIPEDE", 1]], { x: 56, y: 170, larg: w - 112, fonte: "900 {}px 'Bowlby One'", tintas: ["#fffbe0", "#ffe27a", "#ffb02a", "#ff7a2a"], contorno: "#1b0c3c", traco: .2, sombra: .06 }); faixaDeCima(c, w, "ATARI 5200", "#1d1d22", "#d9dce0");
+      },
+    },
+  },
   "mine-storm": {
     luz: { ...DIA, sol: ["#eaf2ff", 3, [-15, 24, 16]], contra: ["#5aa8ff", 2, [14, 12, -18]] },
     fundo(g, w, h) { espacoDeLinhas(g, w, 190, 24, 7, 9); g.fillStyle = "#0a1a52"; g.fillRect(0, 184, w, 40); },

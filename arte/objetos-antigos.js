@@ -145,7 +145,39 @@ export function minaDeLuz(k, g, tipo = 0, r = 2.2, luz = "#4aa8ff") { aramado(k,
 /** A nave do jogo: uma seta de luz, com a chama atrás. */
 export function naveDeLuz(k, g, t = 1, luz = "#ffcf3a") { aramado(k, g, [[0, 3 * t], [1.9 * t, -2.4 * t], [0, -1.1 * t], [-1.9 * t, -2.4 * t]], { luz, fundo: .9 * t, r: .14 * t }); const m = brilho("#ff8a3a", .9, .3); risco(k, g, [-.8 * t, -1.9 * t, 0], [0, -3.7 * t, 0], .11 * t, m); risco(k, g, [.8 * t, -1.9 * t, 0], [0, -3.7 * t, 0], .11 * t, m); }
 
+// ---------- Centipede ----------
+
+/** Centopeia: gomos redondos com perninhas. pontos: o centro de cada gomo, com a cabeça primeiro. vira: o giro da cabeça. */
+export function centopeia(k, g, pontos, { r = 1.6, cores = ["#62d84a", "#35ac3c"], pe = "#ff7a2a", vira = 0 } = {}) {
+  const corpo = cores.map((c) => cor(c, .26)), perna = cor(pe, .3), branco = cor("#ffffff", .18), preto = cor("#15121f", .22), verm = cor("#ff3d5a", .25);
+  [...pontos].reverse().forEach(([x, y, z], j) => {
+    const i = pontos.length - 1 - j, q = grupo(g, x, y, z, i ? 0 : vira), R1 = i ? r * (1 - Math.max(0, i - pontos.length + 3) * .12) : r * 1.2; k.por(q, esfera(R1, 36), corpo[i % 2], 0, 0, 0); if (i) { const b = k.por(q, esfera(R1 * .3, 16), cor("#ffe27a", .3), 0, R1 * .34, R1 * .86); b.scale.z = .4; }
+    (i ? [-.5, .5] : []).forEach((a) => { k.cabo(q, [[a * R1, -R1 * .7, R1 * .5], [a * R1 * 1.1, -R1 * 1.14, R1 * .9], [a * R1 * 1.2, -R1 * 1.5, R1 * .82]], R1 * .1, perna); const p = k.por(q, esfera(R1 * .24, 16), perna, a * R1 * 1.2, -R1 * 1.52, R1 * .94); p.scale.set(1, .7, 1.4); });
+    if (i) return; [-.42, .42].forEach((a) => { const o = k.por(q, esfera(R1 * .36, 22), branco, a * R1, R1 * .3, R1 * .78); o.scale.z = .6; const p = k.por(q, esfera(R1 * .19, 18), preto, a * R1 * .96, R1 * .26, R1 * 1); p.scale.z = .5; k.cabo(q, [[a * R1 * .8, R1 * .8, 0], [a * R1 * 1.1, R1 * 1.34, .05], [a * R1 * 1.9, R1 * 1.6, .1]], R1 * .075, preto); k.por(q, esfera(R1 * .17, 16), verm, a * R1 * 1.96, R1 * 1.62, .1); }); k.cabo(q, [[-R1 * .36, -R1 * .22, R1 * .95], [0, -R1 * .42, R1 * .96], [R1 * .36, -R1 * .22, R1 * .95]], R1 * .06, preto);
+  });
+}
+/** Aranha de patas compridas. */
+export function aranha(k, g, c = "#b04aff", r = 1.5) {
+  const m = cor(c, .28), pata = cor("#ffd23f", .32), branco = cor("#ffffff", .18), preto = cor("#15121f", .22), y = r * 1.5; k.por(g, esfera(r, 30), m, 0, y, 0).scale.set(1.1, .92, .96);
+  [-1, 1].forEach((l) => [[-.5, 1.5, .1], [0, 1.9, .5], [.5, 2.1, 1], [.8, 1.7, 1.5]].forEach(([b, a, z]) => k.cabo(g, [[l * r * .7, y + b * .2 * r, z * r * .3], [l * r * (1.1 + a * .35), y + r * (1.2 - z * .3), z * r * .6], [l * r * (1.3 + a * .55), y + r * .2, z * r * .9], [l * r * (1.2 + a * .7), r * .08, z * r * 1.1]], r * .11, pata)));
+  [-.4, .4].forEach((a) => { const o = k.por(g, esfera(r * .34, 20), branco, a * r, y + r * .2, r * .8); o.scale.z = .6; const p = k.por(g, esfera(r * .17, 16), preto, a * r * .9, y + r * .14, r * 1); p.scale.z = .5; }); k.cabo(g, [[-r * .3, y - r * .36, r * .84], [0, y - r * .24, r * .92], [r * .3, y - r * .36, r * .84]], r * .06, preto);
+}
+/** O atirador do jogador: uma bala branca de olhos vermelhos. */
+export function atirador(k, g, t = 1) {
+  const q = grupo(g, 0, 0, 0, 0, t), branco = cor("#f4f0ff", .24), roxo = cor("#8a5af0", .3), verm = brilho("#ff3d5a", .5, .3); k.por(q, torno([[0, 0], [1.5, 0], [1.66, .2], [1.5, .9], [1.1, 1.2]], 36), roxo); k.por(q, torno([[1.1, 1.1], [1.16, 2.1], [.86, 3.2], [.46, 3.9], [.4, 4.5], [0, 4.56]], 36), branco); k.tubo(q, .52, .36, roxo, 0, 4.2, 0, null, .52, .08); [-.5, .5].forEach((x) => { const o = k.por(q, esfera(.32, 18), verm, x, 2.1, .94); o.scale.z = .6; });
+}
+/** Jardim à noite, com a sombra de cogumelos e capim. Repete a cada w. */
+export const jardimNoturno = (g, w, base, e = 1) => {
+  const d = g.createLinearGradient(0, 0, 0, base); [[0, "#1b1150"], [.55, "#5b2392"], [1, "#d0559c"]].forEach(([p, c]) => d.addColorStop(p, c)); g.fillStyle = d; g.fillRect(0, 0, w, base); for (let i = 0; i < 40; i++) { g.fillStyle = "#ffffffcc"; g.beginPath(); g.arc(acaso(i + 3) * w, acaso(i + 90) * base * .6, (.5 + acaso(i + 40)) * e, 0, 7); g.fill(); }
+  const cogu = (x, a, l, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(x - l * .17, base + 5); g.lineTo(x - l * .11, base - a * .55); g.lineTo(x + l * .11, base - a * .55); g.lineTo(x + l * .17, base + 5); g.fill(); g.beginPath(); g.ellipse(x, base - a * .5, l / 2, a * .5, 0, Math.PI, 0); g.fill(); }, capim = (c, n, alt, s) => { g.fillStyle = c; for (let i = 0; i < n; i++) { const x = (i + .5) * w / n, q = (acaso(i + s) - .5) * 12 * e, a = alt * e * (.6 + acaso(i * 3 + s) * .6); g.beginPath(); g.moveTo(x - 4 * e, base + 5); g.quadraticCurveTo(x - 2 * e, base - a * .5, x + q, base - a); g.quadraticCurveTo(x + 3 * e, base - a * .4, x + 4 * e, base + 5); g.fill(); } };
+  [[.16, 92, 84], [.5, 70, 66], [.84, 104, 92]].forEach(([x, a, l]) => cogu(x * w, a * e, l * e, "#8a3aa8")); capim("#6a2a94", Math.round(w / e / 9), 34, 5); [[.32, 54, 54], [.67, 46, 46]].forEach(([x, a, l]) => cogu(x * w, a * e, l * e, "#4b1f80")); capim("#36166a", Math.round(w / e / 8), 20, 31);
+};
+
 export const PISOS = {
+  canteiro: () => ({ tampo: { map: textura(1024, 536, (c) => {
+    liso(c, 1024, 536, "#3f9c62"); for (let i = 0; i < 1500; i++) { const x = acaso(i) * 1024, y = acaso(i + 3000) * 536, a = 10 + acaso(i + 6000) * 15; c.strokeStyle = ["#5cb878", "#2f8350", "#79cc86"][i % 3]; c.lineWidth = 3.4; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (acaso(i + 9000) - .5) * 13, y - a); c.stroke(); }
+    for (let i = 0; i < 46; i++) { const x = acaso(i + 50) * 1024, y = 60 + acaso(i + 150) * 460, q = ["#ffe27a", "#ff9ad0", "#ffffff"][i % 3]; for (let j = 0; j < 5; j++) { c.fillStyle = q; c.beginPath(); c.arc(x + Math.cos(j * 1.257) * 8, y + Math.sin(j * 1.257) * 6, 5.6, 0, TAU); c.fill(); } c.fillStyle = "#ff8a3a"; c.beginPath(); c.arc(x, y, 4.4, 0, TAU); c.fill(); }
+  }), w: 40, h: 21 }, frente: { map: textura(256, 256, (c) => { ["#8a4f6a", "#743f5c", "#5f314e", "#4b2540"].forEach((q, i) => { c.fillStyle = q; c.beginPath(); c.moveTo(0, i * 60); for (let x = 0; x <= 256; x += 16) c.lineTo(x, i * 60 + Math.sin(x / 256 * TAU * 2 + i * 2) * 8); c.lineTo(256, 256); c.lineTo(0, 256); c.fill(); }); c.fillStyle = "#3f9c62"; c.fillRect(0, 0, 256, 12); for (let i = 0; i < 16; i++) { c.beginPath(); c.moveTo(i * 16, 8); c.lineTo(i * 16 + 8, 26 + (i % 3) * 9); c.lineTo(i * 16 + 16, 8); c.fill(); } for (let i = 0; i < 12; i++) { c.fillStyle = "#c98aa4"; c.beginPath(); c.ellipse(16 + (i * 67) % 232, 64 + (i * 43) % 176, 8 + i % 4 * 2, 6, 0, 0, TAU); c.fill(); } }), w: 12, h: 6 } }),
   vetor: () => ({ tampo: { map: textura(1024, 536, (c) => { liso(c, 1024, 536, "#0c1c58"); for (let p = 0; p < 2; p++) { c.strokeStyle = p ? "#8fd0ff" : "#2a5ad0"; c.lineWidth = p ? 4 : 13; for (let i = 0; i <= 12; i++) { c.beginPath(); c.moveTo(i * 85.3, 0); c.lineTo(i * 85.3, 536); c.stroke(); } for (let j = 0; j <= 6; j++) { c.beginPath(); c.moveTo(0, j * 85 + 12); c.lineTo(1024, j * 85 + 12); c.stroke(); } } }), w: 40, h: 21, brilho: .8 }, frente: { map: textura(256, 256, (c) => { ["#f0c93a", "#e0443a", "#1d3fa8", "#122a78", "#0a1848"].forEach((q, i) => { c.fillStyle = q; c.fillRect(0, [0, 30, 52, 110, 170][i], 256, 256); }); }), w: 8, h: 5 } }),
   pinball: () => ({ tampo: { map: textura(1024, 536, (c) => {
     liso(c, 1024, 536, "#2c1f78"); const volta = (x, y, r, q, l) => { c.strokeStyle = q; c.lineWidth = l; c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke(); }; [[250, 560, 330], [800, 560, 300]].forEach(([x, y, r]) => ["#ff5a7a", "#ff9a3c", "#ffe14a", "#3ad6c0"].forEach((q, i) => volta(x, y, r - i * 24, q, 15)));

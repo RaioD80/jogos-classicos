@@ -67,7 +67,8 @@ insert into public.consoles (nome, ano, cor) values
   ('ColecoVision', 1982, '#8f2f5a'),
   ('Magnavox Odyssey', 1972, '#1f6166'),
   ('Channel F', 1976, '#54349a'),
-  ('Vectrex', 1982, '#22407a');
+  ('Vectrex', 1982, '#22407a'),
+  ('Atari 5200', 1982, '#6b2f7a');
 
 insert into public.jogos (nome, ano, descricao, console_id)
 select v.nome, v.ano, v.descricao, c.id
@@ -108,6 +109,7 @@ from (values
   ('Donkey Kong', 1982, 'Suba a obra pulando barris e chegue ao topo, onde está o gorila.', 'ColecoVision'),
   ('Tennis', 1972, 'Rebata o quadrado de luz em uma quadra de plástico grudada na TV.', 'Magnavox Odyssey'),
   ('Pinball Challenge', 1978, 'Rebata a bola e derrube a parede de tijolos coloridos.', 'Channel F'),
-  ('Mine Storm', 1982, 'Sua nave está cercada de minas em forma de estrela, tudo desenhado com linhas de luz.', 'Vectrex')
+  ('Mine Storm', 1982, 'Sua nave está cercada de minas em forma de estrela, tudo desenhado com linhas de luz.', 'Vectrex'),
+  ('Centipede', 1982, 'Uma centopeia desce pelo jardim de cogumelos, e cada tiro parte ela em duas.', 'Atari 5200')
 ) as v (nome, ano, descricao, console)
 join public.consoles c on c.nome = v.console;

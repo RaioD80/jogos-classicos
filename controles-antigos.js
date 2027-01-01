@@ -1,7 +1,7 @@
 // Controles dos videogames mais antigos. Mesmo formato do controles.js: o controle fica no centro do grupo, com o fio saindo por trás.
 import { Group, Shape, redondo, circulo, comFuros, textura } from "./pecas.js";
-import { PlaneGeometry, SphereGeometry } from "./lib/three.js";
-import { antigas, lenha } from "./pecas-antigas.js";
+import { MeshStandardMaterial, PlaneGeometry, SphereGeometry } from "./lib/three.js";
+import { antigas, estriado, lenha } from "./pecas-antigas.js";
 import { portateis } from "./pecas-portateis.js";
 
 // Os dois controles do Telejogo II, com o fio até a parte de trás da caixa. Aqui as medidas são as da mesa.
@@ -104,3 +104,25 @@ export function tampaVectrex(k, g, { corpo, azul, vermelho, nome } = VECTREX, pe
   aro(-2.05, .66, .1); aro(-2.05, .42, .05); k.caixa(g, 4, .03, .05, prata, .5, .43, .2, null, .01); k.tubo(g, .36, .1, preto, -2.05, .42, .2, pecaAlavanca, .36, .03); k.tubo(g, .11, .6, preto, -2.05, .44, .2, pecaAlavanca, .15, .04); k.tubo(g, .17, .1, prata, -2.05, 1.02, .2, pecaAlavanca, .15, .04);
   QUATRO.forEach((x, i) => { aro(x, .42, .08); k.tubo(g, .33, .15, preto, x, .41, .2, null, .33, .05); k.letreiro(g, String(i + 1), .2, vermelho, x, .445, .84, { peso: 800 }); }); k.letreiro(g, nome, .24, azul, 1.06, .445, -.62, { peso: 800, espaco: nome.length > 8 ? 3 : 8, italico: true });
 }
+
+// Controle do Atari 5200: alto e fino, com a alavanca em uma sanfona de borracha, dois botões de cada lado e doze teclas. Abre em duas partes.
+export const CINCO = { corpo: "#1d1d20", vermelho: "#d0281e", digito: "#ffd23f" };
+export function corpo5200(k, g, { corpo, vermelho } = CINCO, pecaPots = null, pecaFolha = null) {
+  const m = k.plastico(corpo, .46, .1), azul = k.plastico("#2f62b0", .46), al = k.metal("#c9cdd3", .28), ambar = k.plastico("#d9882c", .4, .02), fora = () => redondo(1.84, 4.8, .22); k.laje(g, fora(), .1, m, 0, 0, 0, null, .04); k.laje(g, comFuros(fora(), redondo(1.6, 4.56, .14)), .74, m, 0, .06, 0, null, .03);
+  k.repetir(g, k.gCaixa(.16, .36, .56, .07), k.plastico(vermelho, .34, .02), [[-1, -1.62], [-1, -.86], [1, -1.62], [1, -.86]].map(([l, z]) => [l * .93, .32, z]));
+  // Dois medidores embaixo da alavanca: um para cada direção
+  k.caixa(g, .94, .4, 1.5, k.plastico("#e6e1d4", .5), 0, .1, -1.24, null, .06); k.tubo(g, .13, .5, al, 0, .5, -1.24); [[0, -2.02, 0], [-.66, -1.24, 1]].forEach(([x, z, l]) => { [k.tubo(g, .31, .26, azul, x, .56, z, pecaPots, .31, .04), k.tubo(g, .09, .66, al, x, .56, z, pecaPots)].forEach((o) => { o.rotation[l ? "z" : "x"] = (l ? -1 : 1) * Math.PI / 2; }); });
+  // Folha de contatos: trilhas de cobre em plástico mole, com as pontas que sobem até os botões dos lados
+  const t = textura(330, 560, (c, w, h) => { c.fillStyle = "#d9882c"; c.fillRect(0, 0, w, h); c.strokeStyle = "#8a3f14"; c.lineWidth = 6; for (let i = 0; i < 12; i++) { const x = 66 + (i % 3) * 99, y = 110 + Math.floor(i / 3) * 118; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 46, y - 30); c.lineTo(x + 46, 0); c.stroke(); } for (let i = 0; i < 12; i++) { const x = 66 + (i % 3) * 99, y = 110 + Math.floor(i / 3) * 118; c.fillStyle = "#8a3f14"; c.beginPath(); c.arc(x, y, 34, 0, 7); c.fill(); c.fillStyle = "#1d1512"; c.beginPath(); c.arc(x, y, 23, 0, 7); c.fill(); } });
+  k.laje(g, redondo(1.5, 2.56, .08, 0, 1.02), .04, ambar, 0, .6, 0, pecaFolha, .01); const f = k.por(g, new PlaneGeometry(1.48, 2.54), k.estampa(t, .36), 0, .646, 1.02, pecaFolha); f.rotation.x = -Math.PI / 2; f.castShadow = false; [-1, 1].forEach((l) => k.caixa(g, .2, .04, 1.9, ambar, l * .64, .6, -1.1, pecaFolha, .01));
+}
+export function tampa5200(k, g, { corpo, digito } = CINCO, pecaBota = null) {
+  const m = k.plastico(corpo, .42, .08), preto = k.plastico("#0e0e10", .4, .02), borracha = k.plastico("#151517", .72, .3), casas = Array.from({ length: 12 }, (_, i) => [(i % 3 - 1) * .5, .36 + Math.floor(i / 3) * .52]); k.laje(g, redondo(1.84, 4.8, .22), .34, m, 0, 0, 0, null, .08, 4);
+  [["#3f9a5a", -.52], ["#e0b23a", 0], ["#d8402e", .52]].forEach(([c, x]) => { k.caixa(g, .44, .08, .26, preto, x, .33, -2.1, null, .03); k.caixa(g, .28, .01, .08, k.liso(c, .5), x, .408, -2.1, null, .002); });
+  [[.72, .8, .08, .32], [.56, .64, .1, .38], [.4, .48, .12, .46]].forEach(([r, b, h, y]) => k.tubo(g, r, h, borracha, 0, y, -1.24, pecaBota, b, .03)); k.laje(g, estriado(.23, 14, .04), .92, borracha, 0, .56, -1.24, pecaBota, .04, 2); k.tubo(g, .2, .05, preto, 0, 1.47, -1.24, pecaBota, .22, .02);
+  k.caixa(g, 1.86, .03, .34, k.metal("#d3d6da", .26), 0, .33, -.2, null, .01); k.letreiro(g, "ATARI 5200", .13, "#26282c", 0, .366, -.25, { peso: 800, espaco: 4 }); ["#d8402e", "#e88a2a", "#e8c83a", "#4aa85a", "#3a7ad0"].forEach((c, i) => k.caixa(g, .22, .008, .05, k.liso(c, .5), -.44 + i * .22, .36, -.1, null, 0));
+  // Doze teclas pretas com os números amarelos
+  k.repetir(g, k.gCaixa(.37, .1, .34, .05), preto, casas.map(([x, z]) => [x, .33, z])); const t = textura(330, 440, (c, w, h) => { c.fillStyle = digito; c.textAlign = "center"; c.textBaseline = "middle"; c.font = "800 50px Gabarito, sans-serif"; [..."123456789*0#"].forEach((n, i) => c.fillText(n, w / 2 + casas[i][0] * 200, h / 2 + (casas[i][1] - 1.14) * 200 + (n === "*" ? 14 : 4))); });
+  const p = k.por(g, new PlaneGeometry(1.65, 2.2), new MeshStandardMaterial({ map: t, transparent: true, depthWrite: false, roughness: .4 }), 0, .436, 1.14); p.rotation.x = -Math.PI / 2; p.castShadow = false;
+}
+export function atari5200(k, g, outras) { const cores = { ...CINCO, ...outras }; corpo5200(k, g, cores); tampa5200(k, k.grupo(g, 0, .78, 0), cores); k.tubo(g, .15, .36, k.plastico("#111113", .5), 0, .44, -2.32).rotation.x = -Math.PI / 2; k.encostar(g, 2.1, 5, 0, 0); }

@@ -9,6 +9,13 @@ import { estrelas } from "./cartoes-portateis.js";
 import { A, CHAO, L, espalhar, espelhar, piso } from "./partes.js";
 
 export const FAIXAS_ANTIGAS = {
+  centipede: {
+    fundo(g) { [0, 280].forEach((x) => { g.save(); g.translate(x, 0); g.beginPath(); g.rect(0, 0, 280, A); g.clip(); R.jardimNoturno(g, 280, CHAO + 2, .62); g.restore(); }); g.fillStyle = "#2c7a4a"; g.fillRect(0, CHAO - 3, L, 30); },
+    montar(k, objeto) {
+      piso(k, objeto, R.PISOS.canteiro()); const cogu = (x, z, esc, c) => O.cogumelo(k, objeto(x, 0, z, { esc }), c); cogu(-26, -1, 1.1, "#ff4a5e"); cogu(-18, -1.6, .7, "#ff8a2a"); cogu(-9.4, -1, .9, "#ff4a5e"); cogu(.4, -1.6, .7, "#ff8a2a"); cogu(7, -1, 1, "#ff4a5e");
+      R.centopeia(k, objeto(0, 0, 0), [[14.2, 1.9, .6], [15.9, 1.7, .2], [17.5, 2, 0], [19.1, 2.6, -.2], [20.7, 2.6, -.3], [22.3, 2, -.3], [23.9, 1.8, -.3]], { r: .98, vira: -.1 }); cogu(26.6, -1.4, 1.5, "#ff8a2a"); R.aranha(k, objeto(-22, 0, .6), "#b04aff", .66);
+    },
+  },
   "mine-storm": {
     fundo(g) { [0, 280].forEach((x) => { g.save(); g.translate(x, 0); g.beginPath(); g.rect(0, 0, 280, A); g.clip(); espacoDeLinhas(g, 280, A, 14, 6, 11, .7); g.restore(); }); g.fillStyle = "#0a1a52"; g.fillRect(0, CHAO - 3, L, 30); },
     montar(k, objeto) {
