@@ -1,5 +1,5 @@
 // Controles dos videogames mais antigos. Mesmo formato do controles.js: o controle fica no centro do grupo, com o fio saindo por trás.
-import { Shape, redondo, circulo, comFuros, textura } from "./pecas.js";
+import { Group, Shape, redondo, circulo, comFuros, textura } from "./pecas.js";
 import { PlaneGeometry, SphereGeometry } from "./lib/three.js";
 import { antigas, lenha } from "./pecas-antigas.js";
 
@@ -73,3 +73,18 @@ export function magnavox(k, g) {
   const lado = (l, r, x, alto) => { const q = k.grupo(g, l * x, .98, 0); q.rotation.z = -l * Math.PI / 2; v.giratorio(q, 0, 0, 0, r, { cor: "#242226", topo: "#cfd2d6", alto, giro: l > 0 ? 1.2 : -.6 }); }; lado(1, .74, 1.66, .5); lado(-1, .78, 1.66, .34); lado(-1, .44, 2, .46);
   k.tubo(g, .16, .3, k.plastico("#0e0d0f", .5), 0, .5, -2.16).rotation.x = -Math.PI / 2; k.encostar(g, 3.7, 4.7, 0, 0);
 }
+
+// Controle do Channel F: um punho sem base, com um botão de três pontas que anda, gira, sobe e desce. Abre em duas metades.
+export const PUNHO = { corpo: "#19191c", riscos: "#0e0e10", ponto: "#c98a4a" };
+const pedaco = (d, r) => { const s = new Shape(); [90, 210, 330].forEach((a, i) => { const q = a * Math.PI / 180; s.absarc(Math.cos(q) * d, Math.sin(q) * d, r, q - Math.PI / 3, q + Math.PI / 3, false); }); s.closePath(); return s; };
+export function corpoPunho(k, g, { corpo } = PUNHO, peca = null, pecaMolas = null, pecaFio = null) {
+  const m = k.plastico(corpo, .36, .06), fora = () => redondo(1.5, 4.3, .34, 0, -.25); k.laje(g, fora(), .12, m, 0, 0, 0, peca, .05); k.laje(g, comFuros(fora(), redondo(1.22, 4, .24, 0, -.25)), .5, m, 0, .08, 0, peca, .03); k.tubo(g, .17, .4, k.plastico("#0c0c0e", .5), 0, .5, -2.3, pecaFio).rotation.x = -Math.PI / 2;
+  k.tubo(g, .56, .07, k.plastico("#2a6a44", .5), 0, .13, 1.1, peca); k.repetir(g, k.gCaixa(.1, .03, .22, .01), k.metal("#dcae4c", .28), Array.from({ length: 8 }, (_, i) => [Math.sin(i * .7854) * .38, .2, 1.1 + Math.cos(i * .7854) * .38, i * .7854]), peca);
+  k.repetir(g, k.gCaixa(.3, .5, .035, .01), k.metal("#d9dde2", .18), Array.from({ length: 4 }, (_, i) => [Math.sin(i * 1.5708 + .785) * .5, .2, 1.1 + Math.cos(i * 1.5708 + .785) * .5, i * 1.5708 + .785]), pecaMolas);
+  ["#d8352a", "#f0ead8", "#2f6ad0", "#e6b52c", "#2fa05a"].forEach((c, i) => k.cabo(g, [[(i - 2) * .2, .24, .56], [(i - 2) * .2, .2, -.3], [(i - 2) * .12, .24, -1.3], [0, .46, -2.3]], .045, k.plastico(c, .5), pecaFio));
+}
+export function tampaPunho(k, g, { corpo, riscos, ponto } = PUNHO, peca = null, pecaHaste = null) {
+  const m = k.plastico(corpo, .36, .06); k.laje(g, redondo(1.5, 4.3, .34, 0, -.25), .54, m, 0, 0, 0, peca, .2, 5); k.repetir(g, k.gCaixa(1.1, .04, .05, .012), k.plastico(riscos, .5), Array.from({ length: 27 }, (_, i) => [0, .525, -2.1 + i * .135]), peca);
+  const e = new Group(); e.position.z = 1.88; g.add(e); const tubo = (r, h, c, z, r2) => { const t = k.tubo(e, r, h, c, 0, 0, z, pecaHaste, r2, .03); t.rotation.x = Math.PI / 2; }; tubo(.5, .2, k.plastico(riscos, .5), 0, .5); tubo(.17, .5, k.metal("#c9ccd1", .24), .16); k.laje(e, pedaco(.4, .36), .34, k.plastico(corpo, .22, .02), 0, 0, .5, pecaHaste, .13, 5).rotation.x = Math.PI / 2; tubo(.11, .03, k.metal(ponto, .3), .84);
+}
+export function channelf(k, g, outras) { const cores = { ...PUNHO, ...outras }; corpoPunho(k, g, cores); tampaPunho(k, k.grupo(g, 0, .58, 0), cores); k.encostar(g, 1.7, 5.2, 0, .2); }

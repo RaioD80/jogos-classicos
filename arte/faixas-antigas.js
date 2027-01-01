@@ -3,11 +3,18 @@ import * as O from "./objetos.js";
 import * as N from "./objetos-modernos.js";
 import * as R from "./objetos-antigos.js";
 import * as F from "./fundos.js";
-import { SETENTA, arcos, ceuDeMeteoros, labirintoDeFundo, noiteNaObra, partida, torcida } from "./cartoes-antigos.js";
+import { SETENTA, arcos, ceuDeMeteoros, labirintoDeFundo, noiteNaObra, painelDeLuzes, partida, torcida } from "./cartoes-antigos.js";
 import { estrelas } from "./cartoes-portateis.js";
 import { A, CHAO, L, espalhar, espelhar, piso } from "./partes.js";
 
 export const FAIXAS_ANTIGAS = {
+  "pinball-challenge": {
+    fundo(g) { g.fillStyle = "#2a1c74"; g.fillRect(0, 0, L, A); [70, 210, 350, 490].forEach((x) => { g.save(); g.beginPath(); g.rect(x - 70, 0, 140, A); g.clip(); painelDeLuzes(g, 140, A, x, 82, .52); g.restore(); }); g.fillStyle = "#1c1250"; g.fillRect(0, CHAO - 3, L, 30); },
+    montar(k, objeto) {
+      piso(k, objeto, R.PISOS.pinball()); R.pinoDeBater(k, objeto(-25.6, 0, -1.4), "#ff4a5e", .62); R.bolaDeAco(k, objeto(-17.6, .4, -1), .7); R.paredeDeTijolos(k, objeto(-9, 1.7, -2), ["#4a7aff", "#2fc46a"], 4, ["1,2"], { w: 1.9, h: .9, d: 1 }); R.pinoDeBater(k, objeto(2.6, 0, -1.6), "#ff9a3c", .62);
+      R.paredeDeTijolos(k, objeto(20, 3.1, -2.8), ["#ff4a5e", "#4a7aff", "#2fc46a"], 7, ["2,2", "2,3", "1,3"], { w: 1.84, h: .94, d: 1 }); R.pinoDeBater(k, objeto(15.2, 0, -.6), "#ff4a5e", .6); R.pinoDeBater(k, objeto(25.4, 0, -.8), "#ff9a3c", .6); R.bolaDeAco(k, objeto(20, 2, -.6), .82);
+    },
+  },
   "tennis": {
     fundo(g) { g.fillStyle = "#1f6166"; g.fillRect(0, 0, L, A); espelhar(g, () => { [[60, 46, 44], [210, 50, 52]].forEach(([x, y, r]) => arcos(g, x, y, r, r / 5, ["#f2dfb4", "#e3a62e", "#d8652a", "#9a3a24"])); torcida(g, 280, 38, 66); g.fillStyle = "#f4efe0"; g.fillRect(0, 66, 280, 3); }); g.fillStyle = "#8f3a22"; g.fillRect(0, 69, L, 40); },
     montar(k, objeto) {

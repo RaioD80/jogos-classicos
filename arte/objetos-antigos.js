@@ -1,6 +1,6 @@
 // Objetos dos jogos dos consoles mais antigos. Mesmo formato do objetos.js: base em y = 0, k é o kit de peças.
 import { T, textura, acaso } from "./base.js";
-import { comFuros, redondo } from "../pecas.js";
+import { Shape, comFuros, redondo } from "../pecas.js";
 import { cor, emPe, esfera, grupo, liso, pintura, terra, torno } from "./objetos.js";
 import { brilho, chapa, poligono } from "./objetos-portateis.js";
 
@@ -113,7 +113,30 @@ export function raqueteDeMadeira(k, g, pau = "#c98a4a") {
 /** Jogador do Odyssey: um quadrado de luz. */
 export const quadradoDeLuz = (k, g, t = 3.4) => { k.caixa(g, t, t, t, brilho(LUZ, .5, .3), 0, 0, 0, null, .2); };
 
+// ---------- Pinball Challenge ----------
+
+/** Pino de bater da mesa de pinball: o chapéu acende quando a bola encosta. */
+export function pinoDeBater(k, g, c = "#ff4a5e", t = 1) {
+  const claro = cor("#fff6e2", .3), ferro = cor("#d5dbe6", .22, { metalness: .6 }), topo = textura(512, 512, (x) => { liso(x, 512, 512, c); x.translate(256, 256); x.fillStyle = "#fff6e2"; x.beginPath(); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU - TAU / 4, r = i % 2 ? 96 : 214; x.lineTo(Math.cos(a) * r, Math.sin(a) * r); } x.fill(); x.fillStyle = c; x.beginPath(); x.arc(0, 0, 74, 0, TAU); x.fill(); x.fillStyle = "#ffe14a"; x.beginPath(); x.arc(0, 0, 44, 0, TAU); x.fill(); });
+  const e = grupo(g); e.scale.setScalar(t); k.tubo(e, 2.3, .4, cor("#2a1a5e", .4), 0, 0, 0, null, 2.4, .1); k.tubo(e, 1.35, 2.1, claro, 0, .3, 0, null, 1.6, .1); k.tubo(e, 2.05, .26, ferro, 0, .95, 0, null, 2.05, .1); k.tubo(e, 1.95, .3, brilho("#ffe14a", .7, .3), 0, 2.2, 0, null, 1.8, .1);
+  k.por(e, torno([[0, 0], [2.35, 0], [2.5, .16], [2.42, .44], [1.9, .8], [1.1, 1.02], [.9, 1.05]], 48), brilho(c, .34, .24), 0, 2.45, 0); const d = k.por(e, new T.CircleGeometry(1.86, 40), new T.MeshStandardMaterial({ map: topo, roughness: .26, emissive: "#ffffff", emissiveMap: topo, emissiveIntensity: .3 }), 0, 3.52, .02); d.rotation.x = -Math.PI / 2;
+}
+/** Palheta da mesa de pinball, com a borracha em volta. lado: 1 aponta para a direita. */
+export function palheta(k, g, c = "#ff4a5e", lado = 1) {
+  const fora = (r, q) => { const s = new Shape(), x = 5.4 * lado, d = Math.asin((r - q) / 5.4); if (lado > 0) { s.absarc(0, 0, r, Math.PI / 2 - d, -Math.PI / 2 + d, false); s.absarc(x, 0, q, -Math.PI / 2 + d, Math.PI / 2 - d, false); } else { s.absarc(x, 0, q, Math.PI / 2 + d, -Math.PI / 2 - d, false); s.absarc(0, 0, r, -Math.PI / 2 - d, Math.PI / 2 + d, false); } s.closePath(); return s; };
+  k.laje(g, fora(1.12, .7), 1, cor("#fffaf0", .28), 0, .3, 0, null, .16, 4); k.laje(g, fora(1.34, .9), .5, cor(c, .42), 0, .52, 0, null, .16, 4); k.tubo(g, .5, .3, cor("#d5dbe6", .22, { metalness: .6 }), 0, 1.3, 0, null, .5, .08);
+}
+/** Bola de aço, com o brilho das luzes da mesa. */
+export const bolaDeAco = (k, g, r = 1.5) => { const t = textura(512, 256, (c) => { const d = c.createLinearGradient(0, 0, 0, 256); [[0, "#ffffff"], [.3, "#dfe6f4"], [.47, "#9aa6c6"], [.53, "#3a3270"], [.72, "#7a5ab0"], [1, "#2a1c52"]].forEach(([p, q]) => d.addColorStop(p, q)); c.fillStyle = d; c.fillRect(0, 0, 512, 256); }); return k.por(g, esfera(r, 40), cor("#ffffff", .1, { map: t, metalness: .25 }), 0, r, 0); };
+/** Parede de tijolos de luz. linhas: uma cor por fila, de cima para baixo. faltam: os que já caíram, em "fila,coluna". */
+export function paredeDeTijolos(k, g, linhas, n = 7, faltam = [], { w = 2.5, h = 1.15, d = 1.2 } = {}) { linhas.forEach((c, j) => { const m = brilho(c, .34, .32); for (let i = 0; i < n; i++) if (!faltam.includes(`${j},${i}`)) k.caixa(g, w - .16, h - .14, d, m, (i - (n - 1) / 2) * w, (linhas.length - 1 - j) * h, 0, null, .14); }); }
+
 export const PISOS = {
+  pinball: () => ({ tampo: { map: textura(1024, 536, (c) => {
+    liso(c, 1024, 536, "#2c1f78"); const volta = (x, y, r, q, l) => { c.strokeStyle = q; c.lineWidth = l; c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke(); }; [[250, 560, 330], [800, 560, 300]].forEach(([x, y, r]) => ["#ff5a7a", "#ff9a3c", "#ffe14a", "#3ad6c0"].forEach((q, i) => volta(x, y, r - i * 24, q, 15)));
+    const luz = (x, y, r, q) => { c.fillStyle = "#170f45"; c.beginPath(); c.arc(x, y, r + 7, 0, TAU); c.fill(); c.fillStyle = q; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.fillStyle = "rgba(255,255,255,.55)"; c.beginPath(); c.arc(x - r * .3, y - r * .3, r * .34, 0, TAU); c.fill(); }; for (let i = 0; i < 9; i++) luz(66 + i * 112, 40 + (i % 2) * 44, 17, ["#ffe14a", "#ff5a7a", "#3ad6c0"][i % 3]); [[460, 300], [524, 250], [588, 300], [524, 350]].forEach(([x, y], i) => luz(x, y, 24, ["#ff9a3c", "#ffe14a", "#3ad6c0", "#ff5a7a"][i]));
+    c.fillStyle = "#ffe14a"; [[380, 470], [668, 470]].forEach(([x, y]) => { c.beginPath(); c.moveTo(x, y - 40); c.lineTo(x + 30, y + 22); c.lineTo(x, y + 6); c.lineTo(x - 30, y + 22); c.fill(); });
+  }), w: 40, h: 21, brilho: .7 }, frente: { map: textura(256, 256, (c) => { ["#ffe14a", "#ff9a3c", "#ff5a7a", "#8a2f9a", "#2c1f78"].forEach((q, i) => { c.fillStyle = q; c.fillRect(0, i * 26, 256, 256); }); c.fillStyle = "#170f45"; c.fillRect(0, 148, 256, 120); for (let i = 0; i < 4; i++) { c.fillStyle = "#fff3b0"; c.beginPath(); c.arc(32 + i * 64, 186, 12, 0, TAU); c.fill(); } }), w: 8, h: 5 } }),
   obra: () => ({ tampo: { map: textura(1024, 536, (c) => { liso(c, 1024, 536, "#d8305e"); for (let i = 0; i < 6; i++) { c.fillStyle = i % 2 ? "#e23c6a" : "#cb2a56"; c.fillRect(0, i * 90, 1024, 84); c.fillStyle = "#8a1636"; c.fillRect(0, i * 90 + 84, 1024, 6); for (let j = 0; j < 17; j++) { c.fillStyle = "#8a1636"; c.beginPath(); c.arc(j * 62 + 24, i * 90 + 20, 7, 0, 7); c.fill(); c.fillStyle = "#ff9ab4"; c.beginPath(); c.arc(j * 62 + 22, i * 90 + 17, 5, 0, 7); c.fill(); } } }), w: 40, h: 21 }, frente: { map: textura(256, 256, (c) => { liso(c, 256, 256, "#1a0a22"); c.fillStyle = "#ff8aa8"; c.fillRect(0, 0, 256, 26); c.strokeStyle = "#e8386a"; c.lineWidth = 26; c.beginPath(); c.moveTo(-8, 190); c.lineTo(128, 26); c.lineTo(264, 190); c.stroke(); c.fillStyle = "#e8386a"; c.fillRect(0, 168, 256, 34); c.fillStyle = "#8a1636"; c.fillRect(0, 202, 256, 54); }), w: 5, h: 5 } }),
   cratera: () => ({ tampo: { map: textura(1024, 536, (c) => {
     liso(c, 1024, 536, "#b8743c"); for (let i = 0; i < 420; i++) { c.fillStyle = i % 2 ? "#a5642f" : "#c98850"; c.beginPath(); c.ellipse(acaso(i) * 1024, acaso(i + 500) * 536, 3 + acaso(i + 900) * 9, 2 + acaso(i + 900) * 5, 0, 0, TAU); c.fill(); }

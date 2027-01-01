@@ -80,6 +80,8 @@ const CAPAS = new Map([
     curiosidade: "Vinha na caixa do ColecoVision e era quase igual ao do fliperama. Com ele, o console passou de 500 mil unidades vendidas até o Natal de 1982." }],
   ["Tennis", { ...imagensDe("tennis"), cor: "#e6ae45", cena: "tenis",
     curiosidade: "Nolan Bushnell, um dos criadores da Atari, jogou o tênis de mesa do Odyssey em maio de 1972, meses antes do Pong. A Magnavox foi à justiça, e a Atari acabou pagando pela licença." }],
+  ["Pinball Challenge", { ...imagensDe("pinball-challenge"), cor: "#d9e36a", cena: "pinball",
+    curiosidade: "Apesar do nome, não é um jogo de pinball, e sim de quebrar tijolos. Com 132 jeitos de jogar, ele foi o cartucho mais vendido do Channel F." }],
 ]);
 
 // Dois jogos do mesmo console em um cartão largo. Só vale quando os dois estão cadastrados.
@@ -125,4 +127,5 @@ const CONSOLES = new Map([
   ["Intellivision", { arquivo: "intellivision", ano: 1980, versoes: [["intellivision2", "Intellivision II", 1983], ["intv3", "INTV System III", 1985]], falha: "a folha de contatos do controle, que racha e deixa os números e o disco sem resposta." }],
   ["ColecoVision", { arquivo: "coleco", ano: 1982, versoes: [["splicevision", "SpliceVision", 1983]], falha: "a chave de ligar, que suja por dentro e embaralha a imagem." }],
   ["Magnavox Odyssey", { arquivo: "magnavox", ano: 1972, versoes: [["odyssey100", "Odyssey 100", 1975], ["odyssey200", "Odyssey 200", 1975], ["odyssey300", "Odyssey 300", 1976]], falha: "o conector do cartão, que racha a solda e faz a imagem ir e voltar." }],
+  ["Channel F", { arquivo: "channelf", ano: 1976, versoes: [["saba", "SABA VideoPlay", 1977], ["channelf2", "Channel F System II", 1979]], falha: "o regulador de 5 volts da fonte, que queima e não deixa o console ligar." }],
 ]);

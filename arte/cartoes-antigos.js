@@ -3,6 +3,7 @@ import { acaso } from "./base.js";
 import * as O from "./objetos.js";
 import * as N from "./objetos-modernos.js";
 import * as R from "./objetos-antigos.js";
+import * as P from "./objetos-portateis.js";
 import * as F from "./fundos.js";
 import { estrelas } from "./cartoes-portateis.js";
 import { DIA, colar, lombada, radial, retrato, titulo } from "./partes.js";
@@ -42,7 +43,31 @@ export const torcida = (g, w, y0, y1, t = 1, semente = 7) => {
 };
 const CEU72 = ["#f2dfb4", "#e3a62e", "#d8652a", "#9a3a24"];
 
+/** Painel de luzes do pinball: raios claros e escuros e lâmpadas em arcos. */
+export const painelDeLuzes = (g, w, h, x, y, e = 1, cores = ["#3b2a9a", "#2a1c74"]) => {
+  for (let i = 0; i < 28; i++) { g.fillStyle = cores[i % 2]; g.beginPath(); g.moveTo(x, y); const a = i / 28 * Math.PI * 2; g.arc(x, y, w + h, a, a + Math.PI / 14 + .01); g.fill(); }
+  [[62, 11, "#ffe14a"], [98, 17, "#ff7ab0"], [134, 23, "#3ad6c0"]].forEach(([r, n, q], j) => { for (let i = 0; i <= n; i++) { const a = Math.PI + (i + (j % 2) * .5) / n * Math.PI, lx = x + Math.cos(a) * r * e, ly = y + Math.sin(a) * r * e; g.fillStyle = q + "40"; g.beginPath(); g.arc(lx, ly, 9 * e, 0, 7); g.fill(); g.fillStyle = q; g.beginPath(); g.arc(lx, ly, 4.6 * e, 0, 7); g.fill(); g.fillStyle = "#ffffff"; g.beginPath(); g.arc(lx - 1.2 * e, ly - 1.2 * e, 1.7 * e, 0, 7); g.fill(); } });
+};
+
 export const ANTIGOS = {
+  "pinball-challenge": {
+    luz: { ...DIA, sol: ["#fff0d8", 3, [-15, 24, 16]], contra: ["#ff8ad0", 1.8, [14, 12, -18]] },
+    fundo(g, w, h) { g.fillStyle = "#2a1c74"; g.fillRect(0, 0, w, h); painelDeLuzes(g, w, h, 190, 178); g.fillStyle = "#1c1250"; g.fillRect(0, 184, w, 40); },
+    montar(k, objeto, { console: con, controle: ctl, caixa }) {
+      chao(k, objeto, R.PISOS.pinball()); caixa(-7.7, -3.4, .4); con(5, .2, -.34, .94); ctl(-4.2, 8, .5, 1.04);
+      R.paredeDeTijolos(k, objeto(5.6, 3.2, -8.4, { giro: -.08 }), ["#ff4a5e", "#4a7aff", "#2fc46a", "#ff4a5e"], 6, ["3,1", "3,2", "2,1"], { w: 2.9, h: 1.5, d: 1.6 }); const q = objeto(-1.2, 11.2, -5.6, { giro: .3 }); q.rotation.z = .5; k.caixa(q, 2.7, 1.36, 1.6, P.brilho("#2fc46a", .34, .32), 0, 0, 0, null, .14);
+      R.pinoDeBater(k, objeto(12.2, 0, -3.4), "#ff4a5e", .92); R.pinoDeBater(k, objeto(-12.6, 0, 3.6), "#ff9a3c", .9); R.palheta(k, objeto(12.6, 0, 7.9, { giro: -.2 }), "#ff4a5e", -1); R.bolaDeAco(k, objeto(2.6, 0, 8.4), 1.3);
+    },
+    console: "channelf", controle: "channelf", fio: [[0, .5, -2.5], [-5.3, .9, -1.4]],
+    caixa: {
+      cor: "#3b2a9a", lombada: lombada("#170f45", "PINBALL CHALLENGE", "#ffe14a", "400 {}px 'Bowlby One'", 74),
+      pintar(c, w, h) {
+        c.fillStyle = "#2a1c74"; c.fillRect(0, 0, w, h); painelDeLuzes(c, w, h, w * .5, h * .7, 4.6); degrade(c, w, h, [[0, "#3b2a9a"], [1, "#170f45"]], h * .8, h);
+        const b = retrato(w, h, 18, (k, g, objeto) => { R.paredeDeTijolos(k, objeto(0, 6.6, -3), ["#ff4a5e", "#4a7aff", "#2fc46a"], 5, ["2,1", "2,2"], { w: 3.3, h: 1.6, d: 1.7 }); R.pinoDeBater(k, objeto(-4.4, 0, 1.4, { giro: 0 }), "#ff4a5e", 1.16); R.pinoDeBater(k, objeto(4.6, 0, .4), "#ff9a3c", 1.06); R.bolaDeAco(k, objeto(.2, 4.2, 2.4), 1.9); R.palheta(k, objeto(-6, -1.6, 7, { giro: -.26 }), "#3ad6c0", 1); R.palheta(k, objeto(6, -1.6, 7, { giro: .26 }), "#3ad6c0", -1); }, { olho: [0, 15, 29], alvo: [0, 4.4, 0] }); colar(c, b, w * .5 - 520, 470, 1040, undefined, { cor: "#120b38", traco: 9 });
+        titulo(c, [["PINBALL", .96], ["CHALLENGE", .7]], { x: 60, y: 146, larg: w - 120, fonte: "400 {}px 'Bowlby One'", tintas: ["#fffbe0", "#ffe14a", "#ff9a3c", "#ff4a5e"], contorno: "#170f45", traco: .2, sombra: .06 }); faixaDeCima(c, w, "CHANNEL F", "#170f45", "#ffe14a");
+      },
+    },
+  },
   "tennis": {
     luz: { ...DIA, sol: ["#fff0d0", 3, [-15, 24, 16]], contra: ["#9be0d8", 1.6, [14, 12, -18]] },
     fundo(g, w, h) { g.fillStyle = "#1f6166"; g.fillRect(0, 0, w, h); arcos(g, 196, 150, 142, 20, CEU72); g.fillStyle = "#2a7a72"; g.fillRect(0, 128, w, 90); torcida(g, w, 132, 182); g.fillStyle = "#f4efe0"; g.fillRect(0, 181, w, 4); g.fillStyle = "#8f3a22"; g.fillRect(0, 185, w, 40); },
