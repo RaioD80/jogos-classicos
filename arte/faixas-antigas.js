@@ -2,12 +2,20 @@
 import * as O from "./objetos.js";
 import * as N from "./objetos-modernos.js";
 import * as R from "./objetos-antigos.js";
+import * as P from "./objetos-portateis.js";
 import * as F from "./fundos.js";
-import { SETENTA, arcos, ceuDeMeteoros, labirintoDeFundo, noiteNaObra, painelDeLuzes, partida, torcida } from "./cartoes-antigos.js";
+import { SETENTA, arcos, ceuDeMeteoros, espacoDeLinhas, labirintoDeFundo, noiteNaObra, painelDeLuzes, partida, torcida } from "./cartoes-antigos.js";
 import { estrelas } from "./cartoes-portateis.js";
 import { A, CHAO, L, espalhar, espelhar, piso } from "./partes.js";
 
 export const FAIXAS_ANTIGAS = {
+  "mine-storm": {
+    fundo(g) { [0, 280].forEach((x) => { g.save(); g.translate(x, 0); g.beginPath(); g.rect(0, 0, 280, A); g.clip(); espacoDeLinhas(g, 280, A, 14, 6, 11, .7); g.restore(); }); g.fillStyle = "#0a1a52"; g.fillRect(0, CHAO - 3, L, 30); },
+    montar(k, objeto) {
+      piso(k, objeto, R.PISOS.vetor()); const mina = (x, y, z, tipo, r, luz, giro = 0) => R.minaDeLuz(k, objeto(x, y, z, { giro }), tipo, r, luz); mina(-26, 0, -1, 0, 1.3, "#ff8a3a"); mina(-17.6, 2.6, -2, 2, 1.1, "#ff6ad0"); mina(-9, 0, -1, 1, 1.3, "#4aa8ff"); mina(.6, 2.2, -2, 2, 1.2, "#3ad6c0");
+      const q = objeto(15.4, 2.3, .2, { giro: .2 }); q.rotation.z = -1; R.naveDeLuz(k, q, .8); mina(20.4, 3, -1.6, 1, 1.25, "#4aa8ff", -.2); mina(24.8, 0, -.8, 0, 1.7, "#ff8a3a", -.3); mina(25.6, 3.9, -2.4, 2, 1, "#ff6ad0"); k.por(objeto(17.9, 3.7, 0, { traco: 0 }), O.esfera(.22, 12), P.brilho("#fff6c0", 1, .3), 0, 0, 0);
+    },
+  },
   "pinball-challenge": {
     fundo(g) { g.fillStyle = "#2a1c74"; g.fillRect(0, 0, L, A); [70, 210, 350, 490].forEach((x) => { g.save(); g.beginPath(); g.rect(x - 70, 0, 140, A); g.clip(); painelDeLuzes(g, 140, A, x, 82, .52); g.restore(); }); g.fillStyle = "#1c1250"; g.fillRect(0, CHAO - 3, L, 30); },
     montar(k, objeto) {

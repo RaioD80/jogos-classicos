@@ -49,7 +49,30 @@ export const painelDeLuzes = (g, w, h, x, y, e = 1, cores = ["#3b2a9a", "#2a1c74
   [[62, 11, "#ffe14a"], [98, 17, "#ff7ab0"], [134, 23, "#3ad6c0"]].forEach(([r, n, q], j) => { for (let i = 0; i <= n; i++) { const a = Math.PI + (i + (j % 2) * .5) / n * Math.PI, lx = x + Math.cos(a) * r * e, ly = y + Math.sin(a) * r * e; g.fillStyle = q + "40"; g.beginPath(); g.arc(lx, ly, 9 * e, 0, 7); g.fill(); g.fillStyle = q; g.beginPath(); g.arc(lx, ly, 4.6 * e, 0, 7); g.fill(); g.fillStyle = "#ffffff"; g.beginPath(); g.arc(lx - 1.2 * e, ly - 1.2 * e, 1.7 * e, 0, 7); g.fill(); } });
 };
 
+/** Espaço desenhado com linhas: a grade azul, as estrelas de quatro pontas e os pontinhos das minas. passo: o lado de cada quadrado. */
+export const espacoDeLinhas = (g, w, h, passo, n = 9, semente = 4, e = 1) => {
+  degrade(g, w, h, [[0, "#081240"], [1, "#1a3c9a"]]); g.strokeStyle = "#3f78e0"; g.globalAlpha = .55; g.lineWidth = 1.2 * e; for (let x = 0; x <= w; x += passo) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } for (let y = 0; y <= h; y += passo) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } g.globalAlpha = 1; let s = semente * 31; const a = () => acaso(s++);
+  for (let i = 0; i < n * 3; i++) { g.fillStyle = "#cfe6ff"; g.beginPath(); g.arc(a() * w, a() * h, 1.5 * e, 0, 7); g.fill(); } for (let i = 0; i < n; i++) { const x = a() * w, y = a() * h, r = (5 + a() * 7) * e; g.strokeStyle = "#9fd0ff"; g.lineWidth = 1.7 * e; g.beginPath(); for (let j = 0; j < 9; j++) { const b = j / 8 * Math.PI * 2, q = j % 2 ? r * .4 : r; g.lineTo(x + Math.cos(b) * q, y + Math.sin(b) * q); } g.stroke(); }
+};
+
 export const ANTIGOS = {
+  "mine-storm": {
+    luz: { ...DIA, sol: ["#eaf2ff", 3, [-15, 24, 16]], contra: ["#5aa8ff", 2, [14, 12, -18]] },
+    fundo(g, w, h) { espacoDeLinhas(g, w, 190, 24, 7, 9); g.fillStyle = "#0a1a52"; g.fillRect(0, 184, w, 40); },
+    montar(k, objeto, { console: con, caixa }) {
+      chao(k, objeto, R.PISOS.vetor()); caixa(-7.7, -3.4, .4); con(5.6, -1.6, -.3, .94); const mina = (x, y, z, tipo, r, luz, giro = 0) => R.minaDeLuz(k, objeto(x, y, z, { giro }), tipo, r, luz);
+      mina(11.4, 12.4, -6, 2, 2.2, "#ff6ad0", -.3); mina(-.8, 11.8, -6.4, 1, 1.9, "#4aa8ff", .3); mina(11.5, 0, 6.4, 0, 2.2, "#ff8a3a", -.4); mina(-12.2, 0, 3.6, 2, 1.8, "#3ad6c0", .3); const q = objeto(-6.2, 3.2, 6.6, { giro: .3 }); q.rotation.z = -.9; R.naveDeLuz(k, q, 1.02); [[-2.3, 5.7], [-.5, 6.9]].forEach(([x, y]) => k.por(objeto(x, y, 6, { traco: 0 }), O.esfera(.34, 14), P.brilho("#fff6c0", 1, .3), 0, 0, 0));
+    },
+    console: "vectrex",
+    caixa: {
+      cor: "#1d3fa8", lombada: lombada("#0a1440", "MINE STORM", "#9fd8ff", "900 {}px Orbitron", 84),
+      pintar(c, w, h) {
+        espacoDeLinhas(c, w, h, 96, 12, 3, 4.4); degrade(c, w, h, [[0, "#1a3c9a00"], [1, "#081240"]], h * .7, h);
+        const b = retrato(w, h, 18, (k, g, objeto) => { const q = objeto(0, 2.4, 2, { giro: .2 }); q.rotation.z = .5; R.naveDeLuz(k, q, 1.5); [[-5.9, 5.2, 0, 1, 2, "#4aa8ff"], [5.6, 5.4, 0, 2, 2, "#ff6ad0"], [-5.4, -3.4, 0, 2, 1.9, "#3ad6c0"], [5.4, -3.6, 1, 0, 2.6, "#ff8a3a"]].forEach(([x, y, z, t, r, l]) => R.minaDeLuz(k, objeto(x, y, z, { giro: -x * .04 }), t, r, l)); }, { olho: [0, 2, 30], alvo: [0, 2, 0] }); colar(c, b, w * .5 - 520, 330, 1040, undefined, { cor: "#060d30", traco: 9 });
+        titulo(c, [["MINE", .84], ["STORM"]], { x: 70, y: 150, larg: w - 140, fonte: "900 {}px Orbitron", tintas: ["#ffffff", "#bfe2ff", "#5ab0ff", "#2f7af0"], contorno: "#060d30", traco: .2, sombra: .06 }); faixaDeCima(c, w, "VECTREX", "#060d30", "#f0c93a");
+      },
+    },
+  },
   "pinball-challenge": {
     luz: { ...DIA, sol: ["#fff0d8", 3, [-15, 24, 16]], contra: ["#ff8ad0", 1.8, [14, 12, -18]] },
     fundo(g, w, h) { g.fillStyle = "#2a1c74"; g.fillRect(0, 0, w, h); painelDeLuzes(g, w, h, 190, 178); g.fillStyle = "#1c1250"; g.fillRect(0, 184, w, 40); },

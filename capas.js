@@ -82,6 +82,8 @@ const CAPAS = new Map([
     curiosidade: "Nolan Bushnell, um dos criadores da Atari, jogou o tênis de mesa do Odyssey em maio de 1972, meses antes do Pong. A Magnavox foi à justiça, e a Atari acabou pagando pela licença." }],
   ["Pinball Challenge", { ...imagensDe("pinball-challenge"), cor: "#d9e36a", cena: "pinball",
     curiosidade: "Apesar do nome, não é um jogo de pinball, e sim de quebrar tijolos. Com 132 jeitos de jogar, ele foi o cartucho mais vendido do Channel F." }],
+  ["Mine Storm", { ...imagensDe("mine-storm"), cor: "#6fc3ff", cena: "minestorm",
+    curiosidade: "Ele vem dentro do console: é só ligar sem cartucho. Por um erro, o jogo travava depois da fase 13, e quem reclamava ganhava pelo correio uma versão corrigida." }],
 ]);
 
 // Dois jogos do mesmo console em um cartão largo. Só vale quando os dois estão cadastrados.
@@ -128,4 +130,5 @@ const CONSOLES = new Map([
   ["ColecoVision", { arquivo: "coleco", ano: 1982, versoes: [["splicevision", "SpliceVision", 1983]], falha: "a chave de ligar, que suja por dentro e embaralha a imagem." }],
   ["Magnavox Odyssey", { arquivo: "magnavox", ano: 1972, versoes: [["odyssey100", "Odyssey 100", 1975], ["odyssey200", "Odyssey 200", 1975], ["odyssey300", "Odyssey 300", 1976]], falha: "o conector do cartão, que racha a solda e faz a imagem ir e voltar." }],
   ["Channel F", { arquivo: "channelf", ano: 1976, versoes: [["saba", "SABA VideoPlay", 1977], ["channelf2", "Channel F System II", 1979]], falha: "o regulador de 5 volts da fonte, que queima e não deixa o console ligar." }],
+  ["Vectrex", { arquivo: "vectrex", ano: 1982, versoes: [["vectrexmb", "Vectrex da Milton Bradley", 1983], ["kousokusen", "Kousokusen", 1983]], falha: "o fusível escondido dentro do transformador, que queima e não deixa o console ligar." }],
 ]);

@@ -26,7 +26,7 @@ export async function console3d(g, nome, etiqueta, comoNaMesa = false) {
     const todo = new T.Group(), corpo = new T.Group(), p = pose?.(1) ?? {}; dele.forEach((c) => (c.solta ? todo : corpo).add(c.g)); todo.add(corpo); g.add(todo);
     todo.scale.setScalar(escala ?? 1); corpo.rotation.order = "YXZ"; corpo.rotation.set(p.rx ?? 0, 0, p.rz ?? 0); corpo.position.set(p.x ?? 0, p.y ?? 0, p.z ?? 0); return medidas;
   }
-  if (!medidas.cascaFechada) dele.filter((c) => c.y === 0 && c !== dele[0]).forEach((c) => c.g.removeFromParent()); // o que fica solto na mesa
+  if (!medidas.cascaFechada) dele.filter((c) => (medidas.inteiro ? c.solta : c.y === 0) && c !== dele[0]).forEach((c) => c.g.removeFromParent()); // o que fica solto na mesa
   if (nome !== "ps2" || comoNaMesa) return medidas;
   // O PlayStation 2 fica em pé, com o nome lido na horizontal.
   const deitado = new T.Group(); deitado.add(...g.children); g.add(deitado); deitado.rotation.z = Math.PI / 2; deitado.position.set(1, 7.3, 0);

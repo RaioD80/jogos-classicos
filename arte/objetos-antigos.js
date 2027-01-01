@@ -131,7 +131,22 @@ export const bolaDeAco = (k, g, r = 1.5) => { const t = textura(512, 256, (c) =>
 /** Parede de tijolos de luz. linhas: uma cor por fila, de cima para baixo. faltam: os que já caíram, em "fila,coluna". */
 export function paredeDeTijolos(k, g, linhas, n = 7, faltam = [], { w = 2.5, h = 1.15, d = 1.2 } = {}) { linhas.forEach((c, j) => { const m = brilho(c, .34, .32); for (let i = 0; i < n; i++) if (!faltam.includes(`${j},${i}`)) k.caixa(g, w - .16, h - .14, d, m, (i - (n - 1) / 2) * w, (linhas.length - 1 - j) * h, 0, null, .14); }); }
 
+// ---------- Mine Storm ----------
+
+/** Risco de luz entre dois pontos, com a ponta mais brilhante. */
+const risco = (k, g, a, b, r, m) => { const p = new T.Vector3(...a), q = new T.Vector3(...b), t = k.por(g, new T.CylinderGeometry(r, r, p.distanceTo(q), 10), m, 0, 0, 0); t.position.copy(p).add(q).multiplyScalar(.5); t.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), q.sub(p).normalize()); };
+/** Desenho em pé, feito de riscos de luz: o mesmo contorno na frente e atrás, com as pontas ligadas. contorno: [x, y]. ligar: de quantas em quantas pontas. */
+export function aramado(k, g, contorno, { c = "#dff0ff", luz = "#4aa8ff", fundo = .9, r = .13, ligar = 1, y = 0 } = {}) {
+  const m = brilho(c, .9, .3), fraco = brilho(luz, .8, .3), n = contorno.length; contorno.forEach(([a, b], i) => { const [d, e] = contorno[(i + 1) % n]; risco(k, g, [a, b + y, fundo / 2], [d, e + y, fundo / 2], r, m); risco(k, g, [a, b + y, -fundo / 2], [d, e + y, -fundo / 2], r * .8, fraco); if (i % ligar === 0) risco(k, g, [a, b + y, fundo / 2], [a, b + y, -fundo / 2], r * .7, fraco); k.por(g, esfera(r * 1.7, 12), m, a, b + y, fundo / 2); });
+}
+const pontas = (n, r, dentro, giro = 0) => Array.from({ length: n * 2 }, (_, i) => { const a = i / n / 2 * TAU + giro, q = i % 2 ? r * dentro : r; return [Math.cos(a) * q, Math.sin(a) * q]; });
+/** Mina do espaço, só no contorno. tipo: 0 tem quatro pontas; 1, uma cruz no meio; 2, seis pontas. */
+export function minaDeLuz(k, g, tipo = 0, r = 2.2, luz = "#4aa8ff") { aramado(k, g, tipo === 2 ? pontas(6, r, .54, .26) : pontas(4, r, .42, tipo ? .785 : 0), { luz, fundo: r * .4, r: r * .06, y: r }); if (tipo === 1) { const m = brilho("#dff0ff", .9, .3); risco(k, g, [-r * .34, r, 0], [r * .34, r, 0], r * .06, m); risco(k, g, [0, r * .66, 0], [0, r * 1.34, 0], r * .06, m); } }
+/** A nave do jogo: uma seta de luz, com a chama atrás. */
+export function naveDeLuz(k, g, t = 1, luz = "#ffcf3a") { aramado(k, g, [[0, 3 * t], [1.9 * t, -2.4 * t], [0, -1.1 * t], [-1.9 * t, -2.4 * t]], { luz, fundo: .9 * t, r: .14 * t }); const m = brilho("#ff8a3a", .9, .3); risco(k, g, [-.8 * t, -1.9 * t, 0], [0, -3.7 * t, 0], .11 * t, m); risco(k, g, [.8 * t, -1.9 * t, 0], [0, -3.7 * t, 0], .11 * t, m); }
+
 export const PISOS = {
+  vetor: () => ({ tampo: { map: textura(1024, 536, (c) => { liso(c, 1024, 536, "#0c1c58"); for (let p = 0; p < 2; p++) { c.strokeStyle = p ? "#8fd0ff" : "#2a5ad0"; c.lineWidth = p ? 4 : 13; for (let i = 0; i <= 12; i++) { c.beginPath(); c.moveTo(i * 85.3, 0); c.lineTo(i * 85.3, 536); c.stroke(); } for (let j = 0; j <= 6; j++) { c.beginPath(); c.moveTo(0, j * 85 + 12); c.lineTo(1024, j * 85 + 12); c.stroke(); } } }), w: 40, h: 21, brilho: .8 }, frente: { map: textura(256, 256, (c) => { ["#f0c93a", "#e0443a", "#1d3fa8", "#122a78", "#0a1848"].forEach((q, i) => { c.fillStyle = q; c.fillRect(0, [0, 30, 52, 110, 170][i], 256, 256); }); }), w: 8, h: 5 } }),
   pinball: () => ({ tampo: { map: textura(1024, 536, (c) => {
     liso(c, 1024, 536, "#2c1f78"); const volta = (x, y, r, q, l) => { c.strokeStyle = q; c.lineWidth = l; c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke(); }; [[250, 560, 330], [800, 560, 300]].forEach(([x, y, r]) => ["#ff5a7a", "#ff9a3c", "#ffe14a", "#3ad6c0"].forEach((q, i) => volta(x, y, r - i * 24, q, 15)));
     const luz = (x, y, r, q) => { c.fillStyle = "#170f45"; c.beginPath(); c.arc(x, y, r + 7, 0, TAU); c.fill(); c.fillStyle = q; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.fillStyle = "rgba(255,255,255,.55)"; c.beginPath(); c.arc(x - r * .3, y - r * .3, r * .34, 0, TAU); c.fill(); }; for (let i = 0; i < 9; i++) luz(66 + i * 112, 40 + (i % 2) * 44, 17, ["#ffe14a", "#ff5a7a", "#3ad6c0"][i % 3]); [[460, 300], [524, 250], [588, 300], [524, 350]].forEach(([x, y], i) => luz(x, y, 24, ["#ff9a3c", "#ffe14a", "#3ad6c0", "#ff5a7a"][i]));

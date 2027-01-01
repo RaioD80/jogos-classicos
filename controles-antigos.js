@@ -2,6 +2,7 @@
 import { Group, Shape, redondo, circulo, comFuros, textura } from "./pecas.js";
 import { PlaneGeometry, SphereGeometry } from "./lib/three.js";
 import { antigas, lenha } from "./pecas-antigas.js";
+import { portateis } from "./pecas-portateis.js";
 
 // Os dois controles do Telejogo II, com o fio até a parte de trás da caixa. Aqui as medidas são as da mesa.
 export function telejogo2(k, g) {
@@ -88,3 +89,18 @@ export function tampaPunho(k, g, { corpo, riscos, ponto } = PUNHO, peca = null, 
   const e = new Group(); e.position.z = 1.88; g.add(e); const tubo = (r, h, c, z, r2) => { const t = k.tubo(e, r, h, c, 0, 0, z, pecaHaste, r2, .03); t.rotation.x = Math.PI / 2; }; tubo(.5, .2, k.plastico(riscos, .5), 0, .5); tubo(.17, .5, k.metal("#c9ccd1", .24), .16); k.laje(e, pedaco(.4, .36), .34, k.plastico(corpo, .22, .02), 0, 0, .5, pecaHaste, .13, 5).rotation.x = Math.PI / 2; tubo(.11, .03, k.metal(ponto, .3), .84);
 }
 export function channelf(k, g, outras) { const cores = { ...PUNHO, ...outras }; corpoPunho(k, g, cores); tampaPunho(k, k.grupo(g, 0, .58, 0), cores); k.encostar(g, 1.7, 5.2, 0, .2); }
+
+// Controle do Vectrex: uma caixa baixa, com uma alavanca pequena em um anel prateado e quatro botões em fila. Abre em duas metades.
+export const VECTREX = { corpo: "#18181b", azul: "#7fa8ea", vermelho: "#e0483a", nome: "VECTREX" };
+const QUATRO = [-.5, .54, 1.58, 2.62];
+export function corpoVectrex(k, g, { corpo } = VECTREX, pecaAlavanca = null, pecaBotoes = null) {
+  const q = portateis(k), m = k.plastico(corpo, .42, .05), fora = () => redondo(6.4, 2.5, .26), metal = k.metal("#c6cad0", .3); k.laje(g, fora(), .1, m, 0, 0, 0, null, .04); k.laje(g, comFuros(fora(), redondo(6.1, 2.2, .18)), .42, m, 0, .06, 0, null, .03); k.laje(g, redondo(5.9, 2, .1), .07, k.plastico("#3f7a4c", .5), 0, .1, 0, null, .01);
+  q.trilhas(g, QUATRO.map((x) => [x, .2, .3]), .18); q.borrachas(g, redondo(4, .96, .2, 1.06, -.2), QUATRO.map((x) => [x, .2, .32]), pecaBotoes, "#d8d2c4", .2);
+  k.caixa(g, 1.05, .4, 1.05, k.plastico("#26262a", .5), -2.05, .16, .1, pecaAlavanca, .05); k.tubo(g, .34, .2, k.plastico("#3a3a40", .5), -2.05, .54, .1, pecaAlavanca, .42, .06); k.tubo(g, .1, .5, metal, -2.05, .6, .1, pecaAlavanca);
+  [[-2.05, -.62, 0], [-1.28, .1, 1]].forEach(([x, z, l]) => { const t = k.tubo(g, .34, .24, metal, x, .4, z, pecaAlavanca, .34, .04); t.rotation[l ? "z" : "x"] = Math.PI / 2; }); k.caixa(g, .7, .2, .34, k.liso("#efe9da", .5), .3, .17, -.72, null, .03);
+}
+export function tampaVectrex(k, g, { corpo, azul, vermelho, nome } = VECTREX, pecaAlavanca = null) {
+  const m = k.plastico(corpo, .4, .05), prata = k.metal("#c9cdd3", .24), preto = k.plastico("#0d0d0f", .3, .02), aro = (x, r, e) => k.laje(g, comFuros(circulo(r, x, .2), circulo(r - e, x, .2)), .07, prata, 0, .4, 0, null, e * .25, 3); k.laje(g, redondo(6.4, 2.5, .26), .42, m, 0, 0, 0, null, .1, 4); k.laje(g, redondo(6, 2.1, .16), .03, k.plastico("#101012", .34, .03), 0, .41, 0, null, .01);
+  aro(-2.05, .66, .1); aro(-2.05, .42, .05); k.caixa(g, 4, .03, .05, prata, .5, .43, .2, null, .01); k.tubo(g, .36, .1, preto, -2.05, .42, .2, pecaAlavanca, .36, .03); k.tubo(g, .11, .6, preto, -2.05, .44, .2, pecaAlavanca, .15, .04); k.tubo(g, .17, .1, prata, -2.05, 1.02, .2, pecaAlavanca, .15, .04);
+  QUATRO.forEach((x, i) => { aro(x, .42, .08); k.tubo(g, .33, .15, preto, x, .41, .2, null, .33, .05); k.letreiro(g, String(i + 1), .2, vermelho, x, .445, .84, { peso: 800 }); }); k.letreiro(g, nome, .24, azul, 1.06, .445, -.62, { peso: 800, espaco: nome.length > 8 ? 3 : 8, italico: true });
+}
