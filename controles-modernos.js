@@ -10,7 +10,7 @@ const alavanca = (k, g, x, y, z, corpo, { r = .62, topo = "#2b2b31", anel = null
 };
 const botoes = (k, g, x, y, z, passo, r, lista, extra = {}) => lista.forEach(([dx, dz, cor, letra, tinta = "#ffffff"]) => { k.tubo(g, r, .22, k.plastico(cor, extra.aspero ?? .22, .02), x + dx * passo, y, z + dz * passo, null, r, .09); if (letra) k.letreiro(g, letra, r * 1.05, tinta, x + dx * passo, y + .222, z + dz * passo, { peso: 800 }); });
 // Triângulo, círculo, xis e quadrado, desenhados em cima do botão. s: tamanho.
-const simbolo = (k, g, f, m, x, y, z, s) => {
+export const simbolo = (k, g, f, m, x, y, z, s) => {
   const chapa = (forma) => k.laje(g, forma, .012, m, x, y, z, null, 0), tri = (r) => { const t = new Shape(); [[0, r], [r * .92, -r * .62], [-r * .92, -r * .62]].forEach(([u, v], i) => (i ? t.lineTo(u, v) : t.moveTo(u, v))); return t; };
   if (f === "o") chapa(comFuros(circulo(s), circulo(s * .76))); if (f === "q") chapa(comFuros(redondo(s * 1.8, s * 1.8, .02), redondo(s * 1.34, s * 1.34, .01))); if (f === "t") chapa(comFuros(tri(s * 1.2), tri(s * .66)));
   if (f === "x") [-1, 1].forEach((l) => { k.caixa(g, s * 2.3, .012, s * .26, m, x, y, z, null, .002).rotation.y = l * Math.PI / 4; });

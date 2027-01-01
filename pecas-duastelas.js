@@ -1,7 +1,7 @@
 // Os portáteis de duas telas da Nintendo, do primeiro DS ao New 2DS XL: a base tem a tela de toque e a tampa tem a outra.
 // Cada modelo diz as medidas, as cores e o que ele tem de diferente, e a montagem é uma só.
 import { redondo, circulo, comFuros, rotulo } from "./pecas.js";
-import { portateis, conchas, etiquetaTecnica, folha, suave } from "./pecas-portateis.js";
+import { portateis, conchas, etiquetaTecnica, folha, suave, tintas } from "./pecas-portateis.js";
 import { cruz } from "./controles.js";
 
 /**
@@ -17,7 +17,7 @@ import { cruz } from "./controles.js";
 export const duasTelas = (o) => function montar(kit, _, telaPropria) {
   const { medidas: [LARG, PROF, BASE, TAMPA], baixo: [bw, bh, bp], cima: [cw, ch, cp], cores, raio = .38, R = .27, jogo, modelo, energia, cpu, ram, liga = "lado", start = "lado", som = "furos", abxy = ["#5b5f6b"] } = o;
   const k = portateis(kit), { camada, repetir, caixa, tubo, laje, letreiro, placa, parafusos, plastico, prateado, liso, metal, ouro, luz, gCaixa, gTubo, plano, visor, grupo, bateria, falante, trilhas, borrachas, rolo } = k;
-  const tinta = (s) => { const i = s.indexOf(":"), c = s.slice(i + 1); return { metal: () => prateado(c, .32), brilho: () => liso(c, .13), plastico: () => plastico(c, .38, .04), fosco: () => plastico(c, .62, .08) }[s.slice(0, i)](); };
+  const tinta = tintas(k);
   const { W, Z0, ZF, EY, pose, pisoEmPe, piso, tampa, fundo, painel, capa, miolo, moldura } = conchas(kit, k, { LARG, PROF, BASE, TAMPA, raio, R, nos: o.nos ?? [.5, .8], angulo: .5, dobra: o.dobra ?? .62, aba: o.aba ?? .2 });
   const fora = tinta(cores.fora), dentro = tinta(cores.dentro), chao = tinta(cores.fundo), borda = tinta(cores.moldura), tecla = tinta(cores.tecla), letra = cores.letra, preto = plastico("#17171a", .7), vao = liso("#050506", .95), aco = metal("#c3c7cd", .3), dourado = metal("#e0b14a", .26);
   const Q = "frente", M = "moldura", dela = (m, p = Q) => { m.userData.peca = p; return m; }, dois = [-1, 1];

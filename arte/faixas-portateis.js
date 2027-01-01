@@ -3,8 +3,9 @@ import * as O from "./objetos.js";
 import * as N from "./objetos-modernos.js";
 import * as P from "./objetos-portateis.js";
 import * as D from "./objetos-duastelas.js";
+import * as S from "./objetos-psp.js";
 import * as F from "./fundos.js";
-import { casteloGotico, cupulas, eclipse, estrelas } from "./cartoes-portateis.js";
+import { arvoreRedonda, brotos, casteloGotico, cupulas, eclipse, entardecer, estrelas } from "./cartoes-portateis.js";
 import { A, CHAO, L, espalhar, espelhar, piso } from "./partes.js";
 
 export const FAIXAS_PORTATEIS = {
@@ -47,6 +48,16 @@ export const FAIXAS_PORTATEIS = {
     montar(k, objeto) {
       piso(k, objeto, D.PISOS.jardim()); espalhar([[-24.6, -1.8, .5], [-8.6, -1.8, .5], [6.6, -1.8, .5]], (x, z, esc) => D.lapide(k, objeto(x, 0, z, { giro: .1, esc }))); espalhar([[-18, 1, .42, "#4fd4ea"], [-1.6, 1, .42, "#b07aff"], [11.4, 1.2, .4, "#7bea6a"]], (x, y, esc, i, c) => D.fantasma(k, objeto(x, y, -1, { giro: .1, esc }), c)); espalhar([[-13.4, -.8, .48], [2.4, -.8, .48]], (x, z, esc) => O.moeda(k, objeto(x, 0, z, { giro: .2, esc })));
       D.mansao(k, objeto(17.4, 0, -2.6, { giro: -.14, esc: .4 })); D.portao(k, objeto(23.4, 0, -2.4, { esc: .6 }), 6); D.aspirador(k, objeto(21.2, 0, -.2, { giro: -.5, esc: .46 })); D.fantasma(k, objeto(25.4, 1.6, -.6, { giro: -.3, esc: .5 }), "#4fd4ea");
+    },
+  },
+  "patapon": {
+    fundo(g) {
+      F.ceu(g, L, A, entardecer); F.sol(g, 300, 34, 15, "#fff6cf", "#fffbe6");
+      espelhar(g, () => { F.nuvem(g, 44, 18, .6, "#f4fff4", "#a8dcc8"); F.nuvem(g, 190, 13, .5, "#f4fff4", "#a8dcc8"); F.morro(g, 70, CHAO + 4, 150, 24, "#58a898", "#6cbaa2", "#4a9488"); F.morro(g, 220, CHAO + 4, 160, 28, "#4a9a92", "#5cac9c", "#3e8480"); [[30, CHAO, 30], [126, CHAO + 1, 26], [248, CHAO, 32]].forEach(([x, y, a]) => arvoreRedonda(g, x, y, a, "#2d6c76")); brotos(g, "#1f4f5c", [[64, CHAO + 4, 17], [92, CHAO + 4, 12, -1], [172, CHAO + 4, 18], [210, CHAO + 4, 13, -1]]); });
+    },
+    montar(k, objeto) {
+      piso(k, objeto, S.PISOS.tribo()); espalhar([[-26, -1, .44, "arco"], [-22.6, -1, .44, "lanca"], [-19.2, -1, .44, "lanca"], [-15.6, -1, .44, "escudo"], [-6.6, -1, .44, "arco"], [-3.2, -1, .44, "lanca"], [.2, -1, .44, "lanca"], [3.8, -1, .44, "escudo"]], (x, z, esc, i, tipo) => S.guerreiro(k, objeto(x, 0, z, { giro: .1, esc }), tipo)); espalhar([[-11.4, -1, 2.6], [-9.4, -.4, 1.7], [8, -1, 2.4], [10, -.4, 1.6]], (x, z, a, i) => S.broto(k, objeto(x, 0, z), a, i % 2 ? -1 : 1));
+      S.guerreiro(k, objeto(13.4, 0, -1.2, { giro: .1, esc: .48 }), "capitao"); S.tambor(k, objeto(18.6, 0, -.4, { giro: -.1, esc: .54 }), "PATA"); S.torreDeMadeira(k, objeto(24.4, 0, -2, { giro: -.16, esc: .35 }));
     },
   },
 };

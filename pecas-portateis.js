@@ -33,6 +33,9 @@ export function conchas(kit, k, { LARG, PROF, BASE, TAMPA, raio = .36, junto = .
   return { W, Z0, ZF, EY, pose, pisoEmPe, piso: [LARG, PROF * 2], chao, ceu, tampa, fundo, painel, capa, miolo, moldura };
 }
 
+/** Lê a cor de uma peça escrita assim: "metal:#c9cdd3", "brilho:#101014", "plastico:#fff", "fosco:#222" ou "claro:#dfe8ee" (transparente). */
+export const tintas = ({ prateado, liso, plastico, translucido }) => (s) => { const i = s.indexOf(":"), c = s.slice(i + 1); return { metal: () => prateado(c, .32), brilho: () => liso(c, .13), plastico: () => plastico(c, .38, .04), fosco: () => plastico(c, .62, .08), claro: () => translucido(c, .56, .1) }[s.slice(0, i)](); };
+
 /** As partes modernas e as dos portáteis, em volta do kit de peças. */
 export function portateis(kit) {
   const k = modernas(kit), { caixa, tubo, laje, repetir, plano, plastico, liso, metal, gTubo, gCaixa } = k;

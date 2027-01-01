@@ -121,6 +121,9 @@ export function criarTela(canvas, nomeCena = "rio", placar = true) {
     // Pontinhos coloridos espalhados: chip de vídeo cansado ou mau contato no cabo.
     if (defeito === "pontos") for (let i = 0; i < 190; i++) { const v = i + Math.floor(t * 1.5 + i / 190) * 7; ret(["#ffffff", "#ff4fd8", "#4fff7a", "#4fd8ff", "#ffffff"][i % 5], Math.floor(sorte(v) * L / 3) * 3, Math.floor(sorte(v + 91) * A / 3) * 3, i % 6 ? 2 : 6, 2); }
     // A alavanca gasta anda sozinha: a imagem gira e o desenho do canto mostra o empurrão.
+    if (defeito === "mortos") for (let i = 0; i < 17; i++) ret(["#000000", "#ffffff", "#000000", "#ff2a2a", "#2aff4a", "#000000", "#3a6bff"][i % 7], Math.floor(sorte(i * 5 + 3) * (L - 8)) + 4, Math.floor(sorte(i * 7 + 40) * (A - 8)) + 4, 3, 3);
+    if (defeito === "entrelinhas") { const d = Math.round(Math.sin(t * 2) * 2); for (let y = 0; y < A; y += 2) { g.drawImage(canvas, 0, y, L, 1, d, y, L, 1); g.globalAlpha = .34; ret("#000000", 0, y, L, 1); g.globalAlpha = 1; } }
+    if (defeito === "menor") { g.drawImage(canvas, 0, 0, L, A, L * .17, A * .17, L * .66, A * .66); [[0, 0, L, A * .17], [0, A * .83, L, A * .17], [0, 0, L * .17, A], [L * .83, 0, L * .17, A]].forEach(([x, y, w, h]) => ret("#000000", x, y, w + 1, h + 1)); }
     if (defeito === "puxando") {
       const d = Math.floor(t * 16) % L; g.drawImage(canvas, 0, 0, L, A, -d, 0, L, A); g.drawImage(canvas, 0, 0, d, A, L - d, 0, d, A);
       const x = 28, y = A - 28; lapis.bola("#14101a", x, y, 19, 19); lapis.bola("#e8ecff", x, y, 17, 17); lapis.bola("#2a3050", x, y, 15, 15); lapis.bola("#ff5a48", x - 7 + Math.sin(t * 5) * 1.5, y, 7, 7); lapis.poli("#ff5a48", 56, y - 3, 66, y - 3, 66, y - 7, 74, y, 66, y + 7, 66, y + 3, 56, y + 3);

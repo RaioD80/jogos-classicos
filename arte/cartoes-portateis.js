@@ -4,6 +4,7 @@ import * as O from "./objetos.js";
 import * as N from "./objetos-modernos.js";
 import * as P from "./objetos-portateis.js";
 import * as D from "./objetos-duastelas.js";
+import * as S from "./objetos-psp.js";
 import * as F from "./fundos.js";
 import { DIA, colar, lombada, radial, retrato, titulo } from "./partes.js";
 
@@ -21,6 +22,11 @@ export const cupulas = (g, base, lista, parede = "#5a2f7a", luz = "#7a4494") => 
 export const eclipse = (g, x, y, r) => { for (let i = 6; i > 0; i--) { g.globalAlpha = .13; g.fillStyle = i % 2 ? "#ffb14a" : "#ff6a5a"; g.beginPath(); g.arc(x, y, r + i * r * .17, 0, 7); g.fill(); } g.globalAlpha = 1; for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283, q = r * (i % 2 ? 1.36 : 1.6); F.poligono(g, "#ffd98a", [[x + Math.cos(a - .09) * r, y + Math.sin(a - .09) * r], [x + Math.cos(a) * q, y + Math.sin(a) * q], [x + Math.cos(a + .09) * r, y + Math.sin(a + .09) * r]]); } F.bola(g, "#fff2c8", x, y, r * 1.08); F.bola(g, "#17102c", x, y, r); };
 /** Castelo de vampiro pintado ao longe: torres finas [x, largura, altura]. */
 export const casteloGotico = (g, base, lista, c = "#2a1c4c", luz = "#f2a63c") => lista.forEach(([x, l, a], i) => { g.fillStyle = c; g.fillRect(x - l / 2, base - a, l, a); F.poligono(g, c, [[x - l * .66, base - a], [x, base - a - l * 1.7], [x + l * .66, base - a]]); g.fillStyle = luz; [[-.2, .8], [.12, .55], [-.1, .3]].forEach(([d, p], j) => (i + j) % 3 && g.fillRect(Math.round(x + d * l), Math.round(base - a * p), 1.6, 3)); });
+
+/** Paisagem do Patapon: faixas de céu, árvores redondas e brotos enrolados, tudo em silhueta. */
+export const arvoreRedonda = (g, x, y, a, c) => { g.fillStyle = c; g.fillRect(x - a * .05, y - a * .7, a * .1, a * .7); [[0, .78, .36, .26], [-.26, .6, .2, .14], [.27, .62, .2, .14]].forEach(([p, q, r, s]) => F.bola(g, c, x + p * a, y - q * a, r * a, s * a)); };
+export const brotos = (g, c, lista) => { g.strokeStyle = c; g.lineCap = "round"; lista.forEach(([x, y, a, l = 1]) => { g.lineWidth = Math.max(1.6, a * .1); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x - l * a * .16, y - a * .5, x, y - a * .8); for (let i = 0; i < 12; i++) { const t = Math.PI - i * .62, s = a * .2 * (1 - i * .06); g.lineTo(x + l * (a * .2 + Math.cos(t) * s), y - a * .8 - Math.sin(t) * s); } g.stroke(); }); };
+export const entardecer = [[0, "#1b95ac"], [.16, "#36b2b6"], [.34, "#7fcfac"], [.5, "#d3e49a"], [.64, "#ffe08e"], [.78, "#ffb36c"], [1, "#ff8a5c"]];
 
 export const PORTATEIS = {
   "tetris": {
@@ -111,6 +117,26 @@ export const PORTATEIS = {
         colar(c, retrato(760, 960, 13.6, (k, g, objeto) => D.mansao(k, objeto(0, -8.4, 0, { giro: -.2 })), { olho: [0, 2, 30] }), w / 2 - 330, 420, 660, undefined, { cor: "#0c0f2c", traco: 11 }); const f = (cor, claro, giro) => retrato(420, 480, 6.6, (k, g, objeto) => D.fantasma(k, objeto(0, -2.8, 0, { giro }), cor, { claro }), { olho: [0, 1, 30] });
         colar(c, f("#4fd4ea", "#d6fbff", .3), 20, 520, 280, undefined, { cor: "#0c0f2c", traco: 8, giro: -.1 }); colar(c, f("#b07aff", "#ecdcff", -.3), w - 300, 600, 280, undefined, { cor: "#0c0f2c", traco: 8, giro: .12 }); colar(c, retrato(720, 620, 11.4, (k, g, objeto) => D.aspirador(k, objeto(-.8, -3.6, 0, { giro: -.5 })), { olho: [2, 5, 30] }), w / 2 - 290, 900, 640, undefined, { cor: "#0c0f2c", traco: 11 });
         titulo(c, [["LUIGI'S", .72], ["MANSION 2"]], { x: 60, y: 160, larg: w - 120, fonte: "400 {}px 'Luckiest Guy'", tintas: ["#eaffb0", "#7be04a"], contorno: "#0c1a30", traco: .22, folga: .84, sombra: .05 }); faixaDeCima(c, w, "NINTENDO 3DS", "#c8242c", "#ffffff");
+      },
+    },
+  },
+  "patapon": {
+    luz: { ...DIA, sol: ["#ffe6b8", 3.1, [-15, 24, 16]], contra: ["#ffb078", 1.6, [14, 12, -18]] },
+    fundo(g, w, h) {
+      F.ceu(g, w, 216, entardecer); F.sol(g, 196, 74, 36, "#fff6cf", "#fffbe6"); [[40, 40, .9], [124, 62, .6], [262, 34, .7]].forEach(([x, y, t]) => F.nuvem(g, x, y, t, "#f4fff4", "#a8dcc8")); F.morro(g, 40, 200, 150, 44, "#58a898", "#6cbaa2", "#4a9488"); F.morro(g, 230, 204, 170, 52, "#4a9a92", "#5cac9c", "#3e8480");
+      [[22, 190, 54], [96, 194, 42], [262, 192, 58]].forEach(([x, y, a]) => arvoreRedonda(g, x, y, a, "#2d6c76")); F.morro(g, 130, 222, 340, 40, "#2f7078", "#3a7e84", "#255e68"); brotos(g, "#1f4f5c", [[58, 206, 34], [150, 202, 26, -1], [226, 206, 30], [282, 208, 24, -1]]);
+    },
+    montar(k, objeto, { console: con, caixa }) {
+      chao(k, objeto, S.PISOS.tribo()); caixa(-7.7, -3.4, .4); con(5, 3, -.3, 1.36); S.torreDeMadeira(k, objeto(12.4, 0, -8, { giro: -.24, esc: .74 })); S.guerreiro(k, objeto(.9, 0, -5.8, { giro: .1, esc: 1.06 }), "capitao"); S.guerreiro(k, objeto(7.2, 0, -7.2, { giro: -.06, esc: .84 }), "lanca");
+      S.grito(k, objeto(-.2, 11.4, -5, { giro: .06 }), "PATA", "#ff5f4a", 5.6); S.tambor(k, objeto(-10.6, 0, 6.2, { giro: .36, esc: .82 }), "PATA"); S.guerreiro(k, objeto(-3.5, 0, 7.8, { giro: .24, esc: .74 }), "escudo"); S.guerreiro(k, objeto(11.1, 0, 5.4, { giro: -.34, esc: .8 }), "arco"); S.broto(k, objeto(-13.4, 0, .6, { giro: .2 }), 4.4); S.broto(k, objeto(1.4, 0, 9.4), 2.5, -1); S.broto(k, objeto(7.6, 0, 9.2), 2.9);
+    },
+    console: "psp",
+    caixa: {
+      cor: "#eceae4", lombada: lombada("#23262f", "PATAPON", "#ffd23a", "400 {}px 'Bowlby One'", 104),
+      pintar(c, w, h) {
+        degrade(c, w, h, entardecer); radial(c, w, h, w * .6, h * .42, 520, "#fffbe0c0"); c.save(); c.scale(4.6, 4.6); F.sol(c, 130, 124, 46, "#fff6cf", "#fffbe6"); F.morro(c, 50, 226, 190, 60, "#58a898", "#6cbaa2", "#4a9488"); [[28, 210, 78], [176, 214, 66]].forEach(([x, y, a]) => arvoreRedonda(c, x, y, a, "#2d6c76")); F.morro(c, 110, 262, 330, 60, "#2f7078", "#3a7e84", "#255e68"); brotos(c, "#1f4f5c", [[66, 226, 40], [150, 226, 34, -1]]); c.fillStyle = "#1d1428"; c.fillRect(0, 262, 260, 80); brotos(c, "#1d1428", [[12, 264, 30], [196, 264, 34, -1]]); c.restore();
+        const f = (tipo, larg, giro = .1) => retrato(620, 760, larg, (k, g, objeto) => S.guerreiro(k, objeto(-.9, -5.6, 0, { giro }), tipo), { olho: [0, 2, 30] }), t = { cor: "#fff6dc", traco: 9 }; colar(c, f("arco", 11), -30, 800, 420, undefined, t); colar(c, f("lanca", 12), w - 440, 700, 480, undefined, t); colar(c, retrato(700, 900, 13.4, (k, g, objeto) => S.guerreiro(k, objeto(-1.6, -7, 0, { giro: .1 }), "capitao"), { olho: [0, 2, 30] }), w / 2 - 340, 440, 700, undefined, { cor: "#fff6dc", traco: 11 });
+        titulo(c, [["PATAPON"]], { x: 48, y: 190, larg: w - 96, fonte: "400 {}px 'Bowlby One'", tintas: ["#fff3b0", "#ffb42a"], contorno: "#1d1428", traco: .24, sombra: .06 }); faixaDeCima(c, w, "PSP", "#23262f", "#e6ebf5");
       },
     },
   },

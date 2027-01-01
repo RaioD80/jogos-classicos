@@ -66,6 +66,8 @@ const CAPAS = new Map([
     curiosidade: "A ideia nasceu quando a família de Shigeru Miyamoto ganhou um cachorro. O microfone do DS ouvia o jogador chamar o filhote pelo nome. Foram quase 24 milhões de cópias, o segundo jogo mais vendido do console." }],
   ["Luigi's Mansion 2", { ...imagensDe("luigis-mansion-2"), cor: "#b9f08a", cena: "luigi",
     curiosidade: "O primeiro Luigi's Mansion, do GameCube, já tinha rodado em 3D dentro da Nintendo. A tela especial custaria bem mais que o próprio console, e a ideia ficou guardada até o 3DS." }],
+  ["Patapon", { ...imagensDe("patapon"), cor: "#7fd6c6", cena: "patapon",
+    curiosidade: "Os bichinhos nasceram no site de um artista francês, o Rolito. O criador do jogo viu os desenhos e imaginou uma tropa marchando. O nome imita o som do tambor e o dos passos." }],
 ]);
 
 // Dois jogos do mesmo console em um cartão largo. Só vale quando os dois estão cadastrados.
@@ -104,4 +106,5 @@ const CONSOLES = new Map([
   ["Game Boy Advance", { arquivo: "gba", ano: 2001, versoes: [["gbasp", "Game Boy Advance SP", 2003], ["gbamicro", "Game Boy Micro", 2005], ["gbamicrofamicom", "Micro vinho e dourado", 2005]], falha: "a chave de ligar, que oxidava por dentro: o console não ligava nem com pilhas novas." }],
   ["Nintendo DS", { arquivo: "ds", ano: 2004, versoes: [["dslite", "Nintendo DS Lite", 2006], ["dsi", "Nintendo DSi", 2008], ["dsixl", "Nintendo DSi XL", 2009]], falha: "a tela de toque, que parava de obedecer na beirada por causa da sujeira presa embaixo da moldura." }],
   ["Nintendo 3DS", { arquivo: "n3ds", ano: 2011, versoes: [["n3dsxl", "Nintendo 3DS XL", 2012], ["n2ds", "Nintendo 2DS", 2013], ["new3ds", "New Nintendo 3DS", 2014], ["new2dsxl", "New Nintendo 2DS XL", 2017]], falha: "o direcional redondo, que gastava e fazia o boneco andar sozinho." }],
+  ["PSP", { arquivo: "psp", ano: 2004, versoes: [["psp2000", "PSP 2000", 2007], ["psp3000", "PSP 3000", 2008], ["pspgo", "PSP go", 2009], ["pspstreet", "PSP Street", 2011]], falha: "o botão quadrado dos primeiros, que ficava torto: a tela larga empurrou o contato dele para o lado." }],
 ]);

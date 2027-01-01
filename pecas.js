@@ -19,7 +19,7 @@ export function redondo(w, d, r, x = 0, z = 0) {
 }
 export function trapezio(w, d, r) { const s = new Shape(), a = w / 2, b = d / 2, i = d * .22; s.moveTo(-a + r, -b); s.lineTo(a - r, -b); s.quadraticCurveTo(a, -b, a - i * .2, -b + r); s.lineTo(a - i, b - r); s.quadraticCurveTo(a - i - .03, b, a - i - r, b); s.lineTo(-a + i + r, b); s.quadraticCurveTo(-a + i + .03, b, -a + i, b - r); s.lineTo(-a + i * .2, -b + r); s.quadraticCurveTo(-a, -b, -a + r, -b); return s; }
 export function circulo(r, x = 0, z = 0) { const s = new Shape(); s.absarc(x, -z, r, 0, Math.PI * 2); return s; }
-export function curvas(inicio, ...trechos) { const s = new Shape(); s.moveTo(...inicio); trechos.forEach((t) => s.bezierCurveTo(...t)); return s; }
+export function curvas(inicio, ...trechos) { const s = new Shape(); s.moveTo(...inicio); trechos.forEach((t) => (t.length > 2 ? s.bezierCurveTo(...t) : s.lineTo(...t))); return s; }
 export function comFuros(forma, ...furos) { forma.holes.push(...furos); return forma; }
 
 // Normais com peso: em cada quina, a face maior manda mais. As faces planas ficam planas e só a quina brilha.
