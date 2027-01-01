@@ -62,7 +62,8 @@ insert into public.consoles (nome, ano, cor) values
   ('PSP', 2004, '#34507a'),
   ('PS Vita', 2011, '#2456c8'),
   ('Telejogo', 1977, '#a83f12'),
-  ('Odyssey', 1978, '#1a6673');
+  ('Odyssey', 1978, '#1a6673'),
+  ('Intellivision', 1980, '#7d5f1f');
 
 insert into public.jogos (nome, ano, descricao, console_id)
 select v.nome, v.ano, v.descricao, c.id
@@ -98,6 +99,7 @@ from (values
   ('Patapon', 2007, 'Um exército de um olho só que marcha no ritmo do tambor.', 'PSP'),
   ('Persona 4 Golden', 2012, 'Uma TV que acende sozinha à meia-noite e um mistério para resolver com os amigos.', 'PS Vita'),
   ('Pong', 1972, 'Duas raquetes, uma bolinha e a família inteira na frente da TV.', 'Telejogo'),
-  ('Come-Come', 1981, 'Os pontinhos fogem, e o último corre tanto quanto você.', 'Odyssey')
+  ('Come-Come', 1981, 'Os pontinhos fogem, e o último corre tanto quanto você.', 'Odyssey'),
+  ('Astrosmash', 1981, 'Pedras caem do céu sem parar, e só o seu canhão pode acertar todas.', 'Intellivision')
 ) as v (nome, ano, descricao, console)
 join public.consoles c on c.nome = v.console;

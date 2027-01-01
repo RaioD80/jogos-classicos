@@ -26,12 +26,6 @@ export function cartucho(kit, pai, x, z) {
   adesivo(pai, 3.3, 2.1, .02, rotulo(1000, 636, "comecome", 2.3, { titulo: "COME-COME", fundo: "#e8482c", cor: "#fff6dc", faixa: .24 }), x, .52, z + .365);
 }
 
-/** Fonte de dentro: o transformador, o regulador no dissipador e os capacitores, em uma placa só dela. */
-export function fonteDeDentro(k, v, pai, x, z, d = 6.8) {
-  const q = k.placa(pai, 3.1, d, x, z, { semente: 33, verde: "#a07a42", claro: "#b48f55" }); v.trafo(pai, x, q.T, z - d / 2 + 1.2, { w: 1.9, h: 1.2, d: 1.5, peca: "trafo" }); q.usar(x, z - d / 2 + 1.2, 3, 2); v.dissipador(pai, q, x, z + .4, { w: 1.9, h: .74 });
-  [[-.8, 1.5, .34, .58], [.1, 1.55, .26, .54], [.85, 1.5, .22, .5], [-.5, 2.4, .2, .4]].forEach(([a, c, r, h]) => q.capacitor(x + a, z + c, r, h)); [0, 1, 2, 3].forEach((i) => k.caixa(pai, .3, .09, .11, k.liso("#1b1c1f", .5), x + .3 + i % 2 * .5, q.T, z + 2.3 + (i > 1 ? .4 : 0), null, .02)); q.espalhar(8); return q;
-}
-
 /** Console inteiro. Os modelos mudam de cor, de teclado, de chips e do que vai impresso em cima. */
 export const montarCom = ({ cor = "#a9adb0", fundo = "#8b9094", brilho = .42, quina = .16, teclas, chips, verde = "#2f6a3a", claro = "#478a50", semente = 78, aro = "#c4c8cc", impresso }) => (kit) => {
   const k = modernas(kit), v = antigas(k), { camada, repetir, caixa, tubo, laje, perfil, bandeja, letreiro, plastico, liso, metal, borracha, gCaixa, gTubo } = k, prata = k.prateado(cor, brilho), preto = plastico("#1a1a1e", .44), fosco = plastico("#131316", .6), vao = liso("#060607", .95), CREME = "#eef0ec", inclinado = (c, y) => { const g = new Group(); g.position.y = y; g.rotation.x = INC; c.add(g); return g; }, meio = (BAIXO + ALTO) / 2;
@@ -39,7 +33,7 @@ export const montarCom = ({ cor = "#a9adb0", fundo = "#8b9094", brilho = .42, qu
   const base = camada(0, -2.9, { nome: "Base" }); bandeja(base, LARG, PROF, .22, CHAO, k.prateado(fundo, brilho + .04)); repetir(base, gTubo(.34, .12), borracha("#17171a"), [[-5.4, -3.6], [5.4, -3.6], [-5.4, 3.6], [5.4, 3.6]].map(([x, z]) => [x, -.04, z]));
   const tras = new Group(); tras.position.z = -F; tras.rotation.y = Math.PI; base.add(tras); tubo(tras, .2, .08, metal("#d9dce0", .25), -4.3, .5, .02).rotation.x = Math.PI / 2; [1.4, 3].forEach((x) => { tubo(tras, .24, .05, fosco, x, .48, .02).rotation.x = Math.PI / 2; }); repetir(tras, gCaixa(.1, .4, .05, .01), vao, Array.from({ length: 12 }, (_, i) => [4 + i * .17, .28, .01]));
 
-  fonteDeDentro(k, v, camada(.3, -1.9, { nome: "Fonte de dentro" }), -4.45, .2);
+  v.fonteDeDentro(camada(.3, -1.9, { nome: "Fonte de dentro" }), -4.45, .2);
   const nivel = camada(.3, -.7, { nome: "Placa-mãe" }), p = k.placa(nivel, 8.6, 7, 1.7, .2, { semente, verde, claro }); k.encaixe(nivel, 4.1, 0, -2.2, "encaixe"); p.usar(0, -2.2, 4.5, 1.2); v.modulador(nivel, 4.3, p.T, -2.55, { w: 1.7 }); p.usar(4.3, -2.55, 2, 1.3); chips.forEach((c) => p.chip(...c)); tomadaDaFita(k, nivel, p, 3.3, -.9); p.espalhar(52);
 
   // Tampa: a fenda do cartucho atrás, e um rebaixo para o teclado na frente

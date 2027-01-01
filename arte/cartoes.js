@@ -1,6 +1,7 @@
 // Imagem de cada cartão: a caixa do jogo, o console e o controle dentro do mundo do jogo.
 import { T, maquete, pixelar, reduzir, tela, textura } from "./base.js";
 import { redondo } from "../pecas.js";
+import { antigas } from "../pecas-antigas.js";
 import * as O from "./objetos.js";
 import * as F from "./fundos.js";
 import { DIA, caixaDoJogo, campina, colar, console3d, controle, liso2, lombada, pista, radial, retrato, titulo } from "./partes.js";
@@ -283,7 +284,8 @@ export async function cartao(nome) {
   });
   if (j.fio) { // cabo do controle até a tomada do console
     cena.updateMatrixWorld(true); const [de, ate] = j.fio, tras = Math.sign(ate[2]), a = gk.localToWorld(new T.Vector3(...de)), a2 = gk.localToWorld(new T.Vector3(de[0], de[1] + .3, de[2] - 1.5)), b = gc.localToWorld(new T.Vector3(...ate)), b2 = gc.localToWorld(new T.Vector3(ate[0], .25, ate[2] + tras * 2));
-    const m = new T.Vector3((a2.x + b2.x) / 2, .22, (a2.z + b2.z) / 2); k.cabo(objeto(), [a, a2.setY(Math.max(.3, a2.y * .5)), m, b2, b].map((v) => v.toArray()), .2, O.cor("#2a2935", .5));
+    const m = new T.Vector3((a2.x + b2.x) / 2, j.mola ? .5 : .22, (a2.z + b2.z) / 2), pontos = [a, a2.setY(Math.max(.3, a2.y * .5)), m, b2, b].map((v) => v.toArray()), borracha = O.cor("#2a2935", .5);
+    if (j.mola) antigas(k).enrolado(objeto(), pontos, { R: j.mola[0], r: .13, voltas: j.mola[1], m: borracha }); else k.cabo(objeto(), pontos, .2, borracha); // mola: o fio enrolado, como o de telefone
   }
   const larg = U * L / LARGURA, alt = U * A / LARGURA, camera = new T.OrthographicCamera(-larg / 2, larg / 2, alt / 2, -alt / 2, .1, 200), el = .47;
   camera.position.set(0, Math.sin(el) * 80, Math.cos(el) * 80); camera.lookAt(0, 0, 0); camera.position.y += 8.2;

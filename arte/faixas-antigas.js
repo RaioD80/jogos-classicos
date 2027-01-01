@@ -3,7 +3,7 @@ import * as O from "./objetos.js";
 import * as N from "./objetos-modernos.js";
 import * as R from "./objetos-antigos.js";
 import * as F from "./fundos.js";
-import { SETENTA, arcos, labirintoDeFundo, partida } from "./cartoes-antigos.js";
+import { SETENTA, arcos, ceuDeMeteoros, labirintoDeFundo, partida } from "./cartoes-antigos.js";
 import { estrelas } from "./cartoes-portateis.js";
 import { A, CHAO, L, espalhar, espelhar, piso } from "./partes.js";
 
@@ -20,6 +20,13 @@ export const FAIXAS_ANTIGAS = {
     montar(k, objeto) {
       piso(k, objeto, R.PISOS.labirinto()); R.paredeAcesa(k, objeto(-19, 0, -3.4), [[-9, 2], [-9, 0], [-1.5, 0]], "#8a5af0", { h: 1.5, t: .6 }); R.paredeAcesa(k, objeto(-4, 0, -3.4), [[-6, 0], [5, 0], [5, 2]], "#8a5af0", { h: 1.5, t: .6 }); [-24, -20.5, -17, -13.5, -10, -6.5, -3, .5, 4, 7.5].forEach((x, i) => R.pontinho(k, objeto(x, .7, -.6), i % 4 === 1, .66));
       R.comilao(k, objeto(14, 0, -1.6, { giro: -.5, esc: .66 })); R.polvinho(k, objeto(19.6, 0, -2, { giro: -.5, esc: .64 })); R.polvinho(k, objeto(24.4, 0, -2.2, { giro: -.5, esc: .58 }), "#4fd97a");
+    },
+  },
+  "astrosmash": {
+    fundo(g) { ceuDeMeteoros(g, L / 2, CHAO, 1); g.save(); g.translate(L / 2, 0); ceuDeMeteoros(g, L / 2, CHAO, 1); g.restore(); },
+    montar(k, objeto) {
+      piso(k, objeto, R.PISOS.cratera()); const p = (c, x, y, r, s, z = -1.4) => R.pedraEspacial(k, objeto(x, y, z, { giro: s }), c, r, s); [["#6ab8ff", -25, 0, 1.2, 7], ["#ffd23f", -17.4, 0, .7, 3], ["#ff8ad0", -9.6, 0, 1, 4], ["#4fd35a", -1.4, 0, .74, 5], ["#ff6a3c", 6.4, 0, 1.1, 2]].forEach((a) => p(...a));
+      R.canhaoEspacial(k, objeto(19.6, 0, -1.6, { esc: .6 })); p("#ff6a3c", 13.4, 1.7, 1.5, 2, -3); p("#4fd35a", 25.6, 2.5, 1.3, 5, -3); R.bombaGiratoria(k, objeto(26.3, 0, 1.4, { esc: .6 }), 1.1);
     },
   },
 };

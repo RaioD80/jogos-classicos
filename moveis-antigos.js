@@ -1,7 +1,7 @@
 // Móveis e enfeites dos quartos dos consoles mais antigos. Junta com os do moveis-novos.js: const k = antigos(kit).
 import { impressao, novos } from "./moveis-novos.js";
-import { Shape, comFuros, redondo, sorteio, textura } from "./pecas.js";
-import { CylinderGeometry, SphereGeometry, TorusGeometry } from "./lib/three.js";
+import { Shape, circulo, comFuros, redondo, sorteio, textura } from "./pecas.js";
+import { CylinderGeometry, RepeatWrapping, ShapeGeometry, SphereGeometry, TorusGeometry } from "./lib/three.js";
 
 export function antigos(kit) {
   const k = novos(kit), { grupo, caixa, tubo, laje, por, repetir, cabo, torno, chapa, encostar, mapa, plastico, liso, metal, luz, gCaixa, gTubo } = k;
@@ -44,5 +44,38 @@ export function antigos(kit) {
       const terra = (cor, ...p) => { c.fillStyle = cor; c.beginPath(); p.forEach(([a, b], i) => { const [q, s] = p[(i + 1) % p.length]; c[i ? "quadraticCurveTo" : "moveTo"](a, b, (a + q) / 2, (b + s) / 2); }); c.closePath(); c.fill(); }; terra("#e0b04a", [120, 90], [250, 70], [330, 110], [300, 180], [240, 220], [200, 190], [150, 160]); terra("#4fa85a", [270, 250], [350, 262], [392, 310], [360, 370], [316, 450], [290, 400], [270, 320]); terra("#d8713a", [500, 190], [590, 180], [640, 240], [610, 330], [560, 400], [530, 300], [490, 250]); terra("#8fb84a", [500, 90], [640, 70], [820, 80], [900, 140], [820, 220], [740, 250], [680, 200], [580, 170]); terra("#c85a5a", [800, 330], [890, 320], [910, 380], [840, 410]); });
     torno(g, [[0, 0], [r * .7, 0], [r * .7, .2], [.3, .45], [.16, .9], [0, .9]], latao); const e = grupo(g, 0, r + 1, 0); e.rotation.z = -.4; const b = por(e, new SphereGeometry(r, 48, 32), k.estampa(mar, .42), 0, 0, 0); b.rotation.y = 2.4; const a = por(e, new TorusGeometry(r + .16, .08, 8, 44, Math.PI), latao, 0, 0, 0); a.rotation.z = Math.PI / 2; [-1, 1].forEach((l) => tubo(e, .07, .3, latao, 0, l * (r + .02) - .15, 0)); return g;
   };
-  return { ...k, maquinaDeEscrever, lampadaDeBanqueiro, aquario, lombadas, globo };
+  /** Troféu dourado na base de madeira. tipo: "taca" ou "estrela". */
+  const trofeu = (pai, x, y, z, { t = 1, tipo = "taca", placa = "1º LUGAR", cor = "#e2ab2c" } = {}) => {
+    const g = grupo(pai, x, y, z, 0, t), ouro = metal(cor, .16); caixa(g, 2.4, 1, 1.7, plastico("#4a2214", .34), 0, 0, 0, null, .08); caixa(g, 1.9, .2, 1.3, plastico("#2b1a14", .4), 0, 1, 0, null, .05); caixa(g, 1.5, .5, .04, metal("#e8c668", .3), 0, .25, .85, null, .01); k.letreiro(g, placa, .2, "#4a2a10", 0, .5, .875, { de: "frente", peso: 800 });
+    if (tipo === "taca") { torno(g, [[0, 1.2], [.66, 1.2], [.62, 1.4], [.2, 1.62], [.16, 2.1], [.34, 2.24], [.16, 2.4], [.3, 2.66], [.98, 3.3], [1.1, 4.5], [1.18, 4.56], [1.04, 4.56], [.9, 3.4], [0, 2.9]], ouro).material.side = 2; [-1, 1].forEach((l) => cabo(g, [[l * 1.06, 4.3, 0], [l * 1.72, 4.3, 0], [l * 1.66, 3.5, 0], [l * .8, 3.05, 0]], .1, ouro)); }
+    else { [-.6, .6].forEach((a) => tubo(g, .13, 1.9, ouro, a, 1.2, 0)); caixa(g, 1.7, .2, .9, ouro, 0, 3.1, 0, null, .05); const s = new Shape(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 + Math.PI / 2, r = i % 2 ? .46 : 1.1; s[i ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r); } s.closePath(); const e = laje(g, s, .34, ouro, 0, 4.4, -.17, null, .1); e.rotation.x = Math.PI / 2; }
+    return g;
+  };
+
+  /** Flâmula de feltro, pregada na parede. */
+  const flamula = (pai, x, y, z, texto, cor, tinta = "#fff3d6", giro = 0, t = 1) => {
+    const g = grupo(pai, x, y, z, 0, t), s = new Shape(); g.rotation.z = giro; s.moveTo(0, 1.5); s.lineTo(8, .12); s.lineTo(8, -.12); s.lineTo(0, -1.5); s.closePath(); const m = plastico(cor, .95, .5); laje(g, s, .08, m, 0, 0, 0, null, .01).rotation.x = Math.PI / 2; caixa(g, .6, 3.1, .12, plastico(tinta, .95, .5), .1, -1.55, .05, null, .02); [-1.1, 0, 1.1].forEach((a) => caixa(g, .8, .16, .05, m, -.5, a - .08, .05, null, .01)); k.letreiro(g, texto, 1.15, tinta, 3.1, 0, .1, { de: "frente", peso: 900, espaco: 4 }); return g;
+  };
+
+  /** Alvo de dardos com três dardos. */
+  const alvoDeDardos = (pai, x, y, z, r = 3.4) => {
+    const g = grupo(pai, x, y, z), map = textura(720, 720, (c, w) => {
+      const m = w / 2, R = (q) => q * m; c.fillStyle = "#17151a"; c.fillRect(0, 0, w, w); for (let i = 0; i < 20; i++) { const a = (i - .5) * Math.PI / 10, b = a + Math.PI / 10, fatia = (r1, r2, q) => { c.fillStyle = q; c.beginPath(); c.arc(m, m, R(r1), a, b); c.arc(m, m, R(r2), b, a, true); c.fill(); }; fatia(.78, .08, i % 2 ? "#f3e6c4" : "#1f1c20"); fatia(.78, .71, i % 2 ? "#c8342a" : "#2f8a46"); fatia(.5, .44, i % 2 ? "#c8342a" : "#2f8a46"); }
+      c.fillStyle = "#2f8a46"; c.beginPath(); c.arc(m, m, R(.1), 0, 7); c.fill(); c.fillStyle = "#c8342a"; c.beginPath(); c.arc(m, m, R(.05), 0, 7); c.fill(); c.fillStyle = "#f3e6c4"; c.font = "800 50px Gabarito, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5].forEach((n, i) => { const a = i * Math.PI / 10 - Math.PI / 2; c.fillText(n, m + Math.cos(a) * R(.885), m + Math.sin(a) * R(.885)); });
+    }); const d = tubo(g, r, .6, plastico("#17151a", .7), 0, 0, 0); d.rotation.x = Math.PI / 2; map.wrapS = map.wrapT = RepeatWrapping; map.repeat.set(.5 / r, .5 / r); map.offset.set(.5, .5); por(g, new ShapeGeometry(circulo(r * .99), 24), mapa(map, .8), 0, 0, .615).castShadow = false;
+    [[.3, .5, "#f0562a"], [-.9, 1, "#2f6fd0"], [1.2, -.7, "#f0562a"]].forEach(([a, b, q]) => { const e = grupo(g, a, b, .6); e.rotation.set(.16, a * .1, 0); [[.05, .5, "#d9dce0"], [.13, .8, "#c9a24a"], [.06, .7, "#1c1c20"]].reduce((n, [s, c, m]) => { tubo(e, s, c, metal(m, .3), 0, 0, n).rotation.x = Math.PI / 2; return n + c; }, 0); [0, 1].forEach((i) => { const p = caixa(e, i ? .06 : .9, i ? .9 : .06, .8, plastico(q, .6), 0, i ? -.45 : -.03, 1.9, null, .01); p.castShadow = true; }); }); return g;
+  };
+
+  /** Abajur de vitral, com flores e folhas de vidro colorido. */
+  const abajurDeVitral = (pai, x, z, { t = 1 } = {}) => {
+    const g = grupo(pai, x, 0, z, .3, t), bronze = metal("#8a5f2c", .34), vidro = textura(1536, 384, (c, w, h) => {
+      c.fillStyle = "#1c120a"; c.fillRect(0, 0, w, h); const r = sorteio(8); for (let j = 0; j < 7; j++) for (let i = 0; i < 24; i++) { c.fillStyle = ["#ffd88a", "#ffc562", "#ffe3a8", "#f8b64a"][Math.floor(r() * 4)]; c.beginPath(); c.roundRect(i * 64 + 4 + (j % 2) * 32, j * 40 + 4, 57, 33, 5); c.fill(); } for (let j = 0; j < 7; j++) { c.fillStyle = "#ffd88a"; c.fillRect(0, j * 40 + 4, j % 2 ? 29 : 0, 33); }
+      for (let i = 0; i < 12; i++) { const X = i * 128 + 64, Y = 270, q = ["#e8344a", "#ff7ab8", "#b04ae0"][i % 3]; [[-48, 44], [48, 44], [0, 74]].forEach(([a, b]) => { c.fillStyle = "#1c120a"; c.beginPath(); c.ellipse(X + a, Y + b, 31, 18, a * .012, 0, 7); c.fill(); c.fillStyle = "#3fae4a"; c.beginPath(); c.ellipse(X + a, Y + b, 26, 13, a * .012, 0, 7); c.fill(); }); for (let p = 0; p < 6; p++) { const a = p * 1.047, e = X + Math.cos(a) * 27, f = Y + Math.sin(a) * 27; c.fillStyle = "#1c120a"; c.beginPath(); c.arc(e, f, 21, 0, 7); c.fill(); c.fillStyle = q; c.beginPath(); c.arc(e, f, 16.5, 0, 7); c.fill(); } c.fillStyle = "#1c120a"; c.beginPath(); c.arc(X, Y, 18, 0, 7); c.fill(); c.fillStyle = "#ffe14a"; c.beginPath(); c.arc(X, Y, 14, 0, 7); c.fill(); }
+    });
+    torno(g, [[0, 0], [2.2, 0], [2.3, .24], [1.3, .6], [.5, 1.1], [.34, 2.4], [.5, 2.7], [.3, 3], [.26, 6.4], [0, 6.4]], bronze); const m = mapa(vidro, .3, { side: 2 }); m.emissive.set("#ffffff"); m.emissiveMap = vidro; m.emissiveIntensity = 1.05; m.color.set("#3a3020"); const s = torno(g, [[4.1, 5], [3.9, 6], [3.2, 7.2], [2, 8.2], [.7, 8.8]], m); s.castShadow = false; torno(g, [[.72, 8.7], [.72, 9], [.3, 9.2], [.24, 9.7], [0, 9.8]], bronze); const aro = por(g, new TorusGeometry(4.1, .1, 8, 56), bronze, 0, 5, 0); aro.rotation.x = Math.PI / 2; por(g, new SphereGeometry(.7, 18, 14), luz("#fff0c0", 2.2), 0, 6.5, 0).castShadow = false; encostar(pai, 4.8 * t, 4.8 * t, x, z); return g;
+  };
+
+  /** Pino de boliche em pé. */
+  const pino = (pai, x, z, t = 1, tombado = 0) => { const g = grupo(pai, x, 0, z, 0, t); if (tombado) { g.position.y = 1.2 * t; g.rotation.set(0, tombado, Math.PI / 2); } torno(g, [[0, 0], [.8, 0], [.98, .5], [1.2, 1.9], [1.12, 2.9], [.66, 4.4], [.5, 5.1], [.56, 5.7], [.72, 6.3], [.66, 6.9], [.34, 7.3], [0, 7.4]], plastico("#f8f3e6", .16, .01)); [[4.66, .6], [5.06, .5]].forEach(([y, r]) => { const a = por(g, new TorusGeometry(r, .09, 8, 30), plastico("#d22a2a", .3), 0, y, 0); a.rotation.x = Math.PI / 2; }); if (!tombado) encostar(pai, 2.2 * t, 2.2 * t, x, z); return g; };
+  return { ...k, maquinaDeEscrever, lampadaDeBanqueiro, aquario, lombadas, globo, trofeu, flamula, alvoDeDardos, abajurDeVitral, pino };
 }

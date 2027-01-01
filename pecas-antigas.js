@@ -81,5 +81,10 @@ export function antigas(k) {
     por(atras, new CylinderGeometry(.62, 3.4, fundo, 4, 1).rotateY(Math.PI / 4).rotateX(-Math.PI / 2).scale(w * .94 / lado, h * .94 / lado, 1), plastico("#4a4d57", .4), x, y, zf - .7 - fundo / 2, peca).castShadow = true; const n = tubo(atras, .4, 1.7, vidro, x, y, zn - 1.6, peca, .4, .1); n.rotation.x = Math.PI / 2;
     [[1.15, .3, -.32], [.98, .28, .04], [.8, .24, .34]].forEach(([r, g, d]) => por(atras, new TorusGeometry(r, g, 12, 36), metal("#c47a3e", .32), x, y, zn - d, peca)); caixa(atras, 1.3, 1.3, .12, plastico("#a07a42", .6), x, y - .65, zn - 1.7, peca, .03); atras.traverse((m) => { m.userData.fio = true; }); // a seta mira no vidro
   };
-  return { giratorio, potenciometro, corredica, chaveNaPlaca, modulador, trafo, numeros, enrolado, dissipador, cinescopio, dela };
+  /** Fonte de dentro: o transformador, o regulador no dissipador e os capacitores, em uma placa só dela. d: o comprimento. */
+  const fonteDeDentro = (pai, x, z, d = 6.8) => {
+    const q = k.placa(pai, 3.1, d, x, z, { semente: 33, verde: "#a07a42", claro: "#b48f55" }), t = z - d / 2 + 1.2; trafo(pai, x, q.T, t, { w: 1.9, h: 1.2, d: 1.5 }); q.usar(x, t, 3, 2); dissipador(pai, q, x, z + .4, { w: 1.9, h: .74 });
+    [[-.8, 1.5, .34, .58], [.1, 1.55, .26, .54], [.85, 1.5, .22, .5], [-.5, 2.4, .2, .4]].forEach(([a, c, r, h]) => q.capacitor(x + a, z + c, r, h)); [0, 1, 2, 3].forEach((i) => caixa(pai, .3, .09, .11, liso("#1b1c1f", .5), x + .3 + i % 2 * .5, q.T, z + 2.3 + (i > 1 ? .4 : 0), null, .02)); q.espalhar(8); return q;
+  };
+  return { giratorio, potenciometro, corredica, chaveNaPlaca, modulador, trafo, numeros, enrolado, dissipador, fonteDeDentro, cinescopio, dela };
 }

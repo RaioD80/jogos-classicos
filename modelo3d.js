@@ -128,6 +128,17 @@ function criarLente(renderer) {
 
 // Leva um fio que já existe para um caminho novo. Só troca os números: criar outro a cada quadro travava a abertura do console.
 const RUMO = new Vector3(), LADO = new Vector3(), CIMA = new Vector3();
+/** Fio enrolado, como o de telefone. mola: o raio de cada volta e quantas voltas ele dá pelo caminho. */
+function enrolar(curva, [R, voltas], passos) {
+  const lado = new Vector3(0, 1, 0), cima = new Vector3(), meio = Array.from({ length: passos + 1 }, (_, i) => curva.getPointAt(i / passos));
+  const pontos = meio.map((p, i) => {
+    RUMO.subVectors(meio[Math.min(passos, i + 1)], meio[Math.max(0, i - 1)]).normalize(); lado.addScaledVector(RUMO, -lado.dot(RUMO));
+    if (lado.lengthSq() < 1e-6) lado.set(RUMO.y, RUMO.z, RUMO.x).addScaledVector(RUMO, -RUMO.dot(lado));
+    lado.normalize(); cima.crossVectors(RUMO, lado); const t = i / passos, a = t * voltas * Math.PI * 2, r = R * Math.min(1, t * 8, (1 - t) * 8);
+    return p.clone().addScaledVector(lado, Math.cos(a) * r).addScaledVector(cima, Math.sin(a) * r);
+  });
+  return { getPoint: (t) => pontos[Math.round(t * passos)] };
+}
 function estender(fio, curva, raio) {
   const { tubularSegments: passos, radialSegments: faces } = fio.parameters, pos = fio.attributes.position, normal = fio.attributes.normal;
   const pontos = Array.from({ length: passos + 1 }, (_, i) => curva.getPoint(i / passos));
@@ -154,6 +165,7 @@ function estender(fio, curva, raio) {
  * montar(kit, etiqueta, telaPropria) cria as peças do console e devolve as medidas do enquadramento:
  * largo e alto (console montado), abre (altura extra ao desmontar), centro e sobe (altura do olhar), piso (base apoiada na mesa),
  * saida (tomada do cabo da TV, atrás) e porta (tomada do controle, na frente). As duas valem para o console montado.
+ *   Um quarto número diz para que lado a tomada olha: 0 é a frente. presa: o controle é soldado no console e não solta quando ele abre.
  * pose(v): para o console que fica em pé e deita para abrir. Com v = 1 ele está em pé e com v = 0, deitado. Devolve x, y, z, rx, rz e
  * noAr (altura acima do apoio: a câmera acompanha e a mancha de sombra some).
  * pisoEmPe: base apoiada na mesa enquanto ele está em pé. escala: tamanho do console na mesa, para os que são desenhados maiores do que são.
@@ -254,7 +266,7 @@ export async function criarModelo(canvas, oficina, { tv, aoTocar, aoEscolher, et
   const eixo = new Vector3(0, 1, 0);
   const cabos = [[sala.cabo, "saida"], [sala.controle, "porta"]].filter(([c]) => c).map(([c, lugar]) => {
     const raio = c.raio ?? .17, reta = new CatmullRomCurve3([new Vector3(), new Vector3(1, 0, 0)]);
-    const fio = new Mesh(new TubeGeometry(reta, 110, raio, 8), kitSala.plastico(c.cor ?? "#1d1c20", .55, .05)), plugue = new Group();
+    const fio = new Mesh(new TubeGeometry(reta, c.mola ? c.mola[1] * 12 : 110, raio, c.mola ? 6 : 8), kitSala.plastico(c.cor ?? "#1d1c20", .55, .05)), plugue = new Group();
     kitSala.caixa(plugue, .62, .42, .9, kitSala.plastico(c.plugue ?? "#26252a", .5), 0, -.21, .3, null, .1);
     kitSala.tubo(plugue, .16, .7, kitSala.plastico(c.plugue ?? "#26252a", .5), 0, 0, .6).rotation.x = Math.PI / 2;
     fio.castShadow = fio.receiveShadow = true; fio.frustumCulled = false;
@@ -267,25 +279,25 @@ export async function criarModelo(canvas, oficina, { tv, aoTocar, aoEscolher, et
       c.grupo.visible = ligado; c.chave = "";
       if (!ligado) return;
       const nova = new Vector3(...lugar).multiplyScalar(escala);
-      c.de = c.para ?? nova; c.para = nova; c.lado = Math.sign(lugar[2]);
+      c.de = c.para ?? nova; c.para = nova; c.lado = lugar[3] ?? (lugar[2] < 0 ? Math.PI : 0); c.presa = !!medidas.presa && c.lugar === "porta"; c.plugue.visible = !c.presa;
     });
   }
   function passarCabos() {
     // Solto da tomada, o cabo descansa sempre no mesmo lugar da mesa, mesmo que o console gire ou seja trocado.
-    const solta = Math.max(suave(.02, .3, abertura), suave(0, .4, troca)), antiga = suave(.4, .95, troca), giroCabo = mais(modelo.rotation.y, mais(GIRO, giroSolto, antiga) + ABRE_GIRANDO, solta);
-    const chave = [giroCabo, solta, antiga].map((n) => n.toFixed(3)).join();
+    const sai = suave(0, .4, troca), abre = Math.max(suave(.02, .3, abertura), sai), antiga = suave(.4, .95, troca);
     cabos.forEach((c) => {
+      const solta = c.presa ? sai : abre, giroCabo = mais(modelo.rotation.y, mais(GIRO, giroSolto, antiga) + ABRE_GIRANDO, solta), chave = [giroCabo, solta, antiga].map((n) => n.toFixed(3)).join();
       if (c.chave === chave || !c.grupo.visible) return;
       c.chave = chave; c.tomada.lerpVectors(c.para, c.de, antiga);
-      const fora = new Vector3(0, 0, c.lado).applyAxisAngle(eixo, giroCabo);
+      const fora = new Vector3(Math.sin(c.lado), 0, Math.cos(c.lado)).applyAxisAngle(eixo, giroCabo);
       const p0 = c.tomada.clone().applyAxisAngle(eixo, giroCabo).addScaledVector(fora, solta * 3); p0.y = mais(c.tomada.y, .22, solta);
       c.plugue.position.copy(p0); c.plugue.rotation.y = Math.atan2(fora.x, fora.z);
-      const y = c.raio + .02, p1 = p0.clone().addScaledVector(fora, 1.5), p2 = p0.clone().addScaledVector(fora, 2.7); p1.y = mais(p0.y, y, .35); p2.y = y;
+      const y = c.raio + (c.mola?.[0] ?? .02), p1 = p0.clone().addScaledVector(fora, 1.5), p2 = p0.clone().addScaledVector(fora, 2.7); p1.y = mais(p0.y, y, .35); p2.y = y;
       const [ax, , az] = c.caminho[0], raio = Math.max(contorno, Math.hypot(p2.x, p2.z)), de = Math.atan2(p2.z, p2.x);
       let volta = Math.atan2(az, ax) - de; volta -= Math.round(volta / (2 * Math.PI)) * 2 * Math.PI;
       const n = Math.floor(Math.abs(volta) / .7), arco = Array.from({ length: n }, (_, i) => { const a = de + volta * (i + 1) / (n + 1), r = mais(raio, Math.hypot(ax, az), (i + 1) / (n + 1)); return new Vector3(Math.cos(a) * r, y, Math.sin(a) * r); });
-      const pontos = [p0.clone().addScaledVector(fora, 1.1), p1, p2, ...arco, ...c.caminho.map((q) => new Vector3(...q))];
-      estender(c.fio.geometry, new CatmullRomCurve3(pontos, false, "centripetal"), c.raio);
+      const pontos = [p0.clone().addScaledVector(fora, c.presa ? 0 : 1.1), p1, p2, ...arco, ...c.caminho.map((q) => new Vector3(...q))];
+      const curva = new CatmullRomCurve3(pontos, false, "centripetal"); estender(c.fio.geometry, c.mola ? enrolar(curva, c.mola, c.fio.geometry.parameters.tubularSegments) : curva, c.raio);
     });
   }
 

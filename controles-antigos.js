@@ -1,6 +1,6 @@
 // Controles dos videogames mais antigos. Mesmo formato do controles.js: o controle fica no centro do grupo, com o fio saindo por trás.
-import { Shape, redondo, circulo, comFuros } from "./pecas.js";
-import { SphereGeometry } from "./lib/three.js";
+import { Shape, redondo, circulo, comFuros, textura } from "./pecas.js";
+import { PlaneGeometry, SphereGeometry } from "./lib/three.js";
 import { antigas, lenha } from "./pecas-antigas.js";
 
 // Os dois controles do Telejogo II, com o fio até a parte de trás da caixa. Aqui as medidas são as da mesa.
@@ -20,3 +20,45 @@ export function odyssey(k, g) {
   k.tubo(g, 1.3, .02, k.liso("#050506", .9), 0, 1.79, .5); k.tubo(g, .5, .5, fosco, 0, 1.7, .5, null, .72, .08); const m = k.tubo(g, .26, 2.9, preto, 0, 1.9, .5, null, .4, .12); m.rotation.z = -.1; m.rotation.x = -.05;
   k.laje(g, redondo(1.25, 1.25, .14), .3, k.plastico("#cf2c20", .34), -1.42, 1.84, -2.3, null, .07); k.letreiro(g, "ODYSSEY", .42, "#e9ebe6", .62, 1.872, -2.3, { peso: 800, italico: true, espaco: 2 }); k.tubo(g, .2, .6, fosco, 0, .7, -3.3).rotation.x = -Math.PI / 2; k.encostar(g, 5, 6.9, 0, 0);
 }
+
+// Controle do Intellivision, em três partes, para poder abrir: o corpo, a folha de contatos e a tampa com os números e o disco.
+export const MATTEL = { corpo: "#35231b", escuro: "#1d120d", tecla: "#dcc08a", brilho: "#ffffff", letra: "#2b1a10", disco: "#dcc28e" };
+const MEDIDA = [2, 4.7]; // largura e comprimento
+export function corpoMattel(k, g, { corpo, escuro } = MATTEL, peca = null) {
+  k.laje(g, redondo(...MEDIDA, .16), .5, k.plastico(corpo, .46), 0, 0, 0, peca, .06, 3); k.laje(g, redondo(MEDIDA[0] - .24, MEDIDA[1] - .24, .1), .03, k.plastico(escuro, .6), 0, .49, 0, peca, .005);
+  k.repetir(g, k.gCaixa(.1, .24, .72, .03), k.plastico(escuro, .5), [-1, 1].flatMap((l) => [-1.5, -.62].map((z) => [l * 1.03, .14, z])), peca);
+}
+/** Folha transparente com as trilhas de prata: doze contatos dos números e a roda do disco. */
+export function folhaMattel(k, g, peca = null) {
+  k.laje(g, redondo(1.72, 4.4, .1), .03, k.plastico("#e0bd72", .3, .02), 0, 0, 0, peca, .005); const t = textura(430, 1100, (c, w, h) => {
+    c.fillStyle = "#e0bd72"; c.fillRect(0, 0, w, h); c.strokeStyle = "#f4f6f8"; c.lineWidth = 9; c.lineCap = "round"; for (let i = 0; i < 12; i++) { const x = 90 + (i % 3) * 125, y = 120 + Math.floor(i / 3) * 112; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 46, y + 40); c.lineTo(x + 46 + (i % 3) * 3, 620); c.stroke(); c.fillStyle = "#f4f6f8"; c.beginPath(); c.arc(x, y, 30, 0, 7); c.fill(); c.fillStyle = "#4a4f57"; c.beginPath(); c.arc(x, y, 15, 0, 7); c.fill(); }
+    for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; c.beginPath(); c.arc(w / 2, 830, 132, a + .05, a + .34); c.lineWidth = 34; c.lineCap = "butt"; c.stroke(); c.lineWidth = 7; c.beginPath(); c.moveTo(w / 2 + Math.cos(a) * 110, 830 + Math.sin(a) * 110); c.lineTo(w / 2 + Math.cos(a) * 62, 830 + Math.sin(a) * 62); c.stroke(); } c.beginPath(); c.arc(w / 2, 830, 60, 0, 7); c.stroke(); for (let i = 0; i < 9; i++) { c.beginPath(); c.moveTo(120 + i * 24, 620); c.lineTo(120 + i * 24, 690); c.stroke(); }
+  });
+  const m = k.por(g, new PlaneGeometry(1.72, 4.4), k.estampa(t, .32), 0, .034, 0, peca); m.rotation.x = -Math.PI / 2; m.castShadow = false;
+}
+export function tampaMattel(k, g, { corpo, escuro, tecla, brilho, letra, disco } = MATTEL, peca = null) {
+  const m = k.plastico(corpo, .46), preto = k.plastico(escuro, .55), prata = k.metal(disco, .24), dela = (q) => { q.userData.peca = peca; return q; }; k.laje(g, comFuros(redondo(MEDIDA[0] - .03, MEDIDA[1] - .03, .15), redondo(1.52, 1.98, .1, 0, -1.02)), .16, m, 0, 0, 0, peca, .04, 3); k.caixa(g, 1.6, .03, 2.06, preto, 0, .02, -1.02, peca, .005);
+  const t = textura(456, 594, (c, w, h) => {
+    c.fillStyle = escuro; c.fillRect(0, 0, w, h); c.textAlign = "center"; c.textBaseline = "middle"; [..."123456789", "C", "0", "E"].forEach((n, i) => {
+      const x = 18 + (i % 3) * 142, y = 16 + Math.floor(i / 3) * 142, f = c.createLinearGradient(x, y, x + 60, y + 128); f.addColorStop(0, brilho); f.addColorStop(.25, tecla); f.addColorStop(1, tecla); c.fillStyle = f; c.beginPath(); c.roundRect(x, y, 128, 126, 22); c.fill(); c.strokeStyle = letra; c.lineWidth = 4; c.beginPath(); c.roundRect(x + 13, y + 13, 102, 100, 14); c.stroke(); c.fillStyle = letra; c.font = `800 ${i > 8 && n !== "0" ? 34 : 62}px Gabarito, sans-serif`; c.fillText({ C: "CLR", E: "ENT" }[n] ?? n, x + 64, y + 67, 92);
+    });
+  });
+  const q = k.por(g, new PlaneGeometry(1.5, 1.95), k.estampa(t, .34), 0, .056, -1.02, peca); q.rotation.x = -Math.PI / 2; q.castShadow = false; k.tubo(g, .8, .03, preto, 0, .15, 1.18, peca, .8, .01); k.tubo(g, .7, .12, prata, 0, .16, 1.18, peca, .7, .04); [[.56, .53], [.36, .33]].forEach(([a, b]) => k.laje(g, comFuros(circulo(a, 0, 1.18), circulo(b, 0, 1.18)), .008, k.metal(disco, .5), 0, .278, 0, peca, 0)); dela(k.tubo(g, .07, .01, preto, 0, .278, 1.18));
+}
+export function intellivision(k, g, outras) { const cores = { ...MATTEL, ...outras }; corpoMattel(k, g, cores); const t = k.grupo(g, 0, .5, 0); tampaMattel(k, t, cores); k.tubo(g, .2, .4, k.plastico(cores.escuro, .5), 0, .26, -2.3).rotation.x = -Math.PI / 2; k.encostar(g, 2.1, 4.8, 0, 0); }
+
+// Controle do ColecoVision, em duas partes: o corpo com a plaquinha de contatos e a tampa com a alavanca e os números.
+export const COLECO = { corpo: "#1b1b1e", escuro: "#0b0b0d", tecla: "#d9dce0", letra: "#17171a", aro: "#b9bdc4", lado: "#26262a" };
+export function corpoColeco(k, g, { corpo, lado } = COLECO, peca = null, pecaContatos = null) {
+  k.laje(g, redondo(2.3, 5.3, .34), .66, k.plastico(corpo, .5), 0, 0, 0, peca, .1, 4); k.repetir(g, k.gCaixa(.2, .36, 1, .07), k.plastico(lado, .42), [-1, 1].map((l) => [l * 1.13, .24, -1.35]), peca);
+  const t = textura(400, 1000, (c, w, h) => { c.fillStyle = "#1f6a3c"; c.fillRect(0, 0, w, h); c.strokeStyle = "#4fa068"; c.lineWidth = 7; for (let i = 0; i < 12; i++) { const x = 86 + (i % 3) * 114, y = 470 + Math.floor(i / 3) * 128; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 40, y - 46); c.lineTo(x + 40, 380); c.stroke(); } [[200, 74], [200, 314], [80, 194], [320, 194]].forEach(([x, y]) => { c.beginPath(); c.moveTo(x, y); c.lineTo(200, 194); c.stroke(); }); const ouro = (x, y, r) => { c.fillStyle = "#e6c25a"; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.fillStyle = "#8a6a1e"; c.fillRect(x - r, y - 3, r * 2, 6); }; for (let i = 0; i < 12; i++) ouro(86 + (i % 3) * 114, 470 + Math.floor(i / 3) * 128, 34); [[200, 74], [200, 314], [80, 194], [320, 194]].forEach(([x, y]) => ouro(x, y, 40)); });
+  k.laje(g, redondo(1.96, 4.9, .2), .04, k.plastico("#1f6a3c", .5, .02), 0, .64, 0, pecaContatos ?? peca, .005); const m = k.por(g, new PlaneGeometry(1.9, 4.75), k.estampa(t, .4), 0, .686, 0, pecaContatos ?? peca); m.rotation.x = -Math.PI / 2; m.castShadow = false;
+}
+export function tampaColeco(k, g, { corpo, escuro, tecla, letra, aro } = COLECO, peca = null, pecaAlavanca = null) {
+  const preto = k.plastico(corpo, .5), fosco = k.plastico(escuro, .6), prata = k.metal(aro, .3); k.laje(g, redondo(2.3, 5.3, .34), .3, preto, 0, 0, 0, peca, .1, 4); k.laje(g, comFuros(redondo(2.1, 2.9, .14, 0, 1.06), redondo(2, 2.8, .1, 0, 1.06)), .03, prata, 0, .29, 0, peca, .005); k.laje(g, redondo(1.98, 2.78, .1, 0, 1.06), .02, fosco, 0, .295, 0, peca, .005);
+  const t = textura(396, 540, (c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = escuro; c.fillRect(0, 0, w, h); c.textAlign = "center"; c.textBaseline = "middle"; [..."123456789*0#"].forEach((n, i) => { const x = 14 + (i % 3) * 126, y = 12 + Math.floor(i / 3) * 132; c.fillStyle = "#00000066"; c.beginPath(); c.roundRect(x + 4, y + 6, 112, 112, 16); c.fill(); const f = c.createLinearGradient(x, y, x, y + 112); f.addColorStop(0, "#ffffff"); f.addColorStop(.3, tecla); f.addColorStop(1, aro); c.fillStyle = f; c.beginPath(); c.roundRect(x, y, 112, 112, 16); c.fill(); c.fillStyle = letra; c.font = "800 70px Gabarito, sans-serif"; c.fillText(n, x + 56, y + (n === "*" ? 74 : 60)); }); });
+  const q = k.por(g, new PlaneGeometry(1.9, 2.66), k.estampa(t, .34), 0, .322, 1.06, peca); q.rotation.x = -Math.PI / 2; q.castShadow = false;
+  // Alavanca curta, com a bola achatada na ponta
+  const a = pecaAlavanca ?? peca; k.tubo(g, .86, .1, prata, 0, .28, -1.5, a, .9, .02); k.tubo(g, .74, .05, fosco, 0, .36, -1.5, a, .74, .01); const b = k.por(g, new SphereGeometry(.56, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), fosco, 0, .36, -1.5, a); b.scale.y = .5; k.tubo(g, .2, .6, prata, 0, .5, -1.5, a, .24, .02); const s = k.por(g, new SphereGeometry(.7, 32, 24), k.plastico(corpo, .24, .02), 0, 1.3, -1.5, a); s.scale.y = .62; k.tubo(g, .34, .03, k.plastico(escuro, .3), 0, 1.7, -1.5, a, .36, .01);
+}
+export function coleco(k, g, outras) { const cores = { ...COLECO, ...outras }; corpoColeco(k, g, cores); tampaColeco(k, k.grupo(g, 0, .7, 0), cores); k.tubo(g, .2, .4, k.plastico(cores.escuro, .5), 0, .34, -2.56).rotation.x = -Math.PI / 2; k.encostar(g, 2.5, 5.5, 0, 0); }

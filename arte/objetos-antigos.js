@@ -1,7 +1,7 @@
 // Objetos dos jogos dos consoles mais antigos. Mesmo formato do objetos.js: base em y = 0, k é o kit de peças.
 import { T, textura, acaso } from "./base.js";
 import { comFuros, redondo } from "../pecas.js";
-import { cor, esfera, grupo, liso, pintura, terra, torno } from "./objetos.js";
+import { cor, emPe, esfera, grupo, liso, pintura, terra, torno } from "./objetos.js";
 import { brilho, chapa, poligono } from "./objetos-portateis.js";
 
 const TAU = Math.PI * 2;
@@ -46,7 +46,30 @@ export function paredeAcesa(k, g, pontos, c = "#8a5af0", { h = 1.9, t = 1 } = {}
 /** Pontinho que foge: um quadrado amarelo ou uma barrinha branca. */
 export const pontinho = (k, g, forte = false, t = 1) => { k.caixa(g, (forte ? 1.25 : 1.5) * t, (forte ? 1.25 : .7) * t, .9 * t, brilho(forte ? "#ffcf2a" : "#f4f2ff", .5, .3), 0, 0, 0, null, .12 * t); };
 
+// ---------- Astrosmash ----------
+
+/** Pedra do espaço, cheia de calombos e crateras. */
+export function pedraEspacial(k, g, c = "#ff6a3c", r = 2.2, semente = 1) {
+  const a = (i) => acaso(i + semente * 13.7), geo = esfera(r, 64), p = geo.attributes.position, v = new T.Vector3(), marcas = Array.from({ length: 15 }, (_, i) => [new T.Vector3(a(i) - .5, a(i + 20) - .5, a(i + 40) - .5).normalize(), .36 + a(i + 60) * .5, i % 3 ? -1 : 1]), claro = new T.Color(c), escuro = claro.clone().multiplyScalar(.5), tom = new T.Color(), cores = []; [[.3, .34, .9, .5], [-.46, -.1, .84, .36], [.1, -.5, .8, .3]].forEach(([x, y, z, l], i) => { marcas[i] = [new T.Vector3(x + a(i) * .2, y + a(i + 5) * .2, z).normalize(), l, -1]; });
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).normalize(); let d = 1, s = 0; marcas.forEach(([n, l, lado]) => { const t = v.distanceTo(n) / l; if (lado > 0) { if (t < 1.5) d += (1 - (t / 1.5) ** 2) * .17; } else if (t < 1) { d -= (1 - t * t) * .17; s = Math.max(s, Math.min(1, (1 - t * t) * 1.7)); } else if (t < 1.3) d += (1.3 - t) * .16; }); p.setXYZ(i, v.x * r * d, v.y * r * d, v.z * r * d); tom.copy(claro).lerp(escuro, s * .8); cores.push(tom.r, tom.g, tom.b); }
+  geo.setAttribute("color", new T.Float32BufferAttribute(cores, 3)); geo.computeVertexNormals(); return k.por(g, geo, cor("#ffffff", .62, { vertexColors: true }), 0, r * .96, 0);
+}
+/** O canhão do jogo: base azul com esteira e o cano para cima. */
+export function canhaoEspacial(k, g) {
+  const azul = cor("#3f7fe6", .28), claro = cor("#cfe6ff", .24), preto = cor("#1a2540", .5), ferro = cor("#9fb4d4", .3, { metalness: .4 }), luz = brilho("#ffe14a", .7, .3); k.laje(g, redondo(10, 5, 2.3), 1.3, preto, 0, 0, 0, null, .2, 4); [-3.4, -1.7, 0, 1.7, 3.4].forEach((x) => emPe(k.tubo(g, .56, .3, ferro, x, 0, 0), .66, 2.34));
+  k.laje(g, redondo(10.6, 5.4, 2.5), .7, claro, 0, 1.3, 0, null, .2, 4); k.laje(g, redondo(7.8, 4.2, 1.9), 1.1, azul, 0, 2, 0, null, .26, 4); const d = k.por(g, esfera(1.9, 32), azul, 0, 3.1, 0); d.scale.y = .86; [-2.6, 2.6].forEach((x) => { const e = k.por(g, esfera(.5, 18), luz, x, 3.1, .9); e.scale.y = .8; });
+  k.tubo(g, .62, 3.2, claro, 0, 4, 0, null, .8, .06); [4.6, 6.9].forEach((y) => k.tubo(g, .92, .46, azul, 0, y, 0, null, .92, .1)); k.tubo(g, .36, .3, luz, 0, 7.3, 0);
+}
+/** A bomba que desce girando: miolo vermelho e quatro pontas brancas. */
+export function bombaGiratoria(k, g, r = 1.5) { const branco = cor("#f6f4ff", .26), m = brilho("#ff3b3b", .5, .3); k.por(g, esfera(r, 30), m, 0, r * 1.9, 0); const t = grupo(g, 0, r * 1.9, 0); [0, 1, 2, 3].forEach((i) => { const b = grupo(t); b.rotation.z = i * Math.PI / 2 + .4; k.caixa(b, r * .62, r * 1.2, r * .62, branco, 0, r * .72, 0, null, r * .14); const e = k.por(b, esfera(r * .34, 16), branco, 0, r * 1.95, 0); e.castShadow = true; }); const o = k.por(t, new T.TorusGeometry(r * 1.02, r * .15, 12, 40), branco); o.rotation.x = .5; }
+/** Tiro de luz, subindo. */
+export const tiro = (k, g, h = 3, c = "#ffe14a") => { k.caixa(g, .52, h, .52, brilho(c, .9, .3), 0, 0, 0, null, .2); };
+
 export const PISOS = {
+  cratera: () => ({ tampo: { map: textura(1024, 536, (c) => {
+    liso(c, 1024, 536, "#b8743c"); for (let i = 0; i < 420; i++) { c.fillStyle = i % 2 ? "#a5642f" : "#c98850"; c.beginPath(); c.ellipse(acaso(i) * 1024, acaso(i + 500) * 536, 3 + acaso(i + 900) * 9, 2 + acaso(i + 900) * 5, 0, 0, TAU); c.fill(); }
+    [[130, 400, 74], [420, 486, 50], [640, 150, 60], [820, 430, 84], [330, 120, 46], [960, 200, 50], [560, 330, 40]].forEach(([x, y, r]) => { c.fillStyle = "#dba068"; c.beginPath(); c.ellipse(x, y, r * 1.16, r * .74, 0, 0, TAU); c.fill(); c.fillStyle = "#74401c"; c.beginPath(); c.ellipse(x, y, r, r * .6, 0, 0, TAU); c.fill(); c.fillStyle = "#97592a"; c.beginPath(); c.ellipse(x + r * .1, y + r * .13, r * .82, r * .44, 0, 0, TAU); c.fill(); });
+  }), w: 40, h: 21 }, frente: { map: textura(256, 256, (c) => { ["#9a5a2a", "#7f461e", "#693716", "#552b10"].forEach((q, i) => { c.fillStyle = q; c.beginPath(); c.moveTo(0, i * 52); for (let x = 0; x <= 256; x += 16) c.lineTo(x, i * 52 + Math.sin(x / 256 * TAU * 2 + i * 2) * 9); c.lineTo(256, 256); c.lineTo(0, 256); c.fill(); }); }), w: 12, h: 6 } }),
   labirinto: () => ({ tampo: { map: textura(1024, 536, (c) => { liso(c, 1024, 536, "#170f2c"); c.strokeStyle = "#3a2a78"; c.lineWidth = 7; for (let i = 0; i <= 12; i++) { c.beginPath(); c.moveTo(i * 86, 0); c.lineTo(i * 86, 536); c.stroke(); } for (let j = 0; j <= 6; j++) { c.beginPath(); c.moveTo(0, j * 86 + 10); c.lineTo(1024, j * 86 + 10); c.stroke(); } }), w: 40, h: 21, brilho: .45 }, frente: { map: textura(64, 256, (c) => ["#8a5af0", "#5a34c0", "#3a1f8a", "#241260", "#170f2c"].forEach((q, i) => { c.fillStyle = q; c.fillRect(0, i * 34, 64, 90); })), w: 8, h: 5 } }),
   quadra: () => ({ tampo: { map: textura(1024, 536, (c) => { liso(c, 1024, 536, "#16151a"); c.fillStyle = "#fffdf0"; for (let i = 0; i < 16; i++) c.fillRect(498, i * 34 + 4, 20, 20); c.fillRect(0, 500, 1024, 16); }), w: 40, h: 21, brilho: .5 }, frente: { map: textura(64, 256, (c) => ["#7a2f12", "#c8481a", "#f0932b", "#ffc94a", "#f6e3b8"].forEach((q, i) => { c.fillStyle = q; c.fillRect(0, i * 38, 64, 70); })), w: 8, h: 5 } }),
 };

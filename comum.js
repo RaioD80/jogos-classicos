@@ -33,6 +33,7 @@ const CONSOLES_EXEMPLO = {
   vita: { nome: "PS Vita", cor: "#2456c8" },
   telejogo: { nome: "Telejogo", cor: "#a83f12" },
   odyssey: { nome: "Odyssey", cor: "#1a6673" },
+  intellivision: { nome: "Intellivision", cor: "#7d5f1f" },
 };
 
 const JOGOS_EXEMPLO = [
@@ -68,6 +69,7 @@ const JOGOS_EXEMPLO = [
   ["Persona 4 Golden", 2012, "vita", "Uma TV que acende sozinha à meia-noite e um mistério para resolver com os amigos."],
   ["Pong", 1972, "telejogo", "Duas raquetes, uma bolinha e a família inteira na frente da TV."],
   ["Come-Come", 1981, "odyssey", "Os pontinhos fogem, e o último corre tanto quanto você."],
+  ["Astrosmash", 1981, "intellivision", "Pedras caem do céu sem parar, e só o seu canhão pode acertar todas."],
 ].map(([nome, ano, console, descricao], i) => ({
   id: i + 1, nome, ano, descricao, imagem_url: null, consoles: CONSOLES_EXEMPLO[console],
 }));

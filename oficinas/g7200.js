@@ -2,7 +2,7 @@
 import { Group, redondo, comFuros } from "../pecas.js";
 import { modernas } from "../pecas-modernas.js";
 import { antigas } from "../pecas-antigas.js";
-import original, { cartucho, fonteDeDentro, folhaDoTeclado, teclado, tomadaDaFita } from "./odyssey.js";
+import original, { cartucho, folhaDoTeclado, teclado, tomadaDaFita } from "./odyssey.js";
 
 const LARG = 12.3, PROF = 13.6, F = PROF / 2, CHAO = .9, ZM = .7, BAIXO = .4, ALTO = 1.5, INC = Math.atan2(ALTO - BAIXO, F - ZM), X = -1.75, Y = 5.2; // ZM: onde fica a frente da tela. X e Y: o meio dela
 
@@ -13,7 +13,7 @@ function montar(kit, _, telaPropria) {
   // Na frente, a placa do console. Atrás, a da tela, com o transformador que acende o tubo
   const nivel = camada(.3, -1.3, { nome: "Placa-mãe" }), p = k.placa(nivel, 11.5, 5.5, 0, 3.75, { semente: 72, verde: "#2f6a3a", claro: "#478a50" }); k.encaixe(nivel, 4.1, 3.6, 1.95, "encaixe"); p.usar(3.6, 1.95, 4.5, 1.2);
   [["P8048H", "PROCESSADOR", 2.3, .72, -3.9, 4.1, "processador"], ["P8245", "VÍDEO E SOM", 2.3, .72, -.9, 4.1, "video"], ["6810", "MEMÓRIA", 1.4, .7, 1.8, 4.1], ["74LS365", "CONTROLES", 1.1, .42, 4.1, 4, "chip365"], ["74LS156", "", 1, .42, 2.6, 5.4], ["74LS00", "", .9, .42, -2.4, 5.4]].forEach((c) => p.chip(...c)); tomadaDaFita(k, nivel, p, -3.4, 2.1); p.espalhar(54);
-  const tras = camada(.3, -.1, { nome: "Placa da tela" }), q = k.placa(tras, 8, 6.2, 1.75, -3, { semente: 19, verde: "#a07a42", claro: "#b48f55" }), T = "alta", V = "varredura"; fonteDeDentro(k, v, tras, -4.1, -3, 6.2);
+  const tras = camada(.3, -.1, { nome: "Placa da tela" }), q = k.placa(tras, 8, 6.2, 1.75, -3, { semente: 19, verde: "#a07a42", claro: "#b48f55" }), T = "alta", V = "varredura"; v.fonteDeDentro(tras, -4.1, -3, 6.2);
   tubo(tras, .62, 1.05, fosco, 4.4, q.T, -4.6, T, .56, .1); caixa(tras, 1.1, .64, 1, fosco, 4.4, q.T, -4.6, T, .08); cabo(tras, [[4.4, 1, -4.6], [4.9, 1.5, -4.4], [4.5, 1.8, -3.6], [3.4, 1.7, -2.6]], .09, liso("#b5322a", .4)); q.usar(4.4, -4.6, 1.5, 1.5);
   const al = metal("#c8ccd1", .34); caixa(tras, 1.5, .8, .08, al, .2, q.T, -1.5, V, .015); q.chip("TDA", "ALTURA", 1.5, .5, .2, -1.1, V); repetir(tras, gCaixa(.05, .7, .22, .012), al, [-.6, -.3, 0, .3, .6].map((a) => [.2 + a, q.T + .04, -1.66]), V); q.usar(.2, -1.4, 1.9, 1);
   [[2.2, -1.2, .3, .6], [3.1, -1.3, .22, .5], [.2, -3.2, .26, .56], [1.4, -3, .18, .42]].forEach((c) => q.capacitor(...c)); q.transformador(2.2, -4.6, .9, "trafo"); q.espalhar(34);

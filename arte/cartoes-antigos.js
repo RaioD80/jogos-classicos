@@ -24,6 +24,12 @@ export function partida(c, w, h, u = w / 40, [a, b] = [3, 2], fundo = "#121114")
 /** Paredes do labirinto ao longe, no horizonte. */
 export function labirintoDeFundo(g, w, base, c = ["#5a2fc0", "#b58aff"]) { [[8, 46], [44, 30], [74, 62], [118, 36], [150, 54], [196, 32], [228, 66], [262, 40]].forEach(([x, h], i) => { const y = base - h, l = 22 + i % 3 * 6; g.fillStyle = c[0]; g.fillRect(x, y, l, h); g.fillStyle = c[1]; g.fillRect(x, y, l, 3); g.fillRect(x, y, 3, h); g.fillRect(x + l - 3, y, 3, h); if (i % 2) g.fillRect(x + l, base - 12, 16, 3); }); }
 
+/** Céu da noite com um planeta, pedras caindo com o rastro de fogo e morros verdes. base: a linha do chão. */
+export function ceuDeMeteoros(g, w, base, e = 1) {
+  const d = g.createLinearGradient(0, 0, 0, base); [[0, "#0d1440"], [.42, "#3a2f9a"], [.74, "#c05a9a"], [1, "#ffb46a"]].forEach(([p, q]) => d.addColorStop(p, q)); g.fillStyle = d; g.fillRect(0, 0, w, base); g.save(); g.scale(e, e); const W = w / e, B = base / e; estrelas(g, W, B * .6, Math.round(W / 6), 9);
+  F.bola(g, "#f0d8a8", W * .83, 34, 23); F.bola(g, "#dcbc84", W * .83 + 6, 28, 6); F.bola(g, "#dcbc84", W * .83 - 8, 42, 4); F.bola(g, "#dcbc84", W * .83 + 9, 44, 3); [[W * .14, 52, 46], [W * .42, 26, 32], [W * .6, 74, 40], [W * .97, 92, 38]].forEach(([x, y, l], i) => { const f = g.createLinearGradient(x, y, x + l * .7, y - l); f.addColorStop(0, "#fff0a8"); f.addColorStop(.3, "#ff9a3acc"); f.addColorStop(1, "#ff5a3a00"); g.fillStyle = f; g.beginPath(); g.moveTo(x - 3, y - 2); g.lineTo(x + l * .7, y - l); g.lineTo(x + 3, y + 3); g.fill(); F.bola(g, ["#ffd23f", "#ff8a5a", "#8af08a", "#8ac8ff"][i], x, y, 4); });
+  [["#2a7a5a", 34, 12.566, 1.6], ["#1d5a48", 20, 6.283, 4.1]].forEach(([q, a, v, s]) => { g.fillStyle = q; g.beginPath(); g.moveTo(0, B); for (let x = 0; x <= W + 3; x += 3) g.lineTo(x, B - a - Math.sin(x / W * v + s) * a * .46 - Math.sin(x / W * v * 2 + s) * a * .22); g.lineTo(W + 3, B); g.fill(); }); g.restore();
+}
 export const ANTIGOS = {
   "pong": {
     luz: { ...DIA, sol: ["#fff0d0", 3, [-15, 24, 16]], contra: ["#ffb078", 1.5, [14, 12, -18]] },
@@ -56,6 +62,23 @@ export const ANTIGOS = {
         degrade(c, w, h, [[0, "#23106a"], [.55, "#6a35d8"], [1, "#ff8ac0"]]); radial(c, w, h, w * .5, h * .56, 620, "#ffe08acc"); c.strokeStyle = "#b08cff"; c.lineWidth = 26; c.lineJoin = "round"; [[[60, 560], [300, 560], [300, 760], [60, 760]], [[w - 60, 620], [w - 260, 620], [w - 260, 900], [w - 60, 900]], [[60, 1010], [210, 1010], [210, 1330]]].forEach((p) => { c.beginPath(); p.forEach(([x, y], i) => c[i ? "lineTo" : "moveTo"](x, y)); c.stroke(); });
         const b = retrato(w, h, 15.5, (k, g, objeto) => { R.comilao(k, objeto(0, 0, 0, { giro: -.1 })); R.polvinho(k, objeto(5.6, 2.4, -4, { giro: -.3, esc: .8 })); R.polvinho(k, objeto(-5.7, 3, -4, { giro: .3, esc: .8 }), "#4fd97a"); R.pontinho(k, objeto(4.9, .6, 3, { giro: -.3 }), true, 1.1); R.pontinho(k, objeto(-4.9, .7, 3, { giro: .3 }), true, 1.1); }, { olho: [0, 7, 25], alvo: [0, 3.9, 0] }); colar(c, b, w * .5 - 480, 470, 960, undefined, { cor: "#1b1030", traco: 9 });
         titulo(c, [["COME-"], ["COME"]], { x: 60, y: 150, larg: w - 120, fonte: "400 {}px 'Luckiest Guy'", tintas: ["#fff3a0", "#ffd23f", "#ff9a2a", "#f0562a"], contorno: "#1b1030", traco: .2, sombra: .07 }); faixaDeCima(c, w, "ODYSSEY", "#1b1030", "#ffd23f");
+      },
+    },
+  },
+  "astrosmash": {
+    luz: { ...DIA, sol: ["#fff0dc", 3.1, [-15, 24, 16]], contra: ["#8ab8ff", 2.2, [14, 12, -18]] },
+    fundo(g, w, h) { ceuDeMeteoros(g, w, 196); g.fillStyle = "#552b10"; g.fillRect(0, 194, w, 30); },
+    montar(k, objeto, { console: con, controle: ctl, caixa }) {
+      chao(k, objeto, R.PISOS.cratera()); caixa(-7.7, -3.4, .4); con(5.5, .7, -.34, .88); ctl(-4.1, 7.9, .14, 1.24); R.canhaoEspacial(k, objeto(8.6, 0, -7.2, { giro: -.16, esc: .86 })); R.tiro(k, objeto(8.6, 9.2, -7.2), 2.6); R.tiro(k, objeto(8.6, 14.6, -7.2), 2.6);
+      const p = (c, x, y, z, r, s, giro = 0) => R.pedraEspacial(k, objeto(x, y, z, { giro }), c, r, s); p("#ff6a3c", 2.9, 12, -7, 2.5, 2); p("#4fd35a", 12.2, 12.6, -8, 1.8, 5); p("#ffd23f", -2.9, 17.4, -7, 1.5, 3); p("#6ab8ff", 12.9, 0, 5.4, 1.9, 7, .6); p("#ff8ad0", -12.8, 0, 5.2, 1.7, 4, .3); R.bombaGiratoria(k, objeto(2.2, 5.7, -7.4), .92);
+    },
+    console: "intellivision", controle: "intellivision", fio: [[0, .26, -2.5], [-6.5, 1.5, 0]], mola: [.34, 15],
+    caixa: {
+      cor: "#d8402c", lombada: lombada("#14122e", "ASTROSMASH", "#ffd23f", "400 {}px 'Bowlby One'", 92),
+      pintar(c, w, h) {
+        ceuDeMeteoros(c, w, h * .86, w / 288); degrade(c, w, h, [[0, "#b8743c"], [1, "#552b10"]], h * .84, h); radial(c, w, h, w * .5, h * .5, 560, "#ffd08acc");
+        const b = retrato(w, h, 17, (k, g, objeto) => { R.canhaoEspacial(k, objeto(0, 0, 0)); R.tiro(k, objeto(0, 8.4, 0), 3.2); R.pedraEspacial(k, objeto(.3, 12.4, -1, { giro: .4 }), "#ff6a3c", 2.5, 2); R.pedraEspacial(k, objeto(-5.9, 7.2, -2), "#4fd35a", 1.8, 5); R.pedraEspacial(k, objeto(5.8, 8.2, -2), "#6ab8ff", 1.9, 7); R.bombaGiratoria(k, objeto(5.7, 2.6, 1), .95); R.pedraEspacial(k, objeto(-5.6, 2.3, 1), "#ffd23f", 1.2, 3); }, { olho: [0, 7.4, 30], alvo: [0, 7.8, 0] }); colar(c, b, w * .5 - 500, 420, 1000, undefined, { cor: "#14122e", traco: 9 });
+        titulo(c, [["ASTRO"], ["SMASH"]], { x: 60, y: 150, larg: w - 120, fonte: "400 {}px 'Bowlby One'", tintas: ["#fff6b8", "#ffd23f", "#ff9a2a", "#e8482c"], contorno: "#14122e", traco: .18, sombra: .07 }); faixaDeCima(c, w, "INTELLIVISION", "#14122e", "#ffd23f");
       },
     },
   },

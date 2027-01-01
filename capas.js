@@ -74,6 +74,8 @@ const CAPAS = new Map([
     curiosidade: "No Telejogo ele se chamava Tênis e dividia a memória com Futebol e Paredão. Não existia cartucho: os jogos já vinham dentro do aparelho." }],
   ["Come-Come", { ...imagensDe("come-come"), cor: "#b59cff", cena: "comecome",
     curiosidade: "A Atari achou que ele era parecido demais com Pac-Man e, em 1982, conseguiu na Justiça que saísse das lojas dos Estados Unidos. No Brasil, virou febre." }],
+  ["Astrosmash", { ...imagensDe("astrosmash"), cor: "#ff9f6e", cena: "astrosmash",
+    curiosidade: "Nasceu por acaso, para encher o espaço que sobrou no cartucho de outro jogo. O outro foi cancelado por parecer demais com Asteroids, e este vendeu mais de 1 milhão de cópias." }],
 ]);
 
 // Dois jogos do mesmo console em um cartão largo. Só vale quando os dois estão cadastrados.
@@ -116,4 +118,5 @@ const CONSOLES = new Map([
   ["PS Vita", { arquivo: "vita", ano: 2011, versoes: [["vitaslim", "Vita Slim", 2013], ["pstv", "PS TV", 2013]], falha: "as manchas da tela OLED, que apareciam nas cenas escuras até em aparelho novo." }],
   ["Telejogo", { arquivo: "telejogo", ano: 1977, versoes: [["telejogo2", "Telejogo II", 1979], ["pongatari", "Pong da Atari", 1976], ["tvgame6", "Color TV-Game 6", 1977]], falha: "os potenciômetros gastos, que fazem a raquete tremer e pular sozinha na tela." }],
   ["Odyssey", { arquivo: "odyssey", ano: 1978, versoes: [["g7200", "Videopac G7200", 1983], ["g7400", "Videopac+ G7400", 1983]], falha: "a folha do teclado, que perde as trilhas e não deixa escolher o jogo." }],
+  ["Intellivision", { arquivo: "intellivision", ano: 1980, versoes: [["intellivision2", "Intellivision II", 1983], ["intv3", "INTV System III", 1985]], falha: "a folha de contatos do controle, que racha e deixa os números e o disco sem resposta." }],
 ]);
