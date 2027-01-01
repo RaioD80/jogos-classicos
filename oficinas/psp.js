@@ -1,7 +1,7 @@
 // PlayStation Portable, de 2004, por dentro e por fora. A mesma função monta o 2000, o 3000 e o Street.
-import { Shape, curvas, redondo, circulo, comFuros, rotuloDisco } from "../pecas.js";
+import { curvas, redondo, circulo, comFuros, rotuloDisco } from "../pecas.js";
 import { portateis, etiquetaTecnica, apoiado, suave, tintas } from "../pecas-portateis.js";
-import { simbolo } from "../controles-modernos.js";
+import { LADOS, setas, disquinho, acoes } from "../pecas-sony.js";
 import "../cenas/patapon.js";
 import comodo from "../comodos/aviao.js";
 
@@ -13,13 +13,7 @@ const v = (l, ...pontos) => pontos.flatMap(([x, y]) => [x * l, y]);
 /** A frente, com os dois cantos recortados para os gatilhos. */
 const recorte = (W, H, g = .24) => { const { F, E, C, p, a, d, f } = canto(W, H, g); return curvas([-W * .44, H], [W * .44, H], [W * .452, H - g], p, v(1, a, d, f), F, v(1, E, C, [W, 0]), [W, -H * .56, W * .86, -H, W * .62, -H], [-W * .62, -H], [-W * .86, -H, -W, -H * .56, -W, 0], v(-1, C, E, F), v(-1, f), v(-1, d, a, p), [-W * .452, H - g]); };
 const gatilho = (W, H, l, g = .225) => { const { A, D, F, p, a, d, f } = canto(W, H, g); return curvas([l * W * .446, H], [l * W * .62, H], v(l, A, D, F), v(l, f), v(l, d, a, p), [l * W * .458, H - g]); };
-const DX = -2.98, DZ = -.4, NX = -3.06, NZ = .7, AX = 2.98, AZ = -.26, SZ = -.14, P = .41, LADOS = [["t", 0, -1], ["o", 1, 0], ["x", 0, 1], ["q", -1, 0]]; // direcional, alavanca, botões e tela
-/** Direcional de quatro setas separadas. t: tamanho, com 1 no PSP. */
-export const setas = ({ laje, plastico }, pai, X, Z, Y, t, m, letra, peca) => [0, 1, 2, 3].forEach((i) => { const c = Math.cos(i * Math.PI / 2) * t, n = Math.sin(i * Math.PI / 2) * t, desenho = (pontos) => { const s = new Shape(); pontos.forEach(([a, b], j) => s[j ? "lineTo" : "moveTo"](X + a * c - b * n, -Z + a * n + b * c)); s.closePath(); return s; }; laje(pai, desenho([[-.16, .55], [.16, .55], [.17, .3], [0, .1], [-.17, .3]]), .1, m, 0, Y - .02, 0, peca, .035 * t, 4); laje(pai, desenho([[-.06, .38], [.06, .38], [0, .47]]), .006, plastico(letra, .5), 0, Y + .08, 0, peca, 0); });
-/** O disquinho que desliza, com a textura de bolinhas. */
-export const disquinho = ({ tubo, repetir, plastico, gTubo }, pai, X, Z, Y, t, cor, ponto, peca) => { tubo(pai, .31 * t, .1, plastico(cor, .55), X, Y - .02, Z, peca, .29 * t, .04 * t); repetir(pai, gTubo(.022 * t, .012), plastico(ponto, .5), [[0, 0], ...[[.09, 6], [.18, 12], [.255, 17]].flatMap(([r, n]) => Array.from({ length: n }, (_, i) => [r * t, i / n * 6.283]))].map(([r, a]) => [X + Math.cos(a) * r, Y + .078, Z + Math.sin(a) * r]), peca); };
-/** Triângulo, círculo, xis e quadrado. */
-export const acoes = (k, pai, X, Z, Y, passo, r, m, letra, peca) => LADOS.forEach(([f, a, b]) => { const x = X + a * passo, z = Z + b * passo, antes = pai.children.length; k.tubo(pai, r, .12, m, x, Y - .02, z, peca, r, r * .22); simbolo(k, pai, f, k.plastico(letra, .5), x, Y + .101, z, r * .44); pai.children.slice(antes).forEach((q) => { q.userData.peca = peca; }); });
+const DX = -2.98, DZ = -.4, NX = -3.06, NZ = .7, AX = 2.98, AZ = -.26, SZ = -.14, P = .41; // direcional, alavanca, botões e tela
 const FRENTE = ["frente", "borrachas", "tela"];
 /** Tudo que fica na frente do leitor de discos. */
 export const PLACA = [...FRENTE, "placa", "quadrado", "cartao", "carga", "som", "alavanca", "tv", "chave", "vazio"];

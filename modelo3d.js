@@ -202,7 +202,8 @@ export async function criarModelo(canvas, oficina, { tv, aoTocar, aoEscolher, et
   // GIRO: posição do console na mesa. Ao abrir, ele gira mais um pouco. giroSolto: rumo do cabo enquanto não há console.
   let modelo, palco, pe, mancha, kit, medidas, camadas, alvos, escala, contorno, GIRO, giroSolto;
   const parado = matchMedia("(prefers-reduced-motion: reduce)"), ABRE_GIRANDO = parado.matches ? 0 : .3;
-  const telaPropria = () => telaDaTv(imagemTv, tv, true);
+  // A tela do próprio console fica virada para cima e pegaria o sol como um espelho. Por isso é mais fosca.
+  const telaPropria = () => Object.assign(telaDaTv(imagemTv, tv, true), { roughness: .8 });
   // Peças que só existem no próprio defeito, como a película da tela descolando.
   const escondida = (m) => medidas.escondidas?.includes(m.userData.peca);
 

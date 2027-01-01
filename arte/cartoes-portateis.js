@@ -13,6 +13,16 @@ const degrade = (c, w, h, cores, y0 = 0, y1 = h) => { const d = c.createLinearGr
 export const estrelas = (g, w, h, n, semente = 1, c = "#ffffff") => { for (let i = 0; i < n; i++) { g.fillStyle = i % 4 ? c : "#ffe8c0"; const t = i % 7 ? 1 : 2; g.fillRect(Math.round(acaso(i * 3 + semente) * w), Math.round(acaso(i * 7 + semente) * h), t, t); } };
 const faixaDeCima = (c, w, texto, fundo, tinta = "#ffffff") => { c.fillStyle = fundo; c.fillRect(0, 0, w, 118); c.fillStyle = tinta; c.font = "900 66px Gabarito"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(texto, w / 2, 62); };
 
+/** Raios amarelos com pontos de revista. x e y: de onde os raios saem. base: linha do chão. */
+export const raios = (g, w, base, x, y) => {
+  degrade(g, w, base + 4, [[0, "#ffe84a"], [1, "#ffb400"]]); g.fillStyle = "#fff3a0"; for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; F.poligono(g, "#fff3a0", [[x, y], [x + Math.cos(a) * 900, y + Math.sin(a) * 900], [x + Math.cos(a + .17) * 900, y + Math.sin(a + .17) * 900]]); }
+  for (let j = 0; j * 6 < base; j++) for (let i = 0; i * 7 < w + 7; i++) { const r = (j * 6 / base - .25) * 3.4; if (r > 0) F.bola(g, "#ff9a14", i * 7 + j % 2 * 3.5, j * 6, r); }
+};
+/** Cidadezinha do interior em silhueta: casas de telha, postes com fio e pinheiros. casas: [x, largura, altura]. postes: lista de x. */
+export const cidadezinha = (g, w, base, casas, postes, c = "#5a2a1c", janela = "#ffe23a", t = 1) => {
+  F.pinheiros(g, base, casas.map(([x]) => x - 6 * t), 26 * t, c); casas.forEach(([x, l, a]) => { g.fillStyle = c; g.fillRect(x, base - a, l, a + 3); F.poligono(g, c, [[x - 5 * t, base - a], [x + l * .2, base - a - 9 * t], [x + l * .8, base - a - 9 * t], [x + l + 5 * t, base - a]]); g.fillStyle = janela; g.fillRect(Math.round(x + l * .2), Math.round(base - a * .7), Math.round(5 * t), Math.round(5 * t)); g.fillRect(Math.round(x + l * .6), Math.round(base - a * .7), Math.round(5 * t), Math.round(5 * t)); });
+  g.strokeStyle = c; postes.forEach((x, i) => { const y = base - 54 * t; g.lineWidth = 2.6 * t; g.beginPath(); g.moveTo(x, base + 2); g.lineTo(x, y); g.moveTo(x - 9 * t, y + 5 * t); g.lineTo(x + 9 * t, y + 5 * t); g.moveTo(x - 7 * t, y + 12 * t); g.lineTo(x + 7 * t, y + 12 * t); g.stroke(); g.lineWidth = 1; const n = postes[i + 1] ?? w + 30; [[-8, 5], [8, 5], [-6, 12]].forEach(([a, b]) => { g.beginPath(); g.moveTo(x + a * t, y + b * t); g.quadraticCurveTo((x + n) / 2, y + (b + 15) * t, n + a * t, y + b * t); g.stroke(); }); });
+};
 /** Cúpulas pintadas ao longe: [x, largura, altura, cor]. */
 export const cupulas = (g, base, lista, parede = "#5a2f7a", luz = "#7a4494") => lista.forEach(([x, l, a, c = "#8a4fa8"]) => {
   g.fillStyle = parede; g.fillRect(x - l * .4, base - a, l * .8, a); g.fillStyle = luz; g.fillRect(x - l * .4, base - a, l * .2, a); g.fillStyle = "#ffd27a"; g.fillRect(x - 1, base - a * .7, 2, 4);
@@ -137,6 +147,23 @@ export const PORTATEIS = {
         degrade(c, w, h, entardecer); radial(c, w, h, w * .6, h * .42, 520, "#fffbe0c0"); c.save(); c.scale(4.6, 4.6); F.sol(c, 130, 124, 46, "#fff6cf", "#fffbe6"); F.morro(c, 50, 226, 190, 60, "#58a898", "#6cbaa2", "#4a9488"); [[28, 210, 78], [176, 214, 66]].forEach(([x, y, a]) => arvoreRedonda(c, x, y, a, "#2d6c76")); F.morro(c, 110, 262, 330, 60, "#2f7078", "#3a7e84", "#255e68"); brotos(c, "#1f4f5c", [[66, 226, 40], [150, 226, 34, -1]]); c.fillStyle = "#1d1428"; c.fillRect(0, 262, 260, 80); brotos(c, "#1d1428", [[12, 264, 30], [196, 264, 34, -1]]); c.restore();
         const f = (tipo, larg, giro = .1) => retrato(620, 760, larg, (k, g, objeto) => S.guerreiro(k, objeto(-.9, -5.6, 0, { giro }), tipo), { olho: [0, 2, 30] }), t = { cor: "#fff6dc", traco: 9 }; colar(c, f("arco", 11), -30, 800, 420, undefined, t); colar(c, f("lanca", 12), w - 440, 700, 480, undefined, t); colar(c, retrato(700, 900, 13.4, (k, g, objeto) => S.guerreiro(k, objeto(-1.6, -7, 0, { giro: .1 }), "capitao"), { olho: [0, 2, 30] }), w / 2 - 340, 440, 700, undefined, { cor: "#fff6dc", traco: 11 });
         titulo(c, [["PATAPON"]], { x: 48, y: 190, larg: w - 96, fonte: "400 {}px 'Bowlby One'", tintas: ["#fff3b0", "#ffb42a"], contorno: "#1d1428", traco: .24, sombra: .06 }); faixaDeCima(c, w, "PSP", "#23262f", "#e6ebf5");
+      },
+    },
+  },
+  "persona-4-golden": {
+    luz: { ...DIA, sol: ["#fff4d8", 3, [-15, 24, 16]], contra: ["#8fb4ff", 1.5, [14, 12, -18]] },
+    fundo(g, w, h) { raios(g, w, 216, 128, 96); F.morro(g, 40, 200, 190, 62, "#e88a1c", "#f29c2c", "#d87a12"); F.morro(g, 236, 202, 210, 74, "#e07f18", "#ec9026", "#cf7010"); cidadezinha(g, w, 186, [[-8, 30, 26], [112, 26, 24], [170, 30, 26], [262, 34, 30]], [-40, 46, 150, 232], "#6a2c1c", "#ffe23a", 1.3); g.fillStyle = "#6a2c1c"; g.fillRect(0, 184, w, 34); },
+    montar(k, objeto, { console: con, caixa }) {
+      chao(k, objeto, S.PISOS.palco()); caixa(-7.7, -3.4, .4); con(5, 3, -.3, 1.26); S.guardiao(k, objeto(1.3, 0, -6.6, { giro: .12, esc: .96 })); S.tvDaMeiaNoite(k, objeto(9.6, 0, -7.8, { giro: -.26, esc: .8 }));
+      S.guardaChuva(k, objeto(-11.1, 0, 5.2, { giro: .3, esc: .76 })); S.oculos(k, objeto(-4, 0, 8.4, { giro: .26, esc: .6 })); S.carta(k, objeto(11.7, 0, 5, { giro: -.36, esc: .72 })); S.relogio(k, objeto(3.3, 0, 9.3, { giro: -.12, esc: .52 }));
+    },
+    console: "vita",
+    caixa: {
+      cor: "#2a5fd0", lombada: lombada("#ffd21f", "PERSONA 4 GOLDEN", "#1b1030", "400 {}px 'Bungee'", 84),
+      pintar(c, w, h) {
+        c.save(); c.scale(4.6, 4.6); raios(c, w / 4.6, h / 4.6, w / 9.2, 136); cidadezinha(c, w / 4.6, h / 4.6 - 18, [[4, 40, 34], [64, 30, 26], [150, 40, 34]], [-30, 54, 140], "#7a2f18", "#ffe23a", 1.3); c.restore();
+        const t = { cor: "#1b1030", traco: 10 }; colar(c, retrato(760, 900, 14.4, (k, g, objeto) => S.tvDaMeiaNoite(k, objeto(0, -6.4, 0, { giro: .24 })), { olho: [0, 3, 30] }), -40, 640, 560, undefined, { ...t, giro: -.06 }); colar(c, retrato(760, 980, 13.6, (k, g, objeto) => S.guardiao(k, objeto(-.9, -6.8, 0, { giro: -.16 })), { olho: [0, 2, 30] }), w - 680, 430, 680, undefined, t); colar(c, retrato(420, 620, 7.6, (k, g, objeto) => S.carta(k, objeto(0, -4, 0, { giro: .3 })), { olho: [0, 1, 30] }), 60, 420, 220, undefined, { ...t, giro: -.16 });
+        titulo(c, [["PERSONA 4"], ["GOLDEN", .78]], { x: 46, y: 168, larg: w - 92, fonte: "400 {}px 'Bungee'", tintas: ["#ffffff", "#ffe23a"], contorno: "#1b1030", traco: .22, folga: .86, sombra: .06 }); faixaDeCima(c, w, "PS VITA", "#1f4fc0", "#ffffff");
       },
     },
   },

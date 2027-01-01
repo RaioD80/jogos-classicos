@@ -1,6 +1,7 @@
 // Objetos dos jogos do PSP e do PS Vita. Mesmo formato do objetos.js: base em y = 0, k é o kit de peças.
 import { T, textura, acaso } from "./base.js";
-import { cor, esfera, grupo, liso, pintura, terra, torno } from "./objetos.js";
+import { comFuros, redondo } from "../pecas.js";
+import { cor, esfera, grupo, liso, nuvem, pintura, terra, torno } from "./objetos.js";
 import { brilho, chapa, poligono } from "./objetos-portateis.js";
 
 const TAU = Math.PI * 2;
@@ -45,6 +46,59 @@ export function grito(k, g, palavra = "PATA", c = "#ff5f4a", larg = 6.4) {
   k.por(g, new T.CircleGeometry(1, 48), pintura(t, .6, { emissive: "#ffffff", emissiveMap: t, emissiveIntensity: .45 }), 0, a / 2, 0).scale.set(larg / 2, a / 2, 1);
 }
 
+// ---------- Persona 4 Golden ----------
+
+const acesa = (emissiveMap, emissiveIntensity = .9) => cor("#000000", .5, { emissive: "#ffffff", emissiveMap, emissiveIntensity });
+/** TV antiga que acende sozinha à meia-noite: chuvisco amarelo e um vulto no meio. */
+export function tvDaMeiaNoite(k, g) {
+  const c = cor("#6a569a", .45), e = cor("#2b2148", .5), claro = cor("#cfc4ea", .4), X = -1.1;
+  const t = textura(512, 420, (x) => { liso(x, 512, 420, "#ffc814"); for (let i = 0; i < 1100; i++) { x.fillStyle = ["#fff0a0", "#f0a800", "#fffbe0", "#e29400"][i % 4]; x.fillRect(acaso(i * 3.3) * 560 - 40, Math.floor(acaso(i * 7.1) * 60) * 7, 14 + acaso(i * 1.7) * 60, 6); } x.fillStyle = "#2a1838"; x.beginPath(); x.arc(256, 190, 68, 0, 7); x.fill(); x.beginPath(); x.ellipse(256, 420, 140, 150, 0, 0, 7); x.fill(); });
+  k.caixa(g, 10.6, 8.2, 4.4, c, 0, 1, 0, null, .7); k.caixa(g, 7.6, 6.2, 2.4, e, 0, 1.8, -3, null, .8); k.por(g, new T.PlaneGeometry(6.7, 5.7), acesa(t, .95), X, 5.1, 2.3); chapa(k, g, comFuros(redondo(7.7, 6.7, .9, X, -5.1), redondo(6.4, 5.4, 1, X, -5.1)), .6, e, 0, 0, 2.3, .16);
+  [6.9, 4.9].forEach((y) => { const b = k.tubo(g, .74, .5, claro, 3.9, y, 2.1, null, .74, .12); b.rotation.x = Math.PI / 2; k.caixa(g, .16, 1, .12, e, 3.9, y - .5, 2.6, null, .03); }); [0, 1, 2, 3].forEach((i) => k.caixa(g, 1.5, .16, .14, e, 3.9, 2.1 + i * .48, 2.18, null, .04));
+  [-1, 1].forEach((l) => { const a = k.tubo(g, .1, 4.6, claro, 0, 9.1, 0, null, .13); a.rotation.z = -l * .62; bola(k, g, claro, .3, l * 2.7, 12.84, 0); [-1, 1].forEach((d) => { const p = k.tubo(g, .2, 1.5, e, l * 3.9, 0, d * 1.5, null, .34); p.rotation.z = l * .12; }); }); bola(k, g, e, .9, 0, 9.1, 0, 1, .6, 1);
+}
+/** Óculos de armação quadrada, com a lente clara. */
+export function oculos(k, g, c = "#ff7d12", lente = "#fff2b0") {
+  const m = cor(c, .25), v = cor(lente, .06, { transparent: true, opacity: .6, emissive: lente, emissiveIntensity: .3 }), a = grupo(g, 0, .2, 0); a.rotation.x = -.16;
+  [-1, 1].forEach((l) => { chapa(k, a, comFuros(redondo(4.6, 3.4, .9, l * 2.7, -1.9), redondo(3.3, 2.2, .6, l * 2.7, -1.9)), .8, m, 0, 0, 0, .18); chapa(k, a, redondo(3.5, 2.4, .6, l * 2.7, -1.9), .1, v, 0, 0, 0, .02); k.caixa(a, .56, .62, 5.4, m, l * 4.8, 2.2, -2.7, null, .18); }); k.caixa(a, 1.4, .62, .7, m, 0, 2.1, 0, null, .2);
+}
+/** Carta azul com um sol e uma máscara partida ao meio. */
+export function carta(k, g) {
+  const t = textura(440, 680, (x) => {
+    const d = x.createLinearGradient(0, 0, 0, 680); [[0, "#1b2f9a"], [.5, "#2f78ea"], [1, "#16207a"]].forEach(([p, q]) => d.addColorStop(p, q)); x.fillStyle = d; x.fillRect(0, 0, 440, 680); x.strokeStyle = "#e4f2ff"; x.lineWidth = 16; x.strokeRect(26, 26, 388, 628);
+    x.save(); x.translate(220, 340); for (let i = 0; i < 16; i++) { x.rotate(TAU / 16); x.fillStyle = i % 2 ? "#bfe2ff" : "#6fb0f8"; x.beginPath(); x.moveTo(-24, -130); x.lineTo(0, i % 2 ? -270 : -200); x.lineTo(24, -130); x.fill(); } x.restore();
+    [[-1, "#ffffff", "#10185c"], [1, "#10185c", "#ffffff"]].forEach(([l, c, o]) => { x.save(); x.beginPath(); x.rect(l < 0 ? 0 : 220, 0, 220, 680); x.clip(); x.fillStyle = c; x.beginPath(); x.ellipse(220, 340, 112, 146, 0, 0, 7); x.fill(); x.fillStyle = o; x.beginPath(); x.ellipse(220 + l * 46, 326, 30, 17, l * .25, 0, 7); x.fill(); x.restore(); });
+  });
+  k.caixa(g, 5.2, 8, .4, brilho("#9fd0ff", .4), 0, 0, 0, null, .14); k.por(g, new T.PlaneGeometry(4.9, 7.7), acesa(t, .85), 0, 4, .22);
+}
+/** Guardião azul de coroa dourada, com um raio na mão. */
+export function guardiao(k, g) {
+  const a = cor("#2f5ae0", .32), e = cor("#16226e", .5), o = cor("#ffc22e", .22, { metalness: .5 }), capa = cor("#e0303a", .7, { side: T.DoubleSide }), olho = brilho("#f2ffff", 1.3), raio = brilho("#1fb4f0", .5), Y = 8.9;
+  const c = k.por(g, new T.CylinderGeometry(1.6, 3.9, 7.2, 30, 1, true, Math.PI * .56, Math.PI * .88), capa, 0, 4, -.2); c.scale.z = .8;
+  [-1, 1].forEach((l) => { k.tubo(g, .74, 2.6, e, l * 1.05, .9, 0, null, .66); k.tubo(g, .94, 1.5, o, l * 1.1, 0, .05, null, 1.06, .2); bola(k, g, o, .96, l * 1.14, .44, .7, 1, .5, 1.3); bola(k, g, o, 1.2, l * 2.5, 6.8, 0, 1, .84, 1, l * -.3); bola(k, g, olho, .34, l * .56, Y + .02, 1.36, 1.35, .62, .5, l * .32); });
+  k.por(g, torno([[0, 2.5], [2.3, 2.5], [1.5, 4.3], [2.3, 6.2], [2.1, 7.1], [0, 7.5]], 44), a, 0, 0, 0).scale.z = .78; const f = k.por(g, new T.TorusGeometry(1.56, .26, 12, 44), o, 0, 4.3, 0); f.rotation.x = Math.PI / 2; f.scale.y = .8; bola(k, g, o, .62, 0, 5.9, 1.6, 1, 1, .4); bola(k, g, brilho("#ff4a3a", .5), .32, 0, 5.9, 1.86, 1, 1, .5);
+  k.cabo(g, [[2.6, 6.7, 0], [3.9, 7.1, .5], [4.1, 8.7, .9]], .5, a); bola(k, g, o, .68, 4.1, 8.9, .95); k.cabo(g, [[-2.6, 6.7, 0], [-4, 5.4, .3], [-2.5, 4.4, .9]], .5, a); bola(k, g, o, .68, -2.4, 4.4, 1);
+  bola(k, g, a, 1.56, 0, Y, 0, 1, 1.06, .98); bola(k, g, e, 1.26, 0, Y - .08, .42, 1, .8, .98); k.tubo(g, 1.36, .7, o, 0, Y + 1, 0, null, 1.46, .1); for (let i = 0; i < 5; i++) { const v = i / 5 * TAU + Math.PI / 2, p = k.por(g, new T.ConeGeometry(.6, 1.7, 4), o, Math.cos(v) * 1.2, Y + 2.3, Math.sin(v) * 1.2); p.rotation.y = -v; } bola(k, g, brilho("#ff4a3a", .5), .3, 0, Y + 1.36, 1.42, 1, 1, .5);
+  const r = grupo(g, 4.1, 8.9, 1.1); r.rotation.z = -.18; chapa(k, r, poligono([-.5, -3.4], [.9, -.3], [.1, -.2], [1.7, 4.8], [-1, .9], [-.1, .7], [-1.2, -1.4], [-.4, -1.5]), .5, raio, 0, 0, 0, .06);
+}
+/** Guarda-chuva assombrado, de um olho só e língua de fora. */
+export function guardaChuva(k, g, c = "#8a3fd8", claro = "#f0d8ff") {
+  const n = 8, t = textura(1024, 64, (x) => { for (let i = 0; i < n * 2; i++) { x.fillStyle = i % 2 ? c : claro; x.fillRect(i * 64, 0, 64, 64); } }), geo = torno([[3.7, 0], [3.5, .9], [2.6, 3], [1.2, 5], [.2, 5.9]], n * 12), p = geo.attributes.position, pe = cor("#8a5630", .7);
+  for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)), b = Math.abs(Math.cos(a * n / 2)), y = p.getY(i), q = 1 - (1 - b) * .07; p.setXYZ(i, p.getX(i) * q, y + (1 - b) * .7 * Math.max(0, 1 - y / 2), p.getZ(i) * q); } geo.computeVertexNormals();
+  const q = grupo(g, 0, 2.5, 0); q.rotation.z = -.1; k.por(q, geo, pintura(t, .5, { side: T.DoubleSide }), 0, 0, 0); bola(k, q, cor("#ffd23a", .3), .42, 0, 6.1, 0); bola(k, q, cor("#ffffff", .2), 1.24, 0, 2.9, 2, 1.1, 1, .7); bola(k, q, cor("#e8402e", .2), .66, .1, 2.86, 2.74, 1, 1, .5); bola(k, q, cor("#17101f", .15), .36, .12, 2.86, 3.02, 1, 1, .5); bola(k, q, brilho("#ffffff", .8), .15, -.1, 3.12, 3.2);
+  bola(k, q, cor("#2a1038", .6), 1, .1, 1, 3.02, 1.3, .5, .5); k.cabo(q, [[.2, 1, 3.3], [.3, .5, 4], [.5, -.5, 4.1], [.8, -1.1, 3.9]], .4, cor("#ff5a78", .4)); k.tubo(g, .3, 3, pe, 0, .5, 0, null, .36); k.caixa(g, 2, .34, 2.6, pe, 0, .5, .4, null, .1); [-.5, 1.3].forEach((z) => k.caixa(g, 1.8, .5, .4, pe, 0, 0, z, null, .06));
+}
+/** Despertador de números vermelhos, parado na meia-noite. */
+export function relogio(k, g, hora = "00:00") {
+  const t = textura(560, 220, (x) => { liso(x, 560, 220, "#14080c"); x.fillStyle = "#ff3a2a"; x.textAlign = "center"; x.textBaseline = "middle"; x.font = "900 150px Orbitron"; x.fillText(hora, 280, 116, 510); });
+  k.caixa(g, 7.2, 3.6, 3, cor("#3a2f5c", .4), 0, 0, 0, null, .5); k.por(g, new T.PlaneGeometry(6.2, 2.5), acesa(t, 1), 0, 1.8, 1.52); k.caixa(g, 2.6, .4, 1, cor("#ffd23a", .35), 0, 3.5, 0, null, .16);
+}
+/** Nuvem carregada, com os pingos parados no ar. */
+export function chuva(k, g, c = "#8f86c4") {
+  nuvem(k, grupo(g, 0, 5, 0), c); const p = brilho("#7fd6ff", .35); [[-2, 2.6], [-.7, 1.5], [.7, 2.5], [2, 1.4], [-1.5, .3], [.2, -.1], [1.5, .4]].forEach(([x, y]) => bola(k, g, p, .22, x, y, .2, .8, 2.2, .8));
+}
+
 export const PISOS = {
+  palco: () => ({ tampo: { map: textura(512, 512, (c) => { liso(c, 512, 512, "#dc8a00"); [[240, "#eda200"], [186, "#dc8a00"], [132, "#f2ae00"], [78, "#dc8a00"], [32, "#ffcc1a"]].forEach(([r, q]) => { c.fillStyle = q; c.beginPath(); c.arc(256, 256, r, 0, 7); c.fill(); }); }), w: 12, h: 12 }, frente: { map: textura(700, 256, (c) => ["#f4f4ee", "#ffe23a", "#3ad6e8", "#4fd85a", "#e85ad0", "#f0443a", "#3a5af0"].forEach((q, i) => { c.fillStyle = q; c.fillRect(i * 100, 0, 100, 256); })), w: 14, h: 5 } }),
   tribo: () => ({ tampo: { map: textura(512, 512, (c) => { liso(c, 512, 512, "#f2a24e"); for (let i = 0; i < 26; i++) { const x = acaso(i * 3.1) * 512, y = acaso(i * 7.7 + 2) * 512, r = 16 + acaso(i * 5.3) * 26; c.strokeStyle = i % 3 ? "#e58a3a" : "#ffc277"; c.lineWidth = 7; c.lineCap = "round"; [[0, 0], [-512, 0], [512, 0], [0, -512], [0, 512]].forEach(([a, b]) => { c.beginPath(); for (let j = 0; j < 22; j++) { const t = j * .5, s = r * (1 - j / 26); c.lineTo(x + a + Math.cos(t) * s, y + b + Math.sin(t) * s * .7); } c.stroke(); }); } }), w: 14, h: 14 }, frente: { map: terra("#3a2548", "#5c3d6c", "#241632", 6), w: 11, h: 5.4 } }),
 };

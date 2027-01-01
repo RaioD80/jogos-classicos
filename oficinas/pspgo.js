@@ -1,7 +1,8 @@
 // PSP go, de 2009: a tela desliza para cima e mostra os botões. Não tem disco: os jogos vinham pela internet.
 import { redondo, circulo, comFuros } from "../pecas.js";
 import { portateis, etiquetaTecnica, apoiado, tintas } from "../pecas-portateis.js";
-import original, { setas, disquinho, acoes } from "./psp.js";
+import { setas, disquinho, acoes } from "../pecas-sony.js";
+import original from "./psp.js";
 
 const LARG = 5.82, MEIA = 3.14, ALTO = .76, SAI = 1.52, PROF = MEIA + SAI, W = LARG / 2, H = MEIA / 2, BZ = SAI / 2, TZ = -SAI / 2; // 12,8 x 6,9 x 1,65 cm fechado. SAI: quanto a tela desliza. BZ e TZ: centro da base e da tela
 const forma = (f, z) => redondo(LARG - f * 2, MEIA - f * 2, 1.16 - f, 0, z), DX = -2.06, DZ = 1.5, NX = -1.08, NZ = 1.74, AX = 2.04, AZ = 1.48, P = .34, T = .84; // direcional, disquinho e botões

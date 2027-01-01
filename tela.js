@@ -142,6 +142,8 @@ export function criarTela(canvas, nomeCena = "rio", placar = true) {
     if (defeito === "linhas") [[.07, 2], [.115, 1], [.21, 3], [.37, 1], [.4, 2], [.55, 1], [.665, 4], [.71, 1], [.83, 2], [.9, 1]].forEach(([x, w]) => ret(avulsa?.vazia ?? "#dfe4ec", x * L, 0, Math.max(1, w * L / 160), A));
     // Tela de portátil com a imagem fraca: quase tudo escuro e sem contraste.
     if (defeito === "fraco") { g.globalAlpha = .8; ret("#23262c", 0, 0, L, A); g.globalAlpha = 1; }
+    // Tela com a luz sempre acesa por trás: o preto vira cinza e as cores perdem a força.
+    if (defeito === "lavado") { g.globalCompositeOperation = "saturation"; g.globalAlpha = .45; ret("#808080", 0, 0, L, A); g.globalCompositeOperation = "source-over"; g.globalAlpha = .4; ret("#a9b2c4", 0, 0, L, A); g.globalAlpha = 1; }
     // Portátil de duas telas com a fita da tampa rompida: a tela de cima apaga e a de baixo continua.
     if (defeito === "metade") ret("#08090c", 0, 0, L, A / 2);
     // O 3D sem óculos visto fora do lugar certo: as duas imagens aparecem separadas na tela de cima.

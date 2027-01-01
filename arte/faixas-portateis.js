@@ -5,7 +5,7 @@ import * as P from "./objetos-portateis.js";
 import * as D from "./objetos-duastelas.js";
 import * as S from "./objetos-psp.js";
 import * as F from "./fundos.js";
-import { arvoreRedonda, brotos, casteloGotico, cupulas, eclipse, entardecer, estrelas } from "./cartoes-portateis.js";
+import { arvoreRedonda, brotos, casteloGotico, cidadezinha, cupulas, eclipse, entardecer, estrelas, raios } from "./cartoes-portateis.js";
 import { A, CHAO, L, espalhar, espelhar, piso } from "./partes.js";
 
 export const FAIXAS_PORTATEIS = {
@@ -58,6 +58,13 @@ export const FAIXAS_PORTATEIS = {
     montar(k, objeto) {
       piso(k, objeto, S.PISOS.tribo()); espalhar([[-26, -1, .44, "arco"], [-22.6, -1, .44, "lanca"], [-19.2, -1, .44, "lanca"], [-15.6, -1, .44, "escudo"], [-6.6, -1, .44, "arco"], [-3.2, -1, .44, "lanca"], [.2, -1, .44, "lanca"], [3.8, -1, .44, "escudo"]], (x, z, esc, i, tipo) => S.guerreiro(k, objeto(x, 0, z, { giro: .1, esc }), tipo)); espalhar([[-11.4, -1, 2.6], [-9.4, -.4, 1.7], [8, -1, 2.4], [10, -.4, 1.6]], (x, z, a, i) => S.broto(k, objeto(x, 0, z), a, i % 2 ? -1 : 1));
       S.guerreiro(k, objeto(13.4, 0, -1.2, { giro: .1, esc: .48 }), "capitao"); S.tambor(k, objeto(18.6, 0, -.4, { giro: -.1, esc: .54 }), "PATA"); S.torreDeMadeira(k, objeto(24.4, 0, -2, { giro: -.16, esc: .35 }));
+    },
+  },
+  "persona-4-golden": {
+    fundo(g) { raios(g, L, CHAO + 6, 300, 40); espelhar(g, () => { F.morro(g, 60, CHAO + 6, 170, 26, "#e88a1c", "#f29c2c", "#d87a12"); F.morro(g, 226, CHAO + 6, 190, 30, "#e07f18", "#ec9026", "#cf7010"); cidadezinha(g, 280, CHAO + 5, [[10, 20, 14], [62, 18, 12], [124, 20, 14], [176, 18, 12], [236, 22, 15]], [-16, 46, 108, 164, 222], "#6a2c1c", "#ffe23a", .56); }); },
+    montar(k, objeto) {
+      piso(k, objeto, S.PISOS.palco()); espalhar([[-25.6, -1, .4], [-8.4, -1, .4], [7.4, -1, .4]], (x, z, esc) => S.guardaChuva(k, objeto(x, 0, z, { giro: .2, esc }))); espalhar([[-21, -.8, .38], [-3.6, -.8, .38]], (x, z, esc) => S.tvDaMeiaNoite(k, objeto(x, 0, z, { giro: .2, esc }))); espalhar([[-17, -.8, .36], [.4, -.8, .36]], (x, z, esc) => S.carta(k, objeto(x, 0, z, { giro: .3, esc }))); espalhar([[-13, 0, .34], [3.6, 0, .34], [11.6, 0, .34]], (x, z, esc) => S.oculos(k, objeto(x, 0, z, { giro: .2, esc })));
+      S.guardiao(k, objeto(15.6, 0, -1.2, { giro: .1, esc: .45 })); S.carta(k, objeto(18.9, 0, .2, { giro: -.2, esc: .44 })); S.tvDaMeiaNoite(k, objeto(23.6, 0, -1.6, { giro: -.16, esc: .46 })); S.relogio(k, objeto(20.8, 0, 1, { giro: -.1, esc: .28 }));
     },
   },
 };

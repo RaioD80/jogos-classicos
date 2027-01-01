@@ -30,6 +30,7 @@ const CONSOLES_EXEMPLO = {
   ds: { nome: "Nintendo DS", cor: "#3d8fb8" },
   n3ds: { nome: "Nintendo 3DS", cor: "#1f8a8f" },
   psp: { nome: "PSP", cor: "#34507a" },
+  vita: { nome: "PS Vita", cor: "#2456c8" },
 };
 
 const JOGOS_EXEMPLO = [
@@ -62,6 +63,7 @@ const JOGOS_EXEMPLO = [
   ["Nintendogs", 2005, "ds", "Um filhote que atende pelo nome e pede carinho na tela."],
   ["Luigi's Mansion 2", 2013, "n3ds", "Uma lanterna, um aspirador e muitos fantasmas para prender."],
   ["Patapon", 2007, "psp", "Um exército de um olho só que marcha no ritmo do tambor."],
+  ["Persona 4 Golden", 2012, "vita", "Uma TV que acende sozinha à meia-noite e um mistério para resolver com os amigos."],
 ].map(([nome, ano, console, descricao], i) => ({
   id: i + 1, nome, ano, descricao, imagem_url: null, consoles: CONSOLES_EXEMPLO[console],
 }));
