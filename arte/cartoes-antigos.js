@@ -36,7 +36,30 @@ export function ceuDeMeteoros(g, w, base, e = 1) {
   F.bola(g, "#f0d8a8", W * .83, 34, 23); F.bola(g, "#dcbc84", W * .83 + 6, 28, 6); F.bola(g, "#dcbc84", W * .83 - 8, 42, 4); F.bola(g, "#dcbc84", W * .83 + 9, 44, 3); [[W * .14, 52, 46], [W * .42, 26, 32], [W * .6, 74, 40], [W * .97, 92, 38]].forEach(([x, y, l], i) => { const f = g.createLinearGradient(x, y, x + l * .7, y - l); f.addColorStop(0, "#fff0a8"); f.addColorStop(.3, "#ff9a3acc"); f.addColorStop(1, "#ff5a3a00"); g.fillStyle = f; g.beginPath(); g.moveTo(x - 3, y - 2); g.lineTo(x + l * .7, y - l); g.lineTo(x + 3, y + 3); g.fill(); F.bola(g, ["#ffd23f", "#ff8a5a", "#8af08a", "#8ac8ff"][i], x, y, 4); });
   [["#2a7a5a", 34, 12.566, 1.6], ["#1d5a48", 20, 6.283, 4.1]].forEach(([q, a, v, s]) => { g.fillStyle = q; g.beginPath(); g.moveTo(0, B); for (let x = 0; x <= W + 3; x += 3) g.lineTo(x, B - a - Math.sin(x / W * v + s) * a * .46 - Math.sin(x / W * v * 2 + s) * a * .22); g.lineTo(W + 3, B); g.fill(); }); g.restore();
 }
+/** Arquibancada cheia, pintada com pontinhos. w repete a cada volta. */
+export const torcida = (g, w, y0, y1, t = 1, semente = 7) => {
+  g.fillStyle = "#17453c"; g.fillRect(0, y0, w, y1 - y0); let s = semente * 97; const a = () => acaso(s++), passo = 7 * t, n = Math.round(w / passo); for (let l = 0, y = y0 + 5 * t; y < y1 - 3 * t; l++, y += 7.4 * t) for (let i = 0; i < n; i++) { const x = (i + (l % 2) * .5 + .25) * w / n, c = a(); g.fillStyle = ["#f2c9a0", "#c98a5a", "#8a5634", "#f6dcc0"][Math.floor(a() * 4)]; g.beginPath(); g.arc(x, y, 2 * t, 0, 7); g.fill(); g.fillStyle = ["#f2b233", "#e4611c", "#5fb3d8", "#fff6e0", "#c8342a", "#3f9a6a"][Math.floor(c * 6)]; g.beginPath(); g.roundRect(x - 2.7 * t, y + 1.8 * t, 5.4 * t, 4.6 * t, 1.6 * t); g.fill(); }
+};
+const CEU72 = ["#f2dfb4", "#e3a62e", "#d8652a", "#9a3a24"];
+
 export const ANTIGOS = {
+  "tennis": {
+    luz: { ...DIA, sol: ["#fff0d0", 3, [-15, 24, 16]], contra: ["#9be0d8", 1.6, [14, 12, -18]] },
+    fundo(g, w, h) { g.fillStyle = "#1f6166"; g.fillRect(0, 0, w, h); arcos(g, 196, 150, 142, 20, CEU72); g.fillStyle = "#2a7a72"; g.fillRect(0, 128, w, 90); torcida(g, w, 132, 182); g.fillStyle = "#f4efe0"; g.fillRect(0, 181, w, 4); g.fillStyle = "#8f3a22"; g.fillRect(0, 185, w, 40); },
+    montar(k, objeto, { console: con, controle: ctl, caixa }) {
+      chao(k, objeto, R.PISOS.tenis()); caixa(-7.7, -3.4, .4); con(4.4, .2, -.34, .98); ctl(-4.4, 8.1, .2, 1.1); R.redeDeTenis(k, objeto(5.4, 0, -6.8), 15, 4.6); R.quadradoDeLuz(k, objeto(9.4, 3.4, -9.4, { giro: -.2 }), 3.8); R.quadradoDeLuz(k, objeto(-11.5, 0, 4.4, { giro: .24 }), 3.1);
+      R.bolaQuadrada(k, objeto(3.4, 11.6, -6.6, { giro: -.2 }), 1.9, [-1.5, -.9, .2]); const q = objeto(11.2, 0, 5.4, { giro: -.3, esc: .8 }); q.rotation.z = .14; R.raqueteDeMadeira(k, q);
+    },
+    console: "magnavox", controle: "magnavox", fio: [[0, .6, -2.1], [-4.2, .74, -3.2]],
+    caixa: {
+      cor: "#1f6166", lombada: lombada("#16393c", "TENNIS", "#f2dfb4", "400 {}px 'Bowlby One'", 110),
+      pintar(c, w, h) {
+        c.fillStyle = "#1f6166"; c.fillRect(0, 0, w, h); arcos(c, w * .5, h * .62, 620, 84, CEU72); torcida(c, w, h * .58, h * .76, 4.4); c.fillStyle = "#f4efe0"; c.fillRect(0, h * .755, w, 16); degrade(c, w, h, [[0, "#d2703f"], [1, "#a8472a"]], h * .765, h);
+        const b = retrato(w, h, 19, (k, g, objeto) => { R.redeDeTenis(k, objeto(0, 0, -1), 19, 4.6); const q = objeto(-3, .2, 1.6, { giro: .3, esc: .98 }); q.rotation.z = .3; R.raqueteDeMadeira(k, q); R.bolaQuadrada(k, objeto(3.4, 8.2, 1, { giro: -.3 }), 2.5, [-1.5, -1, 0]); R.quadradoDeLuz(k, objeto(6, 0, 2, { giro: -.3 }), 3.2); }, { olho: [0, 6.6, 30], alvo: [0, 5.6, 0] }); colar(c, b, w * .5 - 500, 470, 1000, undefined, { cor: "#16282a", traco: 9 });
+        titulo(c, [["TENNIS"]], { x: 64, y: 156, larg: w - 128, fonte: "400 {}px 'Bowlby One'", tintas: ["#fffaf0", "#f2dfb4", "#e3a62e", "#d8652a"], contorno: "#16282a", traco: .2, sombra: .06 }); faixaDeCima(c, w, "ODYSSEY", "#16282a", "#f2dfb4");
+      },
+    },
+  },
   "pong": {
     luz: { ...DIA, sol: ["#fff0d0", 3, [-15, 24, 16]], contra: ["#ffb078", 1.5, [14, 12, -18]] },
     fundo(g, w, h) { g.fillStyle = "#f6e3b8"; g.fillRect(0, 0, w, h); arcos(g, 214, 176, 168, 20, SETENTA); arcos(g, 20, 40, 92, 14, [...SETENTA].reverse()); g.fillStyle = "#3a1a10"; g.fillRect(0, 184, w, 40); },

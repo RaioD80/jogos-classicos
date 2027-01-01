@@ -33,7 +33,7 @@ const cena = (campos) => ({ ret, escrever }) => (t, { controle, personagem, plac
   const [fundo, linha, esq, dir, cor] = campos[qual], { bola, mao, p } = partida(controle ? ORDEM[qual] : SOZINHO, q), Y = (v, h = 0) => Math.round(TOPO + 2 + v * (ALTO - 4) - h / 2);
   if (!controle) mao[0] = .24; if (defeito === "raquete") { const s = Math.floor(t * 11); mao[0] = Math.min(.95, Math.max(.05, mao[0] + (acaso(s) - .5) * (acaso(Math.floor(t * 1.7)) > .3 ? .5 : .12))); }
   ret(fundo, 0, 0, L, A); ret(linha, 0, TOPO - 3, L, 3); ret(linha, 0, TOPO + ALTO, L, 3);
-  const raquete = (x, v, c, h = 20) => personagem && ret(c, x, Math.max(TOPO, Math.min(TOPO + ALTO - h, Y(v, h))), 4, h);
+  const pula = defeito === "nivel" && Math.sin(t * 2.1) + Math.sin(t * 5.3) * .6 > 0, raquete = (x, v, c, h0 = 20) => { const h = pula ? h0 / 2 : h0; if (personagem) ret(c, x, Math.max(TOPO, Math.min(TOPO + ALTO - h, Y(v, h))), 4, h); };
   if (qual === 2) {
     ret(linha, 4, TOPO - 3, 5, ALTO + 6); raquete(138, mao[0], esq, 18); raquete(148, mao[1], dir, 18);
     if (bola && personagem) { const x = bola.lado ? 144 : 134, v = bola.v, vai = v < .5 ? v * 2 : 2 - v * 2; ret(cor, Math.round(x + (11 - x) * vai), Y(bola.y, 4), 4, 4); }

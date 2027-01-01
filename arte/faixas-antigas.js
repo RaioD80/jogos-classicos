@@ -3,11 +3,18 @@ import * as O from "./objetos.js";
 import * as N from "./objetos-modernos.js";
 import * as R from "./objetos-antigos.js";
 import * as F from "./fundos.js";
-import { SETENTA, arcos, ceuDeMeteoros, labirintoDeFundo, noiteNaObra, partida } from "./cartoes-antigos.js";
+import { SETENTA, arcos, ceuDeMeteoros, labirintoDeFundo, noiteNaObra, partida, torcida } from "./cartoes-antigos.js";
 import { estrelas } from "./cartoes-portateis.js";
 import { A, CHAO, L, espalhar, espelhar, piso } from "./partes.js";
 
 export const FAIXAS_ANTIGAS = {
+  "tennis": {
+    fundo(g) { g.fillStyle = "#1f6166"; g.fillRect(0, 0, L, A); espelhar(g, () => { [[60, 46, 44], [210, 50, 52]].forEach(([x, y, r]) => arcos(g, x, y, r, r / 5, ["#f2dfb4", "#e3a62e", "#d8652a", "#9a3a24"])); torcida(g, 280, 38, 66); g.fillStyle = "#f4efe0"; g.fillRect(0, 66, 280, 3); }); g.fillStyle = "#8f3a22"; g.fillRect(0, 69, L, 40); },
+    montar(k, objeto) {
+      piso(k, objeto, R.PISOS.tenis()); R.quadradoDeLuz(k, objeto(-26, 0, -1), 2.2); R.bolaQuadrada(k, objeto(-17.4, 2.6, -1), .9, [-1.1, -.5, 0]); R.redeDeTenis(k, objeto(-9.4, 0, -1.4), 9, 2.6); R.quadradoDeLuz(k, objeto(2, 0, -1), 2.2);
+      R.redeDeTenis(k, objeto(18.6, 0, -2.6), 13, 3.6); R.quadradoDeLuz(k, objeto(14.2, 0, .2, { giro: .2 }), 2.4); R.bolaQuadrada(k, objeto(19.4, 4.3, -1), 1, [-1, -.5, 0]); const q = objeto(24.6, .1, .4, { giro: -.3, esc: .48 }); q.rotation.z = -.2; R.raqueteDeMadeira(k, q);
+    },
+  },
   "pong": {
     fundo(g) { g.fillStyle = "#f6e3b8"; g.fillRect(0, 0, L, A); espelhar(g, () => { [[40, 78, 62], [176, 92, 74]].forEach(([x, y, r]) => arcos(g, x, y, r, r / 6, SETENTA)); arcos(g, 110, 8, 24, 5, [...SETENTA].reverse()); arcos(g, 254, 14, 22, 4.6, [...SETENTA].reverse()); }); g.fillStyle = "#3a1a10"; g.fillRect(0, CHAO - 2, L, 30); },
     montar(k, objeto) {

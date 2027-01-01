@@ -78,6 +78,8 @@ const CAPAS = new Map([
     curiosidade: "Nasceu por acaso, para encher o espaço que sobrou no cartucho de outro jogo. O outro foi cancelado por parecer demais com Asteroids, e este vendeu mais de 1 milhão de cópias." }],
   ["Donkey Kong", { ...imagensDe("donkey-kong"), cor: "#ff86ab", cena: "kong",
     curiosidade: "Vinha na caixa do ColecoVision e era quase igual ao do fliperama. Com ele, o console passou de 500 mil unidades vendidas até o Natal de 1982." }],
+  ["Tennis", { ...imagensDe("tennis"), cor: "#e6ae45", cena: "tenis",
+    curiosidade: "Nolan Bushnell, um dos criadores da Atari, jogou o tênis de mesa do Odyssey em maio de 1972, meses antes do Pong. A Magnavox foi à justiça, e a Atari acabou pagando pela licença." }],
 ]);
 
 // Dois jogos do mesmo console em um cartão largo. Só vale quando os dois estão cadastrados.
@@ -122,4 +124,5 @@ const CONSOLES = new Map([
   ["Odyssey", { arquivo: "odyssey", ano: 1978, versoes: [["g7200", "Videopac G7200", 1983], ["g7400", "Videopac+ G7400", 1983]], falha: "a folha do teclado, que perde as trilhas e não deixa escolher o jogo." }],
   ["Intellivision", { arquivo: "intellivision", ano: 1980, versoes: [["intellivision2", "Intellivision II", 1983], ["intv3", "INTV System III", 1985]], falha: "a folha de contatos do controle, que racha e deixa os números e o disco sem resposta." }],
   ["ColecoVision", { arquivo: "coleco", ano: 1982, versoes: [["splicevision", "SpliceVision", 1983]], falha: "a chave de ligar, que suja por dentro e embaralha a imagem." }],
+  ["Magnavox Odyssey", { arquivo: "magnavox", ano: 1972, versoes: [["odyssey100", "Odyssey 100", 1975], ["odyssey200", "Odyssey 200", 1975], ["odyssey300", "Odyssey 300", 1976]], falha: "o conector do cartão, que racha a solda e faz a imagem ir e voltar." }],
 ]);

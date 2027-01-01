@@ -48,7 +48,7 @@ export default {
   montar,
   controle: (k, g) => coleco(k, g),
   cena: "kong",
-  sobre: "Prometia levar o fliperama para casa e cumpriu: vinha com Donkey Kong na caixa, quase igual ao das máquinas. A Coleco fazia bonecas e piscinas de plástico e, com ele, passou a brigar com a Atari.",
+  sobre: "Prometia levar o fliperama para casa e cumpriu: vinha com Donkey Kong na caixa, quase igual ao das máquinas. A Coleco fazia brinquedos e piscinas de plástico e, com ele, passou a brigar com a Atari.",
   ficha: [["Lançamento", "Agosto de 1982"], ["Preço", "Cerca de 175 dólares"], ["Processador", "Z80A, 3,58 MHz"], ["Memória", "1 KB, mais 16 KB só para a imagem"], ["Vendidos", "Mais de 500 mil até o Natal de 1982"]],
   dentro: ["De cima para baixo: o cartucho, o controle aberto em dois, a tampa, a porta dos módulos, a placa-mãe e a base.", "Atrás da porta da frente há uma tomada grande. Nela entrava um módulo que rodava os cartuchos do Atari 2600, um volante com pedal e até um computador inteiro."],
   defeitos: [

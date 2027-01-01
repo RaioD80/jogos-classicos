@@ -65,3 +65,11 @@ export function tampaColeco(k, g, { corpo, escuro, tecla, letra, aro } = COLECO,
   k.tubo(g, .22, .6, fosco, 0, .5, -1.5, a, .27, .02); const s = k.por(g, new SphereGeometry(.74, 32, 24), k.plastico(corpo, .2, .02), 0, 1.24, -1.5, a); s.scale.y = .5; k.tubo(g, .5, .08, prata, 0, 1.56, -1.5, a, .56, .025);
 }
 export function coleco(k, g, outras) { const cores = { ...COLECO, ...outras }; corpoColeco(k, g, cores); tampaColeco(k, k.grupo(g, 0, .7, 0), cores); k.tubo(g, .2, .4, k.plastico(cores.escuro, .5), 0, .34, -2.56).rotation.x = -Math.PI / 2; k.encostar(g, 2.5, 5.5, 0, 0); }
+
+// Controle do Odyssey de 1972: uma caixa com o botão RESET em cima e três botões de girar dos lados.
+export function magnavox(k, g) {
+  const v = antigas(k), claro = k.plastico("#ece6d6", .46), preto = k.plastico("#1c1b1e", .46), pau = lenha(k, { cor: "#7a4524", escuro: "#3a1c0a", claro: "#b0703a", semente: 72, u: 5, v: 2.4 }); k.laje(g, redondo(3.5, 4.5, .5), .86, claro, 0, 0, 0, null, .16, 4); k.laje(g, redondo(3.3, 4.3, .42), .72, preto, 0, .8, 0, null, .12, 4);
+  k.laje(g, redondo(2.8, 2, .2, 0, -.9), .05, pau, 0, 1.5, 0, null, .015); k.letreiro(g, "ODYSSEY", .3, "#ece6d6", 0, 1.53, .5, { peso: 800, espaco: 4 }); k.laje(g, redondo(1.3, .8, .2, 0, 1.32), .05, k.plastico("#0e0d0f", .6), 0, 1.5, 0, null, .01); k.tubo(g, .28, .2, k.plastico("#d9d2c0", .36), 0, 1.52, 1.32, null, .3, .05); k.letreiro(g, "RESET", .15, "#ece6d6", 0, 1.53, 1.92, { peso: 700, espaco: 2 });
+  const lado = (l, r, x, alto) => { const q = k.grupo(g, l * x, .98, 0); q.rotation.z = -l * Math.PI / 2; v.giratorio(q, 0, 0, 0, r, { cor: "#242226", topo: "#cfd2d6", alto, giro: l > 0 ? 1.2 : -.6 }); }; lado(1, .74, 1.66, .5); lado(-1, .78, 1.66, .34); lado(-1, .44, 2, .46);
+  k.tubo(g, .16, .3, k.plastico("#0e0d0f", .5), 0, .5, -2.16).rotation.x = -Math.PI / 2; k.encostar(g, 3.7, 4.7, 0, 0);
+}

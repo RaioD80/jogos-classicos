@@ -1,10 +1,10 @@
 // Móveis e enfeites dos quartos dos consoles mais antigos. Junta com os do moveis-novos.js: const k = antigos(kit).
-import { impressao, novos } from "./moveis-novos.js";
+import { escrever, impressao, novos } from "./moveis-novos.js";
 import { Shape, circulo, comFuros, redondo, sorteio, textura } from "./pecas.js";
 import { CatmullRomCurve3, CylinderGeometry, RepeatWrapping, ShapeGeometry, SphereGeometry, TorusGeometry, TubeGeometry, Vector3 } from "./lib/three.js";
 
 export function antigos(kit) {
-  const k = novos(kit), { grupo, caixa, tubo, laje, por, repetir, cabo, torno, chapa, encostar, mapa, plastico, liso, metal, luz, gCaixa, gTubo } = k;
+  const k = novos(kit), { grupo, caixa, tubo, laje, por, repetir, cabo, torno, chapa, deitado, encostar, mapa, plastico, liso, metal, luz, gCaixa, gTubo } = k;
 
   /** Máquina de escrever portátil, com a folha saindo do rolo. folha(g, w, h) pinta o papel. */
   const maquinaDeEscrever = (pai, x, z, giro, folha, { cor = "#4f93a0", t = 1 } = {}) => {
@@ -105,5 +105,26 @@ export function antigos(kit) {
 
   /** Estilingue de galho, deitado. */
   const estilingue = (pai, x, z, giro) => { const g = grupo(pai, x, 0, z, giro), pau = plastico("#9a6a3c", .8, .3), elas = plastico("#c8402a", .5); cabo(g, [[0, .36, 3], [.05, .38, 1.4], [0, .38, 0]], .36, pau); [-1, 1].forEach((l) => { cabo(g, [[0, .38, .4], [l * .8, .38, -.5], [l * 1.35, .36, -1.4], [l * 1.4, .36, -2.6]], .27, pau); cabo(g, [[l * 1.4, .6, -2.3], [l * 1.9, .2, -.6], [l * 1.2, .12, 1], [l * .5 + .6, .14, 2]], .08, elas); [0, .14].forEach((a) => { const o = por(g, new TorusGeometry(.3, .05, 8, 20), elas, l * 1.4, .36, -2.3 + a); o.castShadow = true; }); }); laje(g, redondo(1.3, .8, .3, .6, 2.1), .1, plastico("#5a3018", .85, .3), 0, .1, 0, null, .02); return g; };
-  return { ...k, maquinaDeEscrever, lampadaDeBanqueiro, aquario, lombadas, globo, trofeu, flamula, alvoDeDardos, abajurDeVitral, pino, galho, lampiao, poteDeVagalumes, walkieTalkie, estilingue };
+  /** Relógio de parede em forma de sol, com raios de metal e de madeira. */
+  const relogioSol = (pai, x, y, z, r, { cor = "#d3a13c", face = "#f6ecd2" } = {}) => {
+    const g = grupo(pai, x, y, z), ouro = metal(cor, .26), pau = plastico("#7a4422", .5, .12); for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2, l = i % 2 ? r * .5 : r * .72, b = tubo(g, .05, l, i % 2 ? pau : ouro, Math.sin(a) * r * .28, Math.cos(a) * r * .28, .2, null, .15); b.rotation.z = -a; if (!(i % 2)) por(g, new SphereGeometry(.2, 14, 10), ouro, Math.sin(a) * r, Math.cos(a) * r, .2); }
+    deitado(tubo(g, r * .36, .4, ouro, 0, 0, 0, null, r * .36, .08)); deitado(tubo(g, r * .31, .04, liso(face, .5), 0, 0, .4)); repetir(g, gCaixa(.07, .24, .02, .005), liso("#3a2414", .6), Array.from({ length: 12 }, (_, i) => [Math.sin(i * .5236) * r * .25, Math.cos(i * .5236) * r * .25, .45, 0, 0, -i * .5236])); [[.9, .17, .1], [-1.9, .23, .07]].forEach(([a, l, w]) => { const p = caixa(g, w, r * l, .03, liso("#2a1a10", .5), 0, 0, .46, null, .01); p.rotation.z = a; }); return g;
+  };
+
+  /** Lâmpada de lava, com as bolhas subindo no líquido. */
+  const lampadaDeLava = (pai, x, z, { t = 1, cor = "#ff6a1e", vidro = "#ff9a3a", corpo = "#d7dade" } = {}) => {
+    const g = grupo(pai, x, 0, z, 0, t), m = metal(corpo, .22), q = luz(cor, 2.3); torno(g, [[0, 0], [1.7, 0], [1.72, .2], [1.05, 2.1], [1.3, 3.3], [1.24, 3.4], [0, 3.4]], m); torno(g, [[.72, 8.9], [.78, 9], [.4, 10.4], [0, 10.5]], m); const v = torno(g, [[1.22, 3.3], [1.5, 4.6], [1.3, 6.6], [.84, 8.4], [.72, 8.95]], k.translucido(vidro, .34, .05)); v.castShadow = false;
+    [[0, 3.75, .95, .5], [-.3, 5, .52, 1.25], [.36, 6.1, .44, 1], [-.1, 7.3, .36, 1.2], [.1, 8.2, .22, 1]].forEach(([a, y, r, s]) => { const b = por(g, new SphereGeometry(r, 22, 16), q, a, y, 0); b.scale.y = s; b.castShadow = false; }); encostar(pai, 3.8 * t, 3.8 * t, x, z); return g;
+  };
+
+  /** Dado de seis lados. */
+  const dado = (pai, x, z, giro, t = 1, cor = "#f6f1e4") => { const g = grupo(pai, x, 0, z, giro, t), p = liso("#1c1a1e", .5), d = .26; caixa(g, 1, 1, 1, plastico(cor, .24, .02), 0, 0, 0, null, .15); repetir(g, gTubo(.1, .02), p, [[-d, .992, -d], [d, .992, d], [0, .992, 0], [-d, .992, d], [d, .992, -d]]); [[[-d, .5 - d], [d, .5 + d]], [[-d, .5 + d], [0, .5], [d, .5 - d]]].forEach((l, i) => l.forEach(([a, y]) => { const b = tubo(g, .1, .02, p, i ? .492 : a, y, i ? a : .492); if (i) b.rotation.z = -Math.PI / 2; else b.rotation.x = Math.PI / 2; })); encostar(pai, 1.3 * t, 1.3 * t, x, z, giro); return g; };
+
+  /** Um lápis largado na mesa. */
+  const lapisSolto = (pai, x, z, giro, cor = "#e3a62e") => { const g = grupo(pai, x, .15, z, giro), d = (r, c, m, y, r2) => { const t = tubo(g, r, c, m, -y, 0, 0, null, r2); t.rotation.z = Math.PI / 2; }; d(.14, 3.2, plastico(cor, .4), 0); d(.03, .5, plastico("#e8c79a", .7), 3.2, .14); d(.14, .24, metal("#d9dce0", .3), -.24); d(.14, .26, plastico("#e07a7a", .7), -.5); return g; };
+
+  /** Dinheiro de brinquedo em leque e fichas empilhadas. */
+  const dinheirinho = (pai, x, z, giro, valores = [["100", "#8fc98a"], ["50", "#f2b04a"], ["20", "#f08a8a"], ["10", "#8ab8e8"]]) => valores.forEach(([n, c], i) => { const g = grupo(pai, x + i * .5, 0, z - i * .36, giro + i * .2), m = chapa(g, 4.6, 2.2, mapa(impressao(460, 220, (q, w, h) => { q.fillStyle = c; q.fillRect(0, 0, w, h); q.strokeStyle = "#1c2a20"; q.lineWidth = 6; q.strokeRect(14, 14, w - 28, h - 28); q.beginPath(); q.ellipse(w / 2, h / 2, 86, 74, 0, 0, 7); q.stroke(); escrever(q, n, w / 2, h / 2 + 4, 130, 92, "#1c2a20", 900); escrever(q, n, 56, 52, 60, 36, "#1c2a20", 900); escrever(q, n, w - 56, h - 48, 60, 36, "#1c2a20", 900); }), .7), 0, .03 + (valores.length - i) * .025, 0, { rx: -Math.PI / 2 }); m.castShadow = true; });
+  const fichas = (pai, x, z, n, cor) => { repetir(pai, gTubo(.7, .17, .7, .04), plastico(cor, .4), Array.from({ length: n }, (_, i) => [x + Math.sin(i * 2.3) * .05, i * .175, z + Math.cos(i * 1.7) * .05])); const m = chapa(pai, .9, .9, mapa(impressao(90, 90, (q) => { q.fillStyle = cor; q.fillRect(0, 0, 90, 90); q.strokeStyle = "#fffaf0"; q.lineWidth = 7; q.beginPath(); q.arc(45, 45, 34, 0, 7); q.stroke(); }), .5), x, n * .175 + .004, z, { rx: -Math.PI / 2 }); m.castShadow = false; encostar(pai, 1.7, 1.7, x, z); };
+  return { ...k, relogioSol, lampadaDeLava, dado, lapisSolto, dinheirinho, fichas, maquinaDeEscrever, lampadaDeBanqueiro, aquario, lombadas, globo, trofeu, flamula, alvoDeDardos, abajurDeVitral, pino, galho, lampiao, poteDeVagalumes, walkieTalkie, estilingue };
 }

@@ -97,6 +97,22 @@ export function gaiola(k, g) {
   k.tubo(g, .12, 3.6, ouro, -1.8, 1.5, 0).rotation.z = -Math.PI / 2; b(verde, 1, 0, 2.6, 0, .86, 1.16, .8); b(cor("#ff4a3a", .5), .74, .1, 3.9, .1); b(cor("#ffffff", .3), .3, .36, 4, .58, 1, 1, .5); b(cor("#1c2036", .3), .14, .42, 4, .74); b(cor("#ffcf3a", .4), .36, .78, 3.76, .3, 1.1, .8, .7); b(cor("#2f6ae8", .5), .7, -.5, 2.4, .5, .5, 1.1, .6); const c = k.caixa(g, .6, 1.7, .3, cor("#2f6ae8", .5), -.5, .6, -.2, null, .12); c.rotation.z = -.3;
 }
 
+// ---------- Tênis ----------
+
+/** Rede de tênis, com a fita branca em cima. w: a largura. */
+export function redeDeTenis(k, g, w = 12, h = 3.6) {
+  const fio = k.liso("#173b34", .7), fita = k.plastico("#fffaf0", .5); [-1, 1].forEach((l) => { k.tubo(g, .26, h + .2, k.metal("#e3e6ea", .28), l * w / 2, 0, 0); k.por(g, esfera(.34, 18), k.plastico("#e3a62e", .36), l * w / 2, h + .3, 0); });
+  const n = Math.round(w / .8); k.repetir(g, k.gCaixa(.1, h - .4, .08, .01), fio, Array.from({ length: n - 1 }, (_, i) => [-w / 2 + (i + 1) * w / n, .1, 0])); k.repetir(g, k.gCaixa(w, .1, .08, .01), fio, [0, 1, 2, 3].map((i) => [0, .2 + i * .78, 0])); k.caixa(g, w, .56, .2, fita, 0, h - .5, 0, null, .08); k.caixa(g, .5, h - .4, .18, fita, 0, 0, .02, null, .04);
+}
+/** Raquete de madeira de 1972, em pé. */
+export function raqueteDeMadeira(k, g, pau = "#c98a4a") {
+  const m = k.plastico(pau, .3, .05), corda = k.liso("#fff6e0", .6), aro = k.por(g, new T.TorusGeometry(2.3, .26, 16, 48), m, 0, 8.3, 0); aro.scale.set(.82, 1.08, 1); aro.castShadow = true;
+  k.repetir(g, k.gCaixa(.12, 4.6, .06, .01), corda, [-1.1, 0, 1.1].map((x) => [x, 6 + Math.abs(x) * .28, 0, 0, 0, 0, 1 - Math.abs(x) * .17])); k.repetir(g, k.gCaixa(3.6, .12, .06, .01), corda, [-1.5, -.5, .5, 1.5].map((y) => [0, 8.3 + y, .02, 0, 0, 0, 1 - Math.abs(y) * .16]));
+  [-1, 1].forEach((l) => { const b = k.caixa(g, .4, 2.3, .42, m, l * .62, 4.2, 0, null, .12); b.rotation.z = -l * .42; }); k.caixa(g, .6, 2.2, .46, m, 0, 2.6, 0, null, .14); k.caixa(g, .74, 2.9, .6, k.plastico("#7a2f1c", .7, .1), 0, 0, 0, null, .2); k.repetir(g, k.gCaixa(.78, .07, .64, .02), k.liso("#4a1a0e", .8), [0, 1, 2, 3, 4, 5].map((i) => [0, .3 + i * .44, 0, 0, 0, .12]));
+}
+/** Jogador do Odyssey: um quadrado de luz. */
+export const quadradoDeLuz = (k, g, t = 3.4) => { k.caixa(g, t, t, t, brilho(LUZ, .5, .3), 0, 0, 0, null, .2); };
+
 export const PISOS = {
   obra: () => ({ tampo: { map: textura(1024, 536, (c) => { liso(c, 1024, 536, "#d8305e"); for (let i = 0; i < 6; i++) { c.fillStyle = i % 2 ? "#e23c6a" : "#cb2a56"; c.fillRect(0, i * 90, 1024, 84); c.fillStyle = "#8a1636"; c.fillRect(0, i * 90 + 84, 1024, 6); for (let j = 0; j < 17; j++) { c.fillStyle = "#8a1636"; c.beginPath(); c.arc(j * 62 + 24, i * 90 + 20, 7, 0, 7); c.fill(); c.fillStyle = "#ff9ab4"; c.beginPath(); c.arc(j * 62 + 22, i * 90 + 17, 5, 0, 7); c.fill(); } } }), w: 40, h: 21 }, frente: { map: textura(256, 256, (c) => { liso(c, 256, 256, "#1a0a22"); c.fillStyle = "#ff8aa8"; c.fillRect(0, 0, 256, 26); c.strokeStyle = "#e8386a"; c.lineWidth = 26; c.beginPath(); c.moveTo(-8, 190); c.lineTo(128, 26); c.lineTo(264, 190); c.stroke(); c.fillStyle = "#e8386a"; c.fillRect(0, 168, 256, 34); c.fillStyle = "#8a1636"; c.fillRect(0, 202, 256, 54); }), w: 5, h: 5 } }),
   cratera: () => ({ tampo: { map: textura(1024, 536, (c) => {
@@ -104,5 +120,6 @@ export const PISOS = {
     [[130, 400, 74], [420, 486, 50], [640, 150, 60], [820, 430, 84], [330, 120, 46], [960, 200, 50], [560, 330, 40]].forEach(([x, y, r]) => { c.fillStyle = "#dba068"; c.beginPath(); c.ellipse(x, y, r * 1.16, r * .74, 0, 0, TAU); c.fill(); c.fillStyle = "#74401c"; c.beginPath(); c.ellipse(x, y, r, r * .6, 0, 0, TAU); c.fill(); c.fillStyle = "#97592a"; c.beginPath(); c.ellipse(x + r * .1, y + r * .13, r * .82, r * .44, 0, 0, TAU); c.fill(); });
   }), w: 40, h: 21 }, frente: { map: textura(256, 256, (c) => { ["#9a5a2a", "#7f461e", "#693716", "#552b10"].forEach((q, i) => { c.fillStyle = q; c.beginPath(); c.moveTo(0, i * 52); for (let x = 0; x <= 256; x += 16) c.lineTo(x, i * 52 + Math.sin(x / 256 * TAU * 2 + i * 2) * 9); c.lineTo(256, 256); c.lineTo(0, 256); c.fill(); }); }), w: 12, h: 6 } }),
   labirinto: () => ({ tampo: { map: textura(1024, 536, (c) => { liso(c, 1024, 536, "#170f2c"); c.strokeStyle = "#3a2a78"; c.lineWidth = 7; for (let i = 0; i <= 12; i++) { c.beginPath(); c.moveTo(i * 86, 0); c.lineTo(i * 86, 536); c.stroke(); } for (let j = 0; j <= 6; j++) { c.beginPath(); c.moveTo(0, j * 86 + 10); c.lineTo(1024, j * 86 + 10); c.stroke(); } }), w: 40, h: 21, brilho: .45 }, frente: { map: textura(64, 256, (c) => ["#8a5af0", "#5a34c0", "#3a1f8a", "#241260", "#170f2c"].forEach((q, i) => { c.fillStyle = q; c.fillRect(0, i * 34, 64, 90); })), w: 8, h: 5 } }),
+  tenis: () => ({ tampo: { map: textura(1024, 536, (c) => { liso(c, 1024, 536, "#b8481a"); c.fillStyle = "#c2521f"; for (let i = 0; i < 9; i += 2) c.fillRect(i * 114, 0, 114, 536); c.fillStyle = "#fff8e8"; c.fillRect(0, 462, 1024, 17); c.fillRect(0, 120, 1024, 12); c.fillRect(498, 120, 14, 350); }), w: 40, h: 21, brilho: .96 }, frente: { map: textura(64, 256, (c) => { ["#e07a48", "#a8472a", "#7a2f1c"].forEach((q, i) => { c.fillStyle = q; c.fillRect(0, [0, 30, 120][i], 64, 256); }); c.fillStyle = "#8f3a22"; [[10, 60], [40, 90], [22, 150], [50, 190]].forEach(([x, y]) => c.fillRect(x, y, 12, 8)); }), w: 8, h: 5 } }),
   quadra: () => ({ tampo: { map: textura(1024, 536, (c) => { liso(c, 1024, 536, "#16151a"); c.fillStyle = "#fffdf0"; for (let i = 0; i < 16; i++) c.fillRect(498, i * 34 + 4, 20, 20); c.fillRect(0, 500, 1024, 16); }), w: 40, h: 21, brilho: .5 }, frente: { map: textura(64, 256, (c) => ["#7a2f12", "#c8481a", "#f0932b", "#ffc94a", "#f6e3b8"].forEach((q, i) => { c.fillStyle = q; c.fillRect(0, i * 38, 64, 70); })), w: 8, h: 5 } }),
 };

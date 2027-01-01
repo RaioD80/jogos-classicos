@@ -67,7 +67,7 @@ export function criarTela(canvas, nomeCena = "rio", placar = true) {
   const [L, A] = tamanhoDa(nomeCena), larga = L > 200 || AVULSAS.get(nomeCena)?.fina;
   canvas.width = L; canvas.height = A;
   const g = canvas.getContext("2d", { willReadFrequently: true }), lapis = criarLapis(g), { ret } = lapis;
-  const avulsa = AVULSAS.get(nomeCena), cena = (avulsa?.cena ?? LARGAS[nomeCena] ?? CENAS[nomeCena])(lapis), placarDaCena = avulsa ? avulsa.placar : PLACARES[nomeCena];
+  const avulsa = AVULSAS.get(nomeCena), cena = (avulsa?.cena ?? LARGAS[nomeCena] ?? CENAS[nomeCena])(lapis), placarDaCena = avulsa ? avulsa.placar : PLACARES[nomeCena]; let folha; // folha: cópia da imagem, para os efeitos que mudam linhas de lugar
 
   // Os efeitos mudam devagar de propósito, para não piscar.
   // ligando: 0 é a TV apagada e 1, a imagem inteira. No meio, a TV fina clareia e a de tubo abre um risco branco.
@@ -122,6 +122,8 @@ export function criarTela(canvas, nomeCena = "rio", placar = true) {
       for (let i = 0; i < 16; i++) ret("#1a1838", Math.floor(sorte(i + 3) * L / 8) * 8, Math.floor(sorte(i + 60) * A / 8) * 8, 16, 8);
     }
     // Pontinhos coloridos espalhados: chip de vídeo cansado ou mau contato no cabo.
+    // Sincronismo horizontal perdido: cada linha começa em um lugar, e a imagem vira faixas inclinadas
+    if (defeito === "torto") { folha ??= document.createElement("canvas"); folha.width = L; folha.height = A; folha.getContext("2d").drawImage(canvas, 0, 0); for (let y = 0; y < A; y += 2) { const d = Math.round((((y * (1.5 + Math.sin(t * .7) * .5) + t * 38) % L) + L) % L); [d, d - L].forEach((x) => g.drawImage(folha, 0, y, L, 2, x, y, L, 2)); ret("#050508", d - 5, y, 11, 2); } }
     if (defeito === "pontos") for (let i = 0; i < 190; i++) { const v = i + Math.floor(t * 1.5 + i / 190) * 7; ret(["#ffffff", "#ff4fd8", "#4fff7a", "#4fd8ff", "#ffffff"][i % 5], Math.floor(sorte(v) * L / 3) * 3, Math.floor(sorte(v + 91) * A / 3) * 3, i % 6 ? 2 : 6, 2); }
     // A alavanca gasta anda sozinha: a imagem gira e o desenho do canto mostra o empurrão.
     if (defeito === "mortos") for (let i = 0; i < 17; i++) ret(["#000000", "#ffffff", "#000000", "#ff2a2a", "#2aff4a", "#000000", "#3a6bff"][i % 7], Math.floor(sorte(i * 5 + 3) * (L - 8)) + 4, Math.floor(sorte(i * 7 + 40) * (A - 8)) + 4, 3, 3);
