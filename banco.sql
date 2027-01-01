@@ -60,7 +60,8 @@ insert into public.consoles (nome, ano, cor) values
   ('Nintendo DS', 2004, '#3d8fb8'),
   ('Nintendo 3DS', 2011, '#1f8a8f'),
   ('PSP', 2004, '#34507a'),
-  ('PS Vita', 2011, '#2456c8');
+  ('PS Vita', 2011, '#2456c8'),
+  ('Telejogo', 1977, '#a83f12');
 
 insert into public.jogos (nome, ano, descricao, console_id)
 select v.nome, v.ano, v.descricao, c.id
@@ -94,6 +95,7 @@ from (values
   ('Nintendogs', 2005, 'Um filhote que atende pelo nome e pede carinho na tela.', 'Nintendo DS'),
   ('Luigi''s Mansion 2', 2013, 'Uma lanterna, um aspirador e muitos fantasmas para prender.', 'Nintendo 3DS'),
   ('Patapon', 2007, 'Um exército de um olho só que marcha no ritmo do tambor.', 'PSP'),
-  ('Persona 4 Golden', 2012, 'Uma TV que acende sozinha à meia-noite e um mistério para resolver com os amigos.', 'PS Vita')
+  ('Persona 4 Golden', 2012, 'Uma TV que acende sozinha à meia-noite e um mistério para resolver com os amigos.', 'PS Vita'),
+  ('Pong', 1972, 'Duas raquetes, uma bolinha e a família inteira na frente da TV.', 'Telejogo')
 ) as v (nome, ano, descricao, console)
 join public.consoles c on c.nome = v.console;

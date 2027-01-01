@@ -70,6 +70,8 @@ const CAPAS = new Map([
     curiosidade: "Os bichinhos nasceram no site de um artista francês, o Rolito. O criador do jogo viu os desenhos e imaginou uma tropa marchando. O nome imita o som do tambor e o dos passos." }],
   ["Persona 4 Golden", { ...imagensDe("persona-4-golden"), cor: "#ffe14a", cena: "persona",
     curiosidade: "É a versão maior de um jogo do PlayStation 2, com uma personagem nova, a Marie. Na semana em que saiu no Japão, as vendas do PS Vita mais que dobraram." }],
+  ["Pong", { ...imagensDe("pong"), cor: "#eec98a", cena: "pong",
+    curiosidade: "No Telejogo ele se chamava Tênis e dividia a memória com Futebol e Paredão. Não existia cartucho: os jogos já vinham dentro do aparelho." }],
 ]);
 
 // Dois jogos do mesmo console em um cartão largo. Só vale quando os dois estão cadastrados.
@@ -110,4 +112,5 @@ const CONSOLES = new Map([
   ["Nintendo 3DS", { arquivo: "n3ds", ano: 2011, versoes: [["n3dsxl", "Nintendo 3DS XL", 2012], ["n2ds", "Nintendo 2DS", 2013], ["new3ds", "New Nintendo 3DS", 2014], ["new2dsxl", "New Nintendo 2DS XL", 2017]], falha: "o direcional redondo, que gastava e fazia o boneco andar sozinho." }],
   ["PSP", { arquivo: "psp", ano: 2004, versoes: [["psp2000", "PSP 2000", 2007], ["psp3000", "PSP 3000", 2008], ["pspgo", "PSP go", 2009], ["pspstreet", "PSP Street", 2011]], falha: "o botão quadrado dos primeiros, que ficava torto: a tela larga empurrou o contato dele para o lado." }],
   ["PS Vita", { arquivo: "vita", ano: 2011, versoes: [["vitaslim", "Vita Slim", 2013], ["pstv", "PS TV", 2013]], falha: "as manchas da tela OLED, que apareciam nas cenas escuras até em aparelho novo." }],
+  ["Telejogo", { arquivo: "telejogo", ano: 1977, versoes: [["telejogo2", "Telejogo II", 1979], ["pongatari", "Pong da Atari", 1976], ["tvgame6", "Color TV-Game 6", 1977]], falha: "os potenciômetros gastos, que fazem a raquete tremer e pular sozinha na tela." }],
 ]);

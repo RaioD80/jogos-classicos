@@ -83,6 +83,7 @@ export function criarTela(canvas, nomeCena = "rio", placar = true) {
 
   function pintar(t, defeito, aviso) {
     g.setTransform(1, 0, 0, 1, 0, 0);
+    if (defeito === "chuvisco") { chuvisco(g, L, A, t); return; }
     if (defeito === "apagado") { ret("#08090c", 0, 0, L, A); return; }
     if (defeito === "blocos") {
       const passo = Math.floor(t / 1.5);
@@ -110,7 +111,7 @@ export function criarTela(canvas, nomeCena = "rio", placar = true) {
     }
     // O vídeo que engasga para e depois salta um pedaço.
     const instante = defeito === "parado" ? 3 : defeito === "pulando" ? Math.floor(t / 1.2) * 1.9 : t;
-    cena(instante, { controle: defeito !== "controle", personagem: defeito !== "riscado", placar });
+    cena(instante, { controle: defeito !== "controle", personagem: defeito !== "riscado", placar, defeito });
     if (placar) placarDaCena?.(lapis, instante);
     if (defeito === "pulando") for (let i = 0; i < 9; i++) { const v = i + Math.floor(t / 1.2) * 11; g.drawImage(canvas, sorte(v) * (L - 40), sorte(v + 5) * (A - 30), 32, 8, Math.floor(sorte(v + 2) * L / 20) * 16, Math.floor(sorte(v + 3) * (A / 8 - 2)) * 8, 32, 8); }
     if (defeito === "piscando") { g.globalAlpha = .5 + Math.sin(t * 3.2) * .5; ret("#6f7278", 0, 0, L, A); g.globalAlpha = 1; }
@@ -154,6 +155,13 @@ export function criarTela(canvas, nomeCena = "rio", placar = true) {
       ret("#f4f6fb", x0, y0, w, h); lapis.escrever("TOQUE NA CRUZ", Math.round(L / 2 - 51), y0 + Math.round(h * .53), "#4a5270", 2); ret("#1a2038", cx - 8, cy, 17, 1); ret("#1a2038", cx, cy - 8, 1, 17);
       if (v > .3) { const px = cx + 24 * (n === 1 ? -1 : 1), py = cy + (n === 2 ? -13 : 15), r = 4 + Math.sin(t * 6); lapis.bola("#ff5a4855", px, py, r + 5, r + 5); lapis.bola("#ff3b2a", px, py, 4, 4); }
     }
+    // Ligação de antena ruim: a imagem aparece repetida ao lado e cheia de chuvisco.
+    if (defeito === "borrado") { g.globalAlpha = .36; g.drawImage(canvas, 0, 0, L, A, 6, 0, L, A); g.drawImage(canvas, 0, 0, L, A, -2, 0, L, A); g.globalAlpha = 1; chuvisco(g, L, A, t, .34); }
+    // Energia suja: faixas escuras sobem devagar e a imagem ondula.
+    if (defeito === "zumbido") {
+      for (let y = 0; y < A; y += 2) g.drawImage(canvas, 0, y, L, 2, Math.round(Math.sin(y / A * 6.28 + t * 2.4) * 4), y, L, 2);
+      g.globalAlpha = .17; [0, .5].forEach((d) => { const y = (1.05 - ((t * .2 + d) % 1) * 1.4) * A; for (let i = 0; i < 6; i++) ret("#000000", 0, y + i * 2, L, A * .3 - i * 4); }); g.globalAlpha = 1;
+    }
     if (defeito === "tremendo") {
       for (let y = 0; y < A; y += 4) g.drawImage(canvas, 0, y, L, 4, Math.round(Math.sin(y * .13 + t * 3) * 7), y, L, 4);
       const barra = (t * 22) % (A + 30) - 30;
@@ -161,6 +169,15 @@ export function criarTela(canvas, nomeCena = "rio", placar = true) {
       for (let i = 0; i < 90; i++) ret("#ffffff66", sorte(i + Math.floor(t * 6)) * L, sorte(i * 7 + Math.floor(t * 6)) * A, 2, 1);
     }
   }
+}
+
+// Chuvisco da TV antiga: pontos cinza sorteados em uma folha pequena, que depois é esticada.
+let folha = null;
+function chuvisco(g, L, A, t, forca = 1) {
+  if (!folha) { folha = document.createElement("canvas"); folha.width = 160; folha.height = 120; }
+  const h = folha.getContext("2d"), d = h.createImageData(160, 120); let s = Math.floor(t * 18) * 7919 + 17;
+  for (let i = 0; i < d.data.length; i += 4) { s = (s * 16807) % 2147483647; d.data[i] = d.data[i + 1] = d.data[i + 2] = (s >> 7) & 255; d.data[i + 3] = 255; }
+  h.putImageData(d, 0, 0); g.globalAlpha = forca; g.drawImage(folha, 0, 0, L, A); g.globalAlpha = 1;
 }
 
 // Um instante da cena em tamanho grande, para etiquetas de cartucho e discos do modelo 3D.
