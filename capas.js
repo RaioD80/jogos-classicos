@@ -88,6 +88,8 @@ const CAPAS = new Map([
     curiosidade: "Muitos fãs acham esta a melhor versão para jogar em casa. Ela aceitava uma bola de girar, como a do fliperama, no lugar da alavanca." }],
   ["Food Fight", { ...imagensDe("food-fight"), cor: "#ff8fa3", cena: "comidas",
     curiosidade: "O jogo nasceu no fliperama, em 1983. A empresa que o criou, a General Computer, fez também o chip que desenha a imagem do Atari 7800." }],
+  ["California Games", { ...imagensDe("california-games"), cor: "#ffb86b", cena: "california",
+    curiosidade: "Dava para ligar dois Lynx com um cabo e disputar as provas contra um amigo, cada um com a sua tela." }],
 ]);
 
 // Dois jogos do mesmo console em um cartão largo. Só vale quando os dois estão cadastrados.
@@ -137,4 +139,5 @@ const CONSOLES = new Map([
   ["Vectrex", { arquivo: "vectrex", ano: 1982, versoes: [["vectrexmb", "Vectrex da Milton Bradley", 1983], ["kousokusen", "Kousokusen", 1983]], falha: "o fusível escondido dentro do transformador, que queima e não deixa o console ligar." }],
   ["Atari 5200", { arquivo: "atari5200", ano: 1982, versoes: [["atari5200b", "Atari 5200 de duas entradas", 1983]], falha: "a folha de contatos do controle, que escurece e faz os botões pararem." }],
   ["Atari 7800", { arquivo: "atari7800", ano: 1986, versoes: [["atari7800eu", "Atari 7800 da Europa", 1987], ["atari7800plus", "Atari 7800+", 2024]], falha: "os jogos dele não abrem, só os do Atari 2600." }],
+  ["Atari Lynx", { arquivo: "lynx", ano: 1989, versoes: [["lynx2", "Atari Lynx II", 1991]], falha: "o circuito de força queima, e ele nem dá sinal." }],
 ]);

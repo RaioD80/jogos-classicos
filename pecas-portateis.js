@@ -6,6 +6,8 @@ export * from "./pecas-modernas.js";
 
 /** A imagem toda da tela, sem cortar as sobras. Serve para a tela que tem outra proporção. */
 export const inteira = (m) => { const u = m.geometry.attributes.uv, p = m.geometry.attributes.position; m.geometry.computeBoundingBox(); const { min, max } = m.geometry.boundingBox; for (let i = 0; i < u.count; i++) u.setXY(i, (p.getX(i) - min.x) / (max.x - min.x), (p.getY(i) - min.y) / (max.y - min.y)); return m; };
+/** Chama desenhar e tira da mira o que ele puser em pai: a peça acende no defeito, mas a seta não aponta para ela. */
+export const semMira = (pai, desenhar) => { const n = pai.children.length; desenhar(); pai.children.slice(n).forEach((g) => g.traverse((m) => { m.userData.fio = true; })); };
 export const suave = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
 
 /** Portátil que abre como um caderno. Devolve uma função que cria as camadas da tampa, desenhadas a partir da dobradiça: z vai de 0 até o fundo da tampa.

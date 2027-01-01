@@ -40,6 +40,7 @@ const CONSOLES_EXEMPLO = {
   vectrex: { nome: "Vectrex", cor: "#22407a" },
   atari5200: { nome: "Atari 5200", cor: "#6b2f7a" },
   atari7800: { nome: "Atari 7800", cor: "#8a5a00" },
+  lynx: { nome: "Atari Lynx", cor: "#b83a66" },
 };
 
 const JOGOS_EXEMPLO = [
@@ -82,6 +83,7 @@ const JOGOS_EXEMPLO = [
   ["Mine Storm", 1982, "vectrex", "Sua nave está cercada de minas em forma de estrela, tudo desenhado com linhas de luz."],
   ["Centipede", 1982, "atari5200", "Uma centopeia desce pelo jardim de cogumelos, e cada tiro parte ela em duas."],
   ["Food Fight", 1986, "atari7800", "Atravesse o refeitório e pegue o sorvete antes que ele derreta. Quatro cozinheiros querem pegar você, e a defesa é jogar comida neles: torta, tomate, melancia."],
+  ["California Games", 1989, "lynx", "Quatro provas de praia, uma atrás da outra: skate no half-pipe, surfe, bolinha no pé e bicicleta. Vinha na caixa do Lynx."],
 ].map(([nome, ano, console, descricao], i) => ({
   id: i + 1, nome, ano, descricao, imagem_url: null, consoles: CONSOLES_EXEMPLO[console],
 }));
