@@ -62,4 +62,22 @@ export const RAROS = {
       },
     },
   },
+  "girls-garden": {
+    luz: { ...DIA, sol: ["#fff4dc", 2.9, [-15, 24, 14]], contra: ["#ffc0d8", 1.6, [14, 12, -18]] },
+    fundo(g, w, h) { Q.quintal(g, w, 190, 1, { casa: .76 }); g.fillStyle = "#58c85c"; g.fillRect(0, 186, w, 40); },
+    montar(k, objeto, { console: con, controle: ctl, caixa }) {
+      chao(k, objeto, Q.PISOS.quintal()); caixa(-7.7, -3.4, .4); con(5.2, .4, -.3, .92); ctl(-4.1, 8.2, .12, 1.14);
+      Q.papri(k, objeto(1.2, 0, -8, { giro: .3, esc: 1.06 })); Q.urso(k, objeto(9.8, 0, -8.6, { giro: -.42, esc: 1.06 })); Q.abelha(k, objeto(5.6, 12.6, -6.4, { giro: -.35, esc: .74 }));
+      Q.poteDeMel(k, objeto(11.6, 0, 7.4, { giro: .1, esc: .74 })); [[-12.8, 7.6, "#ff8ab0", 2.6], [-10.6, 9.5, "#ffb04a", 1.9], [7.4, 9.6, "#c88af8", 1.8]].forEach(([x, z, c, a]) => Q.margarida(k, objeto(x, 0, z), { h: a, c, r: .9 }));
+    },
+    console: "sg1000", controle: "sega83", fio: [[0, .5, -2.3], [-5.2, .66, -.62]],
+    caixa: {
+      cor: "#f6c9d6", lombada: lombada("#e8507c", "GIRL'S GARDEN", "#fff6d8", "400 {}px 'Luckiest Guy'", 86),
+      pintar(c, w, h) {
+        c.save(); c.scale(3.5, 3.5); Q.quintal(c, w / 3.5, 240, 1.7, { casa: .74 }); c.restore(); degrade(c, w, h, [[0, "#6ed66c"], [1, "#2f9a48"]], 842, h);
+        const b = retrato(w, h, 18, (k, g, objeto) => { Q.urso(k, objeto(4.9, -4.6, -4.6, { giro: -.4, esc: .92 })); Q.urso(k, objeto(-5.6, -4.2, -6, { giro: .5, esc: .72 }), { comMel: true, pelo: "#c98046" }); Q.abelha(k, objeto(5.2, 7.4, 0, { giro: -.3, esc: .7 })); Q.papri(k, objeto(-.4, -7.6, 2, { giro: .2, esc: 1.14 })); [[-7, -7.5, 3, "#ffb04a"], [-5.2, -8.2, 4.4, "#ff8ab0"], [5, -8.2, 4.4, "#ffffff"], [7.2, -7.5, 3, "#c88af8"]].forEach(([x, y, z, q]) => Q.margarida(k, objeto(x, y, z), { h: 2.4, c: q, r: 1 })); }, { olho: [0, .4, 30], alvo: [0, -1.7, 0] }); colar(c, b, w * .5 - 520, 330, 1040, undefined, { cor: "#4a1430", traco: 9 });
+        titulo(c, [["GIRL'S", .66], ["GARDEN", 1]], { x: 70, y: 150, larg: w - 140, fonte: "400 {}px 'Luckiest Guy'", tintas: ["#ffffff", "#ffd6e6", "#ff8ab4", "#ee3f7c"], contorno: "#4a1430", traco: .18, torto: -.03, sombra: .06 }); faixaDeCima(c, w, "SG-1000", "#2a4cc0", "#ffffff");
+      },
+    },
+  },
 };

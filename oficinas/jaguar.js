@@ -1,7 +1,7 @@
 // Atari Jaguar, de 1993: o último console da Atari. Um bloco cinza-escuro que desce para a frente, com um prato raso no meio e barbatanas nos cantos de trás.
 import { Group, Shape, circulo, comFuros, curvas, redondo, rotulo } from "../pecas.js";
 import { modernas } from "../pecas-modernas.js";
-import { antigas } from "../pecas-antigas.js";
+import { antigas, inclina } from "../pecas-antigas.js";
 import { semMira } from "../pecas-portateis.js";
 import { jaguar } from "../controles-raros.js";
 import { DoubleSide, LatheGeometry, Vector2 } from "../lib/three.js";
@@ -13,8 +13,6 @@ export const altura = (z) => 2.34 - DESCE * (z + T);
 // Contornos vistos de cima. f encolhe por igual
 const base = (f = 0) => curvas([-W + f, T - f], [W - f, T - f], [W - f, -2.7], [W - .1 - f, -3.4, W - .5 - f, -3.7 + f, W - 1 - f, -3.9 + f], [2.4, -F + f - .1, -2.4, -F + f - .1, -W + 1 + f, -3.9 + f], [-W + .5 + f, -3.7 + f, -W + .1 + f, -3.4, -W + f, -2.7], [-W + f, T - f]);
 const corpo = (f = 0) => curvas([-LADO + f, T - f], [LADO - f, T - f], [LADO - f, -CORTE - f], [W - f, -CORTE - f], [W - f, -2.7], [W - .1 - f, -3.4, W - .5 - f, -3.7 + f, W - 1 - f, -3.9 + f], [2.4, -F + f - .1, -2.4, -F + f - .1, -W + 1 + f, -3.9 + f], [-W + .5 + f, -3.7 + f, -W + .1 + f, -3.4, -W + f, -2.7], [-W + f, -CORTE - f], [-LADO + f, -CORTE - f], [-LADO + f, T - f]);
-/** Muda a altura dos pontos de uma peça: f recebe y e z e devolve o y novo. d: quanto a superfície desce para a frente. */
-export const inclina = (m, f, d = DESCE) => { const p = m.geometry.attributes.position, n = m.geometry.attributes.normal; for (let i = 0; i < p.count; i++) { p.setY(i, f(p.getY(i), p.getZ(i))); const x = n.getX(i), y = n.getY(i), z = n.getZ(i) + y * d, l = Math.hypot(x, y, z) || 1; n.setXYZ(i, x / l, y / l, z / l); } return m; };
 const beico = () => curvas([-3.1, -3.5], [-2.6, -2.7, -1.3, -2.14, 0, -2.14], [1.3, -2.14, 2.6, -2.7, 3.1, -3.5], [3.3, -3.95, 3.1, -4.34, 2.7, -4.5], [1.5, -4.96, -1.5, -4.96, -2.7, -4.5], [-3.1, -4.34, -3.3, -3.95, -3.1, -3.5]);
 /** Entrada larga, com os pinos em três fileiras. */
 const quinze = (k, pai, x, y, z, peca) => { k.frontal(pai, comFuros(redondo(1.62, .58, .1), redondo(1.4, .4, .08)), .1, k.plastico("#17181a", .5, .05), x, y, z, peca, .02); k.frontal(pai, redondo(1.44, .44, .08), .03, k.liso("#050506", .9), x, y, z - .01, peca, 0); k.repetir(pai, k.gCaixa(.05, .05, .1, .012), k.metal("#e0b04a", .25), Array.from({ length: 15 }, (_, i) => [x + (i % 5 - 2) * .24 + (Math.floor(i / 5) - 1) * .05, y + (1 - Math.floor(i / 5)) * .12, z + .05]), peca); };

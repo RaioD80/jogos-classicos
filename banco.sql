@@ -71,7 +71,8 @@ insert into public.consoles (nome, ano, cor) values
   ('Atari 5200', 1982, '#6b2f7a'),
   ('Atari 7800', 1986, '#8a5a00'),
   ('Atari Lynx', 1989, '#b83a66'),
-  ('Atari Jaguar', 1993, '#91298a');
+  ('Atari Jaguar', 1993, '#91298a'),
+  ('SG-1000', 1983, '#2d62b8');
 
 insert into public.jogos (nome, ano, descricao, console_id)
 select v.nome, v.ano, v.descricao, c.id
@@ -116,6 +117,7 @@ from (values
   ('Centipede', 1982, 'Uma centopeia desce pelo jardim de cogumelos, e cada tiro parte ela em duas.', 'Atari 5200'),
   ('Food Fight', 1986, 'Atravesse o refeitório e pegue o sorvete antes que ele derreta. Quatro cozinheiros querem pegar você, e a defesa é jogar comida neles: torta, tomate, melancia.', 'Atari 7800'),
   ('California Games', 1989, 'Quatro provas de praia, uma atrás da outra: skate no half-pipe, surfe, bolinha no pé e bicicleta. Vinha na caixa do Lynx.', 'Atari Lynx'),
-  ('Tempest 2000', 1994, 'Uma garra corre pela beirada de uma teia de luz e atira nos inimigos que sobem do fundo.', 'Atari Jaguar')
+  ('Tempest 2000', 1994, 'Uma garra corre pela beirada de uma teia de luz e atira nos inimigos que sobem do fundo.', 'Atari Jaguar'),
+  ('Girl''s Garden', 1985, 'Colha dez flores abertas, fuja dos ursos e entregue o buquê na casinha. O pote de mel distrai o urso por um instante.', 'SG-1000')
 ) as v (nome, ano, descricao, console)
 join public.consoles c on c.nome = v.console;

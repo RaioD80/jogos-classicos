@@ -24,6 +24,8 @@ export const escovado = (w, h, pintar, { a = "#c9ccd0", b = "#9da2a8", c = "#b8b
   for (let i = 0; i < h * .9; i++) { g.fillStyle = i % 2 ? "#ffffff18" : "#30343a14"; g.fillRect(0, (i * 53.7) % h, w, 1 + i % 3); } g.textAlign = "center"; g.textBaseline = "middle"; pintar(g, w, h);
 });
 
+/** Muda a altura dos pontos de uma peça: f recebe y e z e devolve o y novo. d: quanto a superfície desce para a frente. */
+export const inclina = (m, f, d = .125) => { const p = m.geometry.attributes.position, n = m.geometry.attributes.normal; for (let i = 0; i < p.count; i++) { p.setY(i, f(p.getY(i), p.getZ(i))); const x = n.getX(i), y = n.getY(i), z = n.getZ(i) + y * d, l = Math.hypot(x, y, z) || 1; n.setXYZ(i, x / l, y / l, z / l); } return m; };
 export function antigas(k) {
   const { repetir, caixa, tubo, laje, cabo, por, letreiro, plastico, liso, metal, gCaixa, gTubo } = k;
   const dela = (m, peca) => { if (peca) m.userData.peca = peca; return m; };

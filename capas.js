@@ -92,6 +92,8 @@ const CAPAS = new Map([
     curiosidade: "Dava para ligar dois Lynx com um cabo e disputar as provas contra um amigo, cada um com a sua tela." }],
   ["Tempest 2000", { ...imagensDe("tempest-2000"), cor: "#e48cff", cena: "teia",
     curiosidade: "É a versão nova de um fliperama de 1981. A trilha de música eletrônica fez tanto sucesso que virou CD." }],
+  ["Girl's Garden", { ...imagensDe("girls-garden"), cor: "#ff9cc4", cena: "jardim",
+    curiosidade: "Foi o primeiro jogo de Yuji Naka, que depois programou o Sonic. Ele era novato na Sega, e o chefe pediu um jogo para meninas como treino." }],
 ]);
 
 // Dois jogos do mesmo console em um cartão largo. Só vale quando os dois estão cadastrados.
@@ -143,4 +145,5 @@ const CONSOLES = new Map([
   ["Atari 7800", { arquivo: "atari7800", ano: 1986, versoes: [["atari7800eu", "Atari 7800 da Europa", 1987], ["atari7800plus", "Atari 7800+", 2024]], falha: "os jogos dele não abrem, só os do Atari 2600." }],
   ["Atari Lynx", { arquivo: "lynx", ano: 1989, versoes: [["lynx2", "Atari Lynx II", 1991]], falha: "o circuito de força queima, e ele nem dá sinal." }],
   ["Atari Jaguar", { arquivo: "jaguar", ano: 1993, versoes: [["jaguarcd", "Jaguar CD", 1995]], falha: "o cartucho não faz contato, e a tela fica toda vermelha" }],
+  ["SG-1000", { arquivo: "sg1000", ano: 1983, versoes: [["sg1000ii", "SG-1000 II", 1984]], falha: "o regulador de força queima, e ele não liga" }],
 ]);

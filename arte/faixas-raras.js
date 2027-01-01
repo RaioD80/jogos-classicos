@@ -27,4 +27,11 @@ export const FAIXAS_RARAS = {
       Q.teia(k, objeto(20, 3.1, -2.6, {}), Q.RODA(5.6, 2.9), { fundo: 4, r: .1 }); Q.garra(k, gira(14.5, 4.1, -1.6, 1.16), 1.05); Q.virador(k, gira(22.2, 3.9, -2, -.5), .9); Q.faiscas(k, objeto(19, 3.4, -1.8, { traco: 0 }), 12, 1.5); Q.losango(k, objeto(27.2, 1.1, .4, {}), .86);
     },
   },
+  "girls-garden": {
+    fundo(g) { duasVezes(g, () => Q.quintal(g, 280, CHAO + 2, .5, { casa: .79 })); g.fillStyle = "#58c85c"; g.fillRect(0, CHAO - 3, L, 30); },
+    montar(k, objeto) {
+      piso(k, objeto, Q.PISOS.quintal()); [[-25.8, "#ff8ab0", 2.4], [-23.4, "#ffb04a", 1.8], [-14.6, "#c88af8", 2.2], [-8.8, "#ffffff", 1.8], [-3.2, "#ff8ab0", 2.3], [3, "#ffe26a", 1.8], [8.4, "#ff6a7a", 2.2]].forEach(([x, c, a]) => Q.margarida(k, objeto(x, 0, -.2), { h: a, c, r: .8 }));
+      Q.poteDeMel(k, objeto(-19.2, 0, -.4, { esc: .56 })); Q.abelha(k, objeto(-11.6, 3.2, -.6, { giro: .2, esc: .5 })); Q.urso(k, objeto(13.2, 0, -.6, { giro: .5, esc: .48 }), { comMel: true, pelo: "#c98046" }); Q.papri(k, objeto(19.4, 0, .2, { giro: -.3, esc: .5 })); Q.urso(k, objeto(25.6, 0, -.6, { giro: -.5, esc: .5 }));
+    },
+  },
 };
