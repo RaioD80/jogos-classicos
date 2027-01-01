@@ -1,6 +1,8 @@
 // Fundos das faixas dos consoles mais raros. Mesmo formato do faixas.js: o desenho se repete a cada 280 pixels.
 import * as D from "./objetos-duastelas.js";
 import * as Q from "./objetos-raros.js";
+import * as C from "./objetos-cavernas.js";
+import * as O from "./objetos.js";
 import { A, CHAO, L, piso } from "./partes.js";
 
 const duasVezes = (g, pintar) => [0, 280].forEach((x) => { g.save(); g.translate(x, 0); g.beginPath(); g.rect(0, 0, 280, A); g.clip(); pintar(); g.restore(); });
@@ -32,6 +34,13 @@ export const FAIXAS_RARAS = {
     montar(k, objeto) {
       piso(k, objeto, Q.PISOS.quintal()); [[-25.8, "#ff8ab0", 2.4], [-23.4, "#ffb04a", 1.8], [-14.6, "#c88af8", 2.2], [-8.8, "#ffffff", 1.8], [-3.2, "#ff8ab0", 2.3], [3, "#ffe26a", 1.8], [8.4, "#ff6a7a", 2.2]].forEach(([x, c, a]) => Q.margarida(k, objeto(x, 0, -.2), { h: a, c, r: .8 }));
       Q.poteDeMel(k, objeto(-19.2, 0, -.4, { esc: .56 })); Q.abelha(k, objeto(-11.6, 3.2, -.6, { giro: .2, esc: .5 })); Q.urso(k, objeto(13.2, 0, -.6, { giro: .5, esc: .48 }), { comMel: true, pelo: "#c98046" }); Q.papri(k, objeto(19.4, 0, .2, { giro: -.3, esc: .5 })); Q.urso(k, objeto(25.6, 0, -.6, { giro: -.5, esc: .5 }));
+    },
+  },
+  "bonks-adventure": {
+    fundo(g) { duasVezes(g, () => C.ilha(g, 280, CHAO + 2, .46, { vulcao: .64 })); g.fillStyle = "#62c23e"; g.fillRect(0, CHAO - 3, L, 30); },
+    montar(k, objeto) {
+      piso(k, objeto, C.PISOS.selva()); [[-26.4, 5], [-4.4, 4.4], [9.4, 5]].forEach(([x, a]) => O.palmeira(k, objeto(x, 0, -1.2), a)); C.carne(k, objeto(-21.2, 0, 0, { esc: .44 })); [[-15.4, .2], [-.4, -.3], [6, .3]].forEach(([x, r]) => C.osso(k, objeto(x, 0, .2, { giro: r, esc: .6 })));
+      C.filhote(k, objeto(-10.4, 0, 0, { giro: .5, esc: .62 })); C.cabecudo(k, objeto(15.2, 0, .2, { giro: .5, esc: .5 })); C.filhote(k, objeto(19.8, 0, .2, { giro: -.5, esc: .6 })); C.chefao(k, objeto(25.2, 0, -.9, { giro: -.5, esc: .41 }));
     },
   },
 };

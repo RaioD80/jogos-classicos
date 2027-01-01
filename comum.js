@@ -43,6 +43,7 @@ const CONSOLES_EXEMPLO = {
   lynx: { nome: "Atari Lynx", cor: "#b83a66" },
   jaguar: { nome: "Atari Jaguar", cor: "#91298a" },
   sg1000: { nome: "SG-1000", cor: "#2d62b8" },
+  pcengine: { nome: "PC Engine", cor: "#6a3f1c" },
 };
 
 const JOGOS_EXEMPLO = [
@@ -88,6 +89,7 @@ const JOGOS_EXEMPLO = [
   ["California Games", 1989, "lynx", "Quatro provas de praia, uma atrás da outra: skate no half-pipe, surfe, bolinha no pé e bicicleta. Vinha na caixa do Lynx."],
   ["Tempest 2000", 1994, "jaguar", "Uma garra corre pela beirada de uma teia de luz e atira nos inimigos que sobem do fundo."],
   ["Girl's Garden", 1985, "sg1000", "Colha dez flores abertas, fuja dos ursos e entregue o buquê na casinha. O pote de mel distrai o urso por um instante."],
+  ["Bonk's Adventure", 1989, "pcengine", "Um menino das cavernas de cabeça enorme derruba dinossauros a cabeçadas para salvar a princesa Za do rei Drool."],
 ].map(([nome, ano, console, descricao], i) => ({
   id: i + 1, nome, ano, descricao, imagem_url: null, consoles: CONSOLES_EXEMPLO[console],
 }));

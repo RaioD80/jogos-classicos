@@ -2,6 +2,7 @@
 import * as O from "./objetos.js";
 import * as D from "./objetos-duastelas.js";
 import * as Q from "./objetos-raros.js";
+import * as C from "./objetos-cavernas.js";
 import { DIA, colar, lombada, retrato, titulo } from "./partes.js";
 
 const chao = (k, objeto, piso) => O.terreno(k, objeto(0, 0, 0, { traco: 0 }), piso);
@@ -77,6 +78,24 @@ export const RAROS = {
         c.save(); c.scale(3.5, 3.5); Q.quintal(c, w / 3.5, 240, 1.7, { casa: .74 }); c.restore(); degrade(c, w, h, [[0, "#6ed66c"], [1, "#2f9a48"]], 842, h);
         const b = retrato(w, h, 18, (k, g, objeto) => { Q.urso(k, objeto(4.9, -4.6, -4.6, { giro: -.4, esc: .92 })); Q.urso(k, objeto(-5.6, -4.2, -6, { giro: .5, esc: .72 }), { comMel: true, pelo: "#c98046" }); Q.abelha(k, objeto(5.2, 7.4, 0, { giro: -.3, esc: .7 })); Q.papri(k, objeto(-.4, -7.6, 2, { giro: .2, esc: 1.14 })); [[-7, -7.5, 3, "#ffb04a"], [-5.2, -8.2, 4.4, "#ff8ab0"], [5, -8.2, 4.4, "#ffffff"], [7.2, -7.5, 3, "#c88af8"]].forEach(([x, y, z, q]) => Q.margarida(k, objeto(x, y, z), { h: 2.4, c: q, r: 1 })); }, { olho: [0, .4, 30], alvo: [0, -1.7, 0] }); colar(c, b, w * .5 - 520, 330, 1040, undefined, { cor: "#4a1430", traco: 9 });
         titulo(c, [["GIRL'S", .66], ["GARDEN", 1]], { x: 70, y: 150, larg: w - 140, fonte: "400 {}px 'Luckiest Guy'", tintas: ["#ffffff", "#ffd6e6", "#ff8ab4", "#ee3f7c"], contorno: "#4a1430", traco: .18, torto: -.03, sombra: .06 }); faixaDeCima(c, w, "SG-1000", "#2a4cc0", "#ffffff");
+      },
+    },
+  },
+  "bonks-adventure": {
+    luz: { ...DIA, sol: ["#fff2dc", 2.9, [-15, 24, 14]], contra: ["#ffd0a0", 1.6, [14, 12, -18]] },
+    fundo(g, w, h) { C.ilha(g, w, 190, 1, { vulcao: .44 }); g.fillStyle = "#62c23e"; g.fillRect(0, 186, w, 40); },
+    montar(k, objeto, { console: con, controle: ctl, caixa }) {
+      chao(k, objeto, C.PISOS.selva()); caixa(-7.7, -3.4, .4); con(4.5, .5, -.34, 1.56); ctl(-4.3, 8.2, .1, 1.1);
+      C.chefao(k, objeto(8.2, 0, -8.4, { giro: -.34, esc: .86 })); C.cabecudo(k, objeto(.9, 0, -7.4, { giro: .3, esc: .94 }), { soco: true });
+      C.filhote(k, objeto(11.6, 0, 6.9, { giro: -.4, esc: .62 })); C.carne(k, objeto(-12, 0, 7.2, { giro: .3, esc: .58 }));
+    },
+    console: "pcengine", controle: "nec", fio: [[0, .45, -1.5], [1.9, 1, 2.9]],
+    caixa: {
+      cor: "#3f9bf2", lombada: lombada("#f08a26", "BONK'S ADVENTURE", "#fff8e0", "400 {}px 'Luckiest Guy'", 74),
+      pintar(c, w, h) {
+        c.save(); c.scale(3.5, 3.5); C.ilha(c, w / 3.5, 250, 1.7, { vulcao: .74 }); c.restore(); degrade(c, w, h, [[0, "#74d24c"], [1, "#2f8a3a"]], 876, h);
+        const b = retrato(w, h, 18, (k, g, objeto) => { C.chefao(k, objeto(4.4, -6.4, -6, { giro: -.36, esc: .84 })); C.cabecudo(k, objeto(-2.2, -7.8, 1.6, { giro: .24, esc: 1.06 }), { soco: true }); C.filhote(k, objeto(5.8, -8.4, 3.6, { giro: -.4, esc: .66 })); C.carne(k, objeto(-7.3, -8.2, 3, { giro: .2, esc: .5 })); }, { olho: [0, .4, 30], alvo: [0, -1.9, 0] }); colar(c, b, w * .5 - 520, 330, 1040, undefined, { cor: "#3a1a10", traco: 9 });
+        titulo(c, [["BONK'S", 1], ["ADVENTURE", .72]], { x: 60, y: 150, larg: w - 120, fonte: "400 {}px 'Luckiest Guy'", tintas: ["#fffbe0", "#ffe04a", "#ffa02a", "#f2521e"], contorno: "#3a1a10", traco: .2, torto: -.04, sombra: .07, folga: .88 }); faixaDeCima(c, w, "PC ENGINE", "#f4f1e8", "#d3202c");
       },
     },
   },

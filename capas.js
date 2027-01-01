@@ -94,6 +94,8 @@ const CAPAS = new Map([
     curiosidade: "É a versão nova de um fliperama de 1981. A trilha de música eletrônica fez tanto sucesso que virou CD." }],
   ["Girl's Garden", { ...imagensDe("girls-garden"), cor: "#ff9cc4", cena: "jardim",
     curiosidade: "Foi o primeiro jogo de Yuji Naka, que depois programou o Sonic. Ele era novato na Sega, e o chefe pediu um jogo para meninas como treino." }],
+  ["Bonk's Adventure", { ...imagensDe("bonks-adventure"), cor: "#a6e05a", cena: "cabecudo",
+    curiosidade: "No Japão, o jogo se chama PC Genjin, um trocadilho com o nome do console. Genjin quer dizer homem primitivo." }],
 ]);
 
 // Dois jogos do mesmo console em um cartão largo. Só vale quando os dois estão cadastrados.
@@ -144,6 +146,7 @@ const CONSOLES = new Map([
   ["Atari 5200", { arquivo: "atari5200", ano: 1982, versoes: [["atari5200b", "Atari 5200 de duas entradas", 1983]], falha: "a folha de contatos do controle, que escurece e faz os botões pararem." }],
   ["Atari 7800", { arquivo: "atari7800", ano: 1986, versoes: [["atari7800eu", "Atari 7800 da Europa", 1987], ["atari7800plus", "Atari 7800+", 2024]], falha: "os jogos dele não abrem, só os do Atari 2600." }],
   ["Atari Lynx", { arquivo: "lynx", ano: 1989, versoes: [["lynx2", "Atari Lynx II", 1991]], falha: "o circuito de força queima, e ele nem dá sinal." }],
-  ["Atari Jaguar", { arquivo: "jaguar", ano: 1993, versoes: [["jaguarcd", "Jaguar CD", 1995]], falha: "o cartucho não faz contato, e a tela fica toda vermelha" }],
-  ["SG-1000", { arquivo: "sg1000", ano: 1983, versoes: [["sg1000ii", "SG-1000 II", 1984]], falha: "o regulador de força queima, e ele não liga" }],
+  ["Atari Jaguar", { arquivo: "jaguar", ano: 1993, versoes: [["jaguarcd", "Jaguar CD", 1995]], falha: "o cartucho não faz contato, e a tela fica toda vermelha." }],
+  ["SG-1000", { arquivo: "sg1000", ano: 1983, versoes: [["sg1000ii", "SG-1000 II", 1984]], falha: "o regulador de força queima, e ele não liga." }],
+  ["PC Engine", { arquivo: "pcengine", ano: 1987, versoes: [["turbografx", "TurboGrafx-16", 1989], ["coregrafx", "CoreGrafx", 1989], ["supergrafx", "SuperGrafx", 1989], ["pcenginegt", "PC Engine GT", 1990], ["pcengineduo", "PC Engine Duo", 1991]], falha: "a solda da entrada do controle racha, e o boneco para de obedecer." }],
 ]);

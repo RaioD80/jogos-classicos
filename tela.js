@@ -144,6 +144,7 @@ export function criarTela(canvas, nomeCena = "rio", placar = true) {
     // Tubo de TV magnetizado: manchas de cor nos cantos, sempre no mesmo lugar.
     if (defeito === "manchado") { g.globalAlpha = .34; [["#19d13a", 0, 0, .5, .56], ["#e01fc4", 1, .06, .42, .6], ["#2f5cff", .02, 1, .44, .5], ["#ff8a1a", 1, 1, .5, .46]].forEach(([cor, x, y, rx, ry]) => [1, .72, .46].forEach((r) => lapis.bola(cor, x * L, y * A, rx * L * r, ry * A * r))); g.globalAlpha = 1; }
     // Tela de cristal com a fita solta: colunas inteiras ficam em branco, sempre nos mesmos lugares.
+    if (defeito === "grades") for (let x = 0, p = L / 30; x < L; x += p) { g.globalAlpha = .26; ret("#0a0c14", x, 0, Math.max(1, p * .3), A); g.globalAlpha = .16; ret("#ffffff", x + p * .5, 0, Math.max(1, p * .3), A); g.globalAlpha = 1; }
     if (defeito === "linhas") [[.07, 2], [.115, 1], [.21, 3], [.37, 1], [.4, 2], [.55, 1], [.665, 4], [.71, 1], [.83, 2], [.9, 1]].forEach(([x, w]) => ret(avulsa?.vazia ?? "#dfe4ec", x * L, 0, Math.max(1, w * L / 160), A));
     // Tela de portátil com a imagem fraca: quase tudo escuro e sem contraste.
     if (defeito === "fraco") { g.globalAlpha = .8; ret("#23262c", 0, 0, L, A); g.globalAlpha = 1; }
