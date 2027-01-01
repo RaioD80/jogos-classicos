@@ -96,6 +96,8 @@ const CAPAS = new Map([
     curiosidade: "Foi o primeiro jogo de Yuji Naka, que depois programou o Sonic. Ele era novato na Sega, e o chefe pediu um jogo para meninas como treino." }],
   ["Bonk's Adventure", { ...imagensDe("bonks-adventure"), cor: "#a6e05a", cena: "cabecudo",
     curiosidade: "No Japão, o jogo se chama PC Genjin, um trocadilho com o nome do console. Genjin quer dizer homem primitivo." }],
+  ["The King of Fighters '98", { ...imagensDe("the-king-of-fighters-98"), cor: "#ff7f66", cena: "torneio",
+    curiosidade: "O jogo não conta história nenhuma: é uma partida dos sonhos, que junta lutadores de toda a série. Fora do Japão, ele ganhou o nome The Slugfest." }],
 ]);
 
 // Dois jogos do mesmo console em um cartão largo. Só vale quando os dois estão cadastrados.
@@ -149,4 +151,5 @@ const CONSOLES = new Map([
   ["Atari Jaguar", { arquivo: "jaguar", ano: 1993, versoes: [["jaguarcd", "Jaguar CD", 1995]], falha: "o cartucho não faz contato, e a tela fica toda vermelha." }],
   ["SG-1000", { arquivo: "sg1000", ano: 1983, versoes: [["sg1000ii", "SG-1000 II", 1984]], falha: "o regulador de força queima, e ele não liga." }],
   ["PC Engine", { arquivo: "pcengine", ano: 1987, versoes: [["turbografx", "TurboGrafx-16", 1989], ["coregrafx", "CoreGrafx", 1989], ["supergrafx", "SuperGrafx", 1989], ["pcenginegt", "PC Engine GT", 1990], ["pcengineduo", "PC Engine Duo", 1991]], falha: "a solda da entrada do controle racha, e o boneco para de obedecer." }],
+  ["Neo Geo", { arquivo: "neogeo", ano: 1990, versoes: [["neogeocd", "Neo Geo CD", 1994], ["neogeocdz", "Neo Geo CDZ", 1995], ["neogeox", "Neo Geo X", 2012], ["neogeomini", "Neo Geo Mini", 2018]], falha: "uma pancada faz um pino de dentro cortar as trilhas, e ele não liga mais." }],
 ]);

@@ -1,0 +1,47 @@
+// Neo Geo Mini, de 2018: uma máquina de fliperama que cabe na palma da mão, com tela e 40 jogos dentro.
+import { Group, circulo, comFuros, redondo, textura } from "../pecas.js";
+import { modernas } from "../pecas-modernas.js";
+import { portateis } from "../pecas-portateis.js";
+import { escrever } from "../moveis.js";
+import { pintarCena } from "../tela.js";
+import { osso4NaMesa } from "../controles-snk.js";
+import { MeshStandardMaterial, PlaneGeometry, SphereGeometry, TorusGeometry } from "../lib/three.js";
+import original from "./neogeo.js";
+
+const LARG = 3, F = 1.86, T = 1.5; // 1 unidade = 36 mm. F: a frente. T: as costas
+const LADO = [[F, 0], [F, .6], [.5, 1.04], [-.1, 3.04], [-T, 3.04], [-T, 0]], CAPUZ = [[.72, 4.58], [.3, 3.5], [.02, 2.9], [-.34, 2.5], [-T - .05, 2.5], [-T - .05, 3.74], [-.98, 4.58]];
+// O letreiro de cima, com os lutadores
+const faixa = () => textura(1000, 330, (g, w, h) => { pintarCena(g, w, h * 1.55, "torneio", 13.5); g.fillStyle = "rgba(14,10,36,.5)"; g.fillRect(0, 0, w, h); const d = g.createLinearGradient(0, h * .3, 0, h); d.addColorStop(0, "rgba(12,8,30,0)"); d.addColorStop(.6, "#0c081e"); g.fillStyle = d; g.fillRect(0, 0, w, h); g.textAlign = "center"; g.textBaseline = "middle"; g.letterSpacing = "12px"; escrever(g, "NEO GEO MINI", w / 2, h * .74, w * .8, 104, "#ffd978", 900); });
+
+export default {
+  ...original,
+  controle: (k, g) => osso4NaMesa(k, g, { corpo: "#17181b" }),
+  legenda: "Na tela dele fica assim",
+  montar(kit, _, telaPropria) {
+    const k = portateis(kit), { camada, laje, perfil, repetir, caixa, tubo, plastico, liso, metal, borracha, letreiro, frontal, gTubo, gCaixa } = k, branco = plastico("#e9eaee", .36, .05), azul = plastico("#1f6fd8", .32, .05), preto = plastico("#1a1b1f", .42, .08), vao = liso("#060607", .95), sai = (q) => { q.castShadow = false; return q; };
+    const fundo = camada(0, -1.3, { nome: "Base" }); laje(fundo, redondo(LARG - .36, F + T - .1, .08, 0, (F - T) / 2), .12, preto, 0, .03, 0, null, .03); perfil(fundo, [[F - .03, .05], [F - .03, .56], [F - .14, .6], [F - .14, .05]], LARG - .34, preto, 0, 0, 0, null, .01); repetir(fundo, gTubo(.2, .08), borracha("#0c0c0e"), [[-1.1, -1.2], [1.1, -1.2], [-1.1, 1.5], [1.1, 1.5]].map(([x, z]) => [x, -.02, z]));
+    // Uma plaquinha só, deitada no fundo: o processador, a memória com os jogos e as tomadas
+    const nivel = camada(.18, .5, { nome: "Placa-mãe" }), p = k.placa(nivel, 2.5, 3, 0, .16, { semente: 40, verde: "#17456b", claro: "#3a7aa8" }), P = p.T; [["CPU", "PRINCIPAL", .7, .7, -.1, .2, "processador", 4], ["MEMÓRIA", "40 JOGOS", .6, .46, .78, .2, "jogos", 2], ["RAM", "", .6, .42, .78, -.5, null, 2]].forEach((c) => p.chip(...c));
+    k.usb(nivel, -.6, P, -T + .16, { peca: "forca", lado: -1, w: .36 }); k.hdmi(nivel, .2, P, -T + .2, { peca: "saida" }); tubo(nivel, .1, .2, preto, .9, P + .13, -T + .3, "fone").rotation.x = -Math.PI / 2; [[-.6, -1.2], [.2, -1.2], [.9, -1.2]].forEach(([x, z]) => p.usar(x, z, .7, .5)); [-1, 1].forEach((l) => { const g = k.grupo(nivel, l * 1.28, P, -.1, l * Math.PI / 2); k.usb(g, 0, 0, 0, { peca: "entradas", w: .36, cor: "#26262a" }); p.usar(l * 1.1, -.1, .4, .6); }); k.miudezas(nivel, p, 24);
+    // Painel: a alavanca de bolinha, os botões de começar e os quatro de golpe
+    const painel = camada(0, 2, { nome: "Alavanca e botões", mover: (v) => [0, 0, 1.5 * v] }), q = new Group(), BX = -.78, BZ = -.02; q.position.set(0, .8, 1.16); q.rotation.x = .311; painel.add(q); laje(q, redondo(LARG - .34, 1.5, .04), .07, preto, 0, 0, 0, null, .02); k.por(q, new TorusGeometry(.33, .035, 12, 44), azul, BX, .08, BZ).rotation.x = Math.PI / 2; tubo(q, .3, .05, plastico("#101012", .4, .04), BX, .06, BZ, "alavanca", .32, .02); tubo(q, .065, .42, metal("#c6cad0", .26), BX, .08, BZ, "alavanca"); k.por(q, new SphereGeometry(.19, 28, 20), plastico("#0e0e10", .24, .01), BX, .58, BZ, "alavanca");
+    [[-.16, -.3, azul], [-.04, -.02, plastico("#f2c230", .36)]].forEach(([x, z, m]) => { const b = laje(q, redondo(.25, .11, .05), .05, m, x, .07, z, null, .02); b.rotation.y = .35; }); [[.34, .2], [.52, -.18], [.86, -.3], [1.14, -.1]].forEach(([x, z], i) => { tubo(q, .145, .07, plastico("#8f949e", .36, .03), x, .06, z, "botoes", .15, .03); tubo(q, .17, .02, vao, x, .06, z); sai(letreiro(q, "ABCD"[i], .09, "#d9dce4", x + .02, .074, z + .24, { peso: 800 })); }); k.borrachas(q, redondo(1.3, .9, .2, .74, -.06), [[.34, .2, .13], [.52, -.18, .13], [.86, -.3, .13], [1.14, -.1, .13]], "botoes", "#3d3f47", -.16);
+    // A tela fica inclinada, atrás da moldura preta
+    const INCL = -.29, tela = camada(0, 3.1, { nome: "Tela", mover: (v) => [0, 0, 1.1 * v] }), s = new Group(); s.position.set(0, 2.16, .1); s.rotation.x = INCL; tela.add(s); frontal(s, redondo(2.3, 1.84, .05), .1, metal("#b9bdc4", .36), 0, 0, -.16, null, .02); frontal(s, redondo(2.16, 1.66, .03), .02, vao, 0, 0, -.06, "tela", .004); const v = k.visor(s, 1.98, 1.46, telaPropria(), 0, 0, -.034, "tela"); v.rotation.x = 0; caixa(s, .7, .5, .02, plastico("#c98a3c", .4), .2, -1.3, -.14, "fita", .004);
+    const casca = camada(0, 5.3, { nome: "Gabinete" }); [-1, 1].forEach((l) => { perfil(casca, LADO, .15, branco, l * (LARG / 2 - .075), 0, 0, null, .035); perfil(casca, CAPUZ, .18, azul, l * (LARG / 2 - .025), 0, 0, "capuz", .03); }); perfil(casca, [[-T, .1], [-T, 2.54], [-T + .1, 2.54], [-T + .1, .1]], LARG - .26, branco, 0, 0, 0, null, .01); perfil(casca, [[.66, 4.58], [-.98, 4.58], [-T - .05, 3.74], [-T - .05, 2.5], [-T + .05, 2.5], [-T + .05, 3.7], [-.94, 4.48], [.62, 4.48]], LARG, azul, 0, 0, 0, "capuz", .015);
+    const m = new Group(); m.position.set(0, 2.16, .1); m.rotation.x = INCL; casca.add(m); frontal(m, comFuros(redondo(LARG - .3, 2.4, .05, 0, 0), redondo(1.98, 1.46, .05, 0, 0)), .08, preto, 0, 0, -.03, null, .03); sai(letreiro(m, "SNK", .15, "#6a6d77", -.9, -.98, .054, { de: "frente", peso: 900, espaco: 2 })); repetir(m, gCaixa(.05, .05, .012, .003), vao, Array.from({ length: 12 }, (_, i) => [.6 + (i % 6) * .1, -1.06 + Math.floor(i / 6) * .1, .05])); k.falante(casca, .7, 3.05, -.72, .46, "falante"); caixa(casca, 2.5, .06, .9, preto, 0, 2.98, -.74, null, .02);
+    const n = new Group(); n.position.set(0, 3.93, .36); n.rotation.x = .4; casca.add(n); frontal(n, redondo(LARG - .3, 1.02, .03), .05, preto, 0, 0, -.05, null, .01); k.por(n, new PlaneGeometry(LARG - .36, .88), new MeshStandardMaterial({ color: "#000000", roughness: .3, emissive: "#ffffff", emissiveMap: faixa(), emissiveIntensity: .85 }), 0, 0, .012);
+    return { semTv: true, saida: [.2, .3, -T], porta: [-LARG / 2 - .02, .36, -.1, -Math.PI / 2], piso: [LARG, F + T], inteiro: true, largo: 8.6, alto: 6.4, abre: 6.6, centro: 2.1, sobe: 1.9 };
+  },
+  sobre: "Para os 40 anos da marca SNK, o fliperama encolheu: ele tem tela de 3,5 polegadas, alavanca e 40 jogos. Dá para jogar em qualquer mesa, sem TV. Esta é a versão azul e branca, vendida fora do Japão.",
+  ficha: [["Lançamento", "24 de julho de 2018, no Japão"], ["Tela", "3,5 polegadas"], ["Jogo", "40, já na memória"], ["Controles", "Um por fora, com duas entradas dos lados"], ["Mudou", "Virou um fliperama de mesa, com tela"]],
+  dentro: ["De cima para baixo: o gabinete, a tela, o painel com a alavanca e os botões, a placa-mãe e a base.", "Tudo cabe em uma plaquinha. Os 40 jogos ficam em um chip de memória, e um processador de celular imita o console antigo."],
+  defeitos: [
+    { titulo: "Tiro da tomada, e ele apaga na hora", nome: "Entrada de força", falha: "Não é defeito", peca: "forca", tela: "apagado", texto: "Apesar do tamanho, ele não é portátil: não tem bateria. Só funciona com o cabo ligado atrás.", conserto: "Um carregador de celular ou uma bateria externa já servem. O cabo vem na caixa, mas o carregador não." },
+    { titulo: "Na TV grande, a imagem fica embaçada", nome: "Saída para a TV", falha: "Não é defeito", peca: "saida", tela: "borrado", texto: "Os jogos foram feitos para telas pequenas. Ele estica a imagem para encher a TV, e os contornos ficam moles.", conserto: "O menu tem ajustes de imagem para a TV. O cabo, um mini HDMI, é vendido à parte." },
+    { titulo: "Ele anda sozinho para um lado", nome: "Alavanca", falha: "Gasta ou suja", peca: "alavanca", tela: "controle", texto: "Esta alavanca não tem as chavinhas que estalam no Neo Geo antigo. Embaixo dela, são contatos como os de um controle comum.", conserto: "Abra por baixo e limpe os contatos com álcool isopropílico. Ou jogue com o controle separado." },
+    { titulo: "Só funciona se eu apertar com força", nome: "Borracha dos botões", falha: "Gasta", peca: "botoes", tela: "controle", texto: "Embaixo de cada botão há um calombo de borracha que encosta na placa. Com muita partida, ele gasta.", conserto: "Limpe a borracha e a placa. Se não melhorar, um pedacinho de folha condutora resolve." },
+    { titulo: "O jogo roda, mas sem som nenhum", nome: "Alto-falante", falha: "Fio solto", peca: "falante", tira: "capuz", tela: "mudo", texto: "Um tombo da mesa pode soltar o fiozinho do alto-falante, que fica preso dentro do gabinete.", conserto: "Antes de abrir, teste com um fone: se o som sair, falta só ressoldar o fio." },
+    { titulo: "A tela pisca quando eu mexo nele", nome: "Fita da tela", falha: "Mal encaixada", peca: "fita", tela: "piscando", texto: "Uma fita fina leva a imagem da placa até a tela. Se ela sai um pouco do lugar, a imagem vai e volta.", conserto: "Abra com calma, solte a trava do conector, encaixe a fita reta e trave de novo." },
+  ],
+};

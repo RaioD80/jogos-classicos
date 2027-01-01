@@ -73,7 +73,8 @@ insert into public.consoles (nome, ano, cor) values
   ('Atari Lynx', 1989, '#b83a66'),
   ('Atari Jaguar', 1993, '#91298a'),
   ('SG-1000', 1983, '#2d62b8'),
-  ('PC Engine', 1987, '#6a3f1c');
+  ('PC Engine', 1987, '#6a3f1c'),
+  ('Neo Geo', 1990, '#7a1f3d');
 
 insert into public.jogos (nome, ano, descricao, console_id)
 select v.nome, v.ano, v.descricao, c.id
@@ -120,6 +121,7 @@ from (values
   ('California Games', 1989, 'Quatro provas de praia, uma atrás da outra: skate no half-pipe, surfe, bolinha no pé e bicicleta. Vinha na caixa do Lynx.', 'Atari Lynx'),
   ('Tempest 2000', 1994, 'Uma garra corre pela beirada de uma teia de luz e atira nos inimigos que sobem do fundo.', 'Atari Jaguar'),
   ('Girl''s Garden', 1985, 'Colha dez flores abertas, fuja dos ursos e entregue o buquê na casinha. O pote de mel distrai o urso por um instante.', 'SG-1000'),
-  ('Bonk''s Adventure', 1989, 'Um menino das cavernas de cabeça enorme derruba dinossauros a cabeçadas para salvar a princesa Za do rei Drool.', 'PC Engine')
+  ('Bonk''s Adventure', 1989, 'Um menino das cavernas de cabeça enorme derruba dinossauros a cabeçadas para salvar a princesa Za do rei Drool.', 'PC Engine'),
+  ('The King of Fighters ''98', 1998, 'Lutas de três contra três: quem perde sai, e o próximo do time entra para continuar a briga.', 'Neo Geo')
 ) as v (nome, ano, descricao, console)
 join public.consoles c on c.nome = v.console;

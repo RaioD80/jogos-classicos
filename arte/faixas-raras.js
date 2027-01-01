@@ -2,6 +2,7 @@
 import * as D from "./objetos-duastelas.js";
 import * as Q from "./objetos-raros.js";
 import * as C from "./objetos-cavernas.js";
+import * as K from "./objetos-luta.js";
 import * as O from "./objetos.js";
 import { A, CHAO, L, piso } from "./partes.js";
 
@@ -41,6 +42,13 @@ export const FAIXAS_RARAS = {
     montar(k, objeto) {
       piso(k, objeto, C.PISOS.selva()); [[-26.4, 5], [-4.4, 4.4], [9.4, 5]].forEach(([x, a]) => O.palmeira(k, objeto(x, 0, -1.2), a)); C.carne(k, objeto(-21.2, 0, 0, { esc: .44 })); [[-15.4, .2], [-.4, -.3], [6, .3]].forEach(([x, r]) => C.osso(k, objeto(x, 0, .2, { giro: r, esc: .6 })));
       C.filhote(k, objeto(-10.4, 0, 0, { giro: .5, esc: .62 })); C.cabecudo(k, objeto(15.2, 0, .2, { giro: .5, esc: .5 })); C.filhote(k, objeto(19.8, 0, .2, { giro: -.5, esc: .6 })); C.chefao(k, objeto(25.2, 0, -.9, { giro: -.5, esc: .41 }));
+    },
+  },
+  "the-king-of-fighters-98": {
+    fundo(g) { duasVezes(g, () => K.casario(g, 280, CHAO + 2, .5, { lua: .74, n: 6 })); g.fillStyle = "#7c6299"; g.fillRect(0, CHAO - 3, L, 30); },
+    montar(k, objeto) {
+      piso(k, objeto, K.PISOS.ladeira()); [[-25.6, 1, .5], [-9.6, 3, .42], [7.4, 5, .5]].forEach(([x, s, t]) => K.fogo(k, objeto(x, 0, -.2), { t, n: 6, semente: s })); [[-19.4, 2, .48], [-1.6, 4, .44]].forEach(([x, s, t]) => K.gelo(k, objeto(x, 0, -.2), { t, n: 6, semente: s })); K.fogo(k, objeto(-14.4, 0, .4), { t: .3, n: 5, semente: 8 }); K.gelo(k, objeto(3, 0, .4), { t: .3, n: 5, semente: 9 });
+      K.dende(k, objeto(13.2, 0, .2, { giro: .1, esc: .5 })); K.nadja(k, objeto(19.6, 0, .2, { giro: -.34, esc: .52 })); K.rocco(k, objeto(25.6, 0, -.6, { giro: -.3, esc: .47 }));
     },
   },
 };

@@ -3,6 +3,7 @@ import * as O from "./objetos.js";
 import * as D from "./objetos-duastelas.js";
 import * as Q from "./objetos-raros.js";
 import * as C from "./objetos-cavernas.js";
+import * as K from "./objetos-luta.js";
 import { DIA, colar, lombada, retrato, titulo } from "./partes.js";
 
 const chao = (k, objeto, piso) => O.terreno(k, objeto(0, 0, 0, { traco: 0 }), piso);
@@ -96,6 +97,24 @@ export const RAROS = {
         c.save(); c.scale(3.5, 3.5); C.ilha(c, w / 3.5, 250, 1.7, { vulcao: .74 }); c.restore(); degrade(c, w, h, [[0, "#74d24c"], [1, "#2f8a3a"]], 876, h);
         const b = retrato(w, h, 18, (k, g, objeto) => { C.chefao(k, objeto(4.4, -6.4, -6, { giro: -.36, esc: .84 })); C.cabecudo(k, objeto(-2.2, -7.8, 1.6, { giro: .24, esc: 1.06 }), { soco: true }); C.filhote(k, objeto(5.8, -8.4, 3.6, { giro: -.4, esc: .66 })); C.carne(k, objeto(-7.3, -8.2, 3, { giro: .2, esc: .5 })); }, { olho: [0, .4, 30], alvo: [0, -1.9, 0] }); colar(c, b, w * .5 - 520, 330, 1040, undefined, { cor: "#3a1a10", traco: 9 });
         titulo(c, [["BONK'S", 1], ["ADVENTURE", .72]], { x: 60, y: 150, larg: w - 120, fonte: "400 {}px 'Luckiest Guy'", tintas: ["#fffbe0", "#ffe04a", "#ffa02a", "#f2521e"], contorno: "#3a1a10", traco: .2, torto: -.04, sombra: .07, folga: .88 }); faixaDeCima(c, w, "PC ENGINE", "#f4f1e8", "#d3202c");
+      },
+    },
+  },
+  "the-king-of-fighters-98": {
+    luz: { ...DIA, sol: ["#ffe6cc", 3, [-15, 24, 14]], contra: ["#ff7ab8", 2.2, [14, 12, -18]] },
+    fundo(g, w, h) { K.casario(g, w, 190, 1, { lua: .5, n: 4 }); g.fillStyle = "#7c6299"; g.fillRect(0, 186, w, 40); },
+    montar(k, objeto, { console: con, controle: ctl, caixa }) {
+      chao(k, objeto, K.PISOS.ladeira()); caixa(-7.7, -3.4, .4); con(5.4, .3, -.32, .96); ctl(-4.6, 8.3, .16, .78);
+      K.dende(k, objeto(1.9, 0, -8, { giro: .1, esc: .98 })); K.nadja(k, objeto(10, 0, -8.4, { giro: -.34, esc: 1.04 }));
+      K.gelo(k, objeto(12, 0, 6.9, { giro: .2 }), { t: .74, n: 6 }); K.fogo(k, objeto(-12.5, 0, 7.4, { giro: .3 }), { t: .8, n: 6 });
+    },
+    console: "neogeo", controle: "fliperama", fio: [[0, .5, -2.6], [-2.5, .57, 3.3]],
+    caixa: {
+      cor: "#2a1244", lombada: lombada("#1c0c34", "THE KING OF FIGHTERS '98", "#ffd23a", "900 {}px Gabarito", 66),
+      pintar(c, w, h) {
+        c.save(); c.scale(3.5, 3.5); K.casario(c, w / 3.5, 300, 1.75, { lua: .5, n: 3, de: 3 }); c.restore(); degrade(c, w, h, [[0, "#8d74ad"], [1, "#3a2258"]], 1046, h);
+        const b = retrato(w, h, 18, (k, g, objeto) => { K.rocco(k, objeto(.4, -5.4, -5, { esc: 1.02 })); K.nadja(k, objeto(5.3, -7.9, 1, { giro: -.3, esc: .96 })); K.dende(k, objeto(-4.1, -8.2, 2.4, { giro: .2, esc: 1 })); }, { olho: [0, .4, 30], alvo: [0, -1.6, 0] }); colar(c, b, w * .5 - 520, 330, 1040, undefined, { cor: "#1c0c34", traco: 9 });
+        titulo(c, [["THE KING OF", .5], ["FIGHTERS '98", 1]], { x: 50, y: 146, larg: w - 100, fonte: "400 {}px 'Bowlby One'", tintas: ["#fffbe0", "#ffe04a", "#ff9a2a", "#f0321e"], contorno: "#1c0c34", traco: .18, torto: -.04, sombra: .07, folga: .88 }); faixaDeCima(c, w, "NEO GEO", "#101014", "#ffd23a");
       },
     },
   },
