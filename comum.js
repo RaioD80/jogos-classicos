@@ -45,6 +45,7 @@ const CONSOLES_EXEMPLO = {
   sg1000: { nome: "SG-1000", cor: "#2d62b8" },
   pcengine: { nome: "PC Engine", cor: "#6a3f1c" },
   neogeo: { nome: "Neo Geo", cor: "#7a1f3d" },
+  ngpc: { nome: "Neo Geo Pocket Color", cor: "#3b4a94" },
 };
 
 const JOGOS_EXEMPLO = [
@@ -92,6 +93,7 @@ const JOGOS_EXEMPLO = [
   ["Girl's Garden", 1985, "sg1000", "Colha dez flores abertas, fuja dos ursos e entregue o buquê na casinha. O pote de mel distrai o urso por um instante."],
   ["Bonk's Adventure", 1989, "pcengine", "Um menino das cavernas de cabeça enorme derruba dinossauros a cabeçadas para salvar a princesa Za do rei Drool."],
   ["The King of Fighters '98", 1998, "neogeo", "Lutas de três contra três: quem perde sai, e o próximo do time entra para continuar a briga."],
+  ["Metal Slug: 1st Mission", 1999, "ngpc", "Um recruta pula de paraquedas na selva, atravessa tiroteios, liberta prisioneiros e dirige um tanque que também sabe pular."],
 ].map(([nome, ano, console, descricao], i) => ({
   id: i + 1, nome, ano, descricao, imagem_url: null, consoles: CONSOLES_EXEMPLO[console],
 }));

@@ -98,6 +98,8 @@ const CAPAS = new Map([
     curiosidade: "No Japão, o jogo se chama PC Genjin, um trocadilho com o nome do console. Genjin quer dizer homem primitivo." }],
   ["The King of Fighters '98", { ...imagensDe("the-king-of-fighters-98"), cor: "#ff7f66", cena: "torneio",
     curiosidade: "O jogo não conta história nenhuma: é uma partida dos sonhos, que junta lutadores de toda a série. Fora do Japão, ele ganhou o nome The Slugfest." }],
+  ["Metal Slug: 1st Mission", { ...imagensDe("metal-slug-1st-mission"), cor: "#8ee05a", cena: "soldado",
+    curiosidade: "Cair nem sempre é o fim: em certas fases, quem perde vai parar numa prisão e precisa fugir de lá só com a faca." }],
 ]);
 
 // Dois jogos do mesmo console em um cartão largo. Só vale quando os dois estão cadastrados.
@@ -152,4 +154,5 @@ const CONSOLES = new Map([
   ["SG-1000", { arquivo: "sg1000", ano: 1983, versoes: [["sg1000ii", "SG-1000 II", 1984]], falha: "o regulador de força queima, e ele não liga." }],
   ["PC Engine", { arquivo: "pcengine", ano: 1987, versoes: [["turbografx", "TurboGrafx-16", 1989], ["coregrafx", "CoreGrafx", 1989], ["supergrafx", "SuperGrafx", 1989], ["pcenginegt", "PC Engine GT", 1990], ["pcengineduo", "PC Engine Duo", 1991]], falha: "a solda da entrada do controle racha, e o boneco para de obedecer." }],
   ["Neo Geo", { arquivo: "neogeo", ano: 1990, versoes: [["neogeocd", "Neo Geo CD", 1994], ["neogeocdz", "Neo Geo CDZ", 1995], ["neogeox", "Neo Geo X", 2012], ["neogeomini", "Neo Geo Mini", 2018]], falha: "uma pancada faz um pino de dentro cortar as trilhas, e ele não liga mais." }],
+  ["Neo Geo Pocket Color", { arquivo: "ngpc", ano: 1999, versoes: [["ngpocket", "Neo Geo Pocket", 1998], ["ngpccamuflado", "Azul camuflado", 1999], ["ngpcfino", "New Neo Geo Pocket Color", 1999]], falha: "as pilhas esquecidas vazam, enferrujam os contatos e ele não liga mais." }],
 ]);

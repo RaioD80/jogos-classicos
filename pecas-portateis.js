@@ -54,7 +54,7 @@ export function portateis(kit) {
   /** Alto-falante redondo, com o cone para cima. */
   const falante = (pai, x, y, z, r, peca) => { tubo(pai, r, .14, metal("#aeb3bb", .35), x, y, z, peca, r, .03); laje(pai, comFuros(circulo(r * .95, x, z), circulo(r * .76, x, z)), .03, plastico("#2b2b30", .6), 0, y + .135, 0, peca, .01); tubo(pai, r * .78, .02, plastico("#151518", .85), x, y + .13, z, peca); tubo(pai, r * .4, .06, plastico("#232328", .55), x, y + .14, z, peca, r * .26, .03); };
   /** Trilhas douradas que o botão encosta. lista: [x, z, raio]. */
-  const trilhas = (pai, lista, y = .072) => lista.forEach(([x, z, r]) => { tubo(pai, r, .012, metal("#e2b85a", .3), x, y, z); [-.4, 0, .4].forEach((d) => caixa(pai, .028, .016, r * 1.7 * Math.sqrt(1 - d * d), plastico("#1b4a33", .6), x + d * r, y, z, null, 0)); });
+  const trilhas = (pai, lista, y = .072, peca = null) => lista.forEach(([x, z, r]) => { tubo(pai, r, .012, metal("#e2b85a", .3), x, y, z, peca); [-.4, 0, .4].forEach((d) => caixa(pai, .028, .016, r * 1.7 * Math.sqrt(1 - d * d), plastico("#1b4a33", .6), x + d * r, y, z, null, 0)); });
   /** Borracha dos botões: a base fina e um calombo para cada botão. */
   const borrachas = (pai, forma, domos, peca, cor = "#cfcabd", y = 0) => { const m = plastico(cor, .8, .04); laje(pai, forma, .06, m, 0, y, 0, peca, .02); domos.forEach(([x, z, r]) => { tubo(pai, r, .1, m, x, y + .05, z, peca, r * .82, .03); tubo(pai, r * .5, .02, plastico("#26262a", .8), x, y + .14, z, peca); }); };
   /** Cartucho de Game Boy, com o rótulo para cima. O lado de cima dele fica para trás. */

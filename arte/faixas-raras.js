@@ -3,6 +3,8 @@ import * as D from "./objetos-duastelas.js";
 import * as Q from "./objetos-raros.js";
 import * as C from "./objetos-cavernas.js";
 import * as K from "./objetos-luta.js";
+import * as M from "./objetos-missao.js";
+import { tatuTanque } from "../bichos.js";
 import * as O from "./objetos.js";
 import { A, CHAO, L, piso } from "./partes.js";
 
@@ -50,5 +52,9 @@ export const FAIXAS_RARAS = {
       piso(k, objeto, K.PISOS.ladeira()); [[-25.6, 1, .5], [-9.6, 3, .42], [7.4, 5, .5]].forEach(([x, s, t]) => K.fogo(k, objeto(x, 0, -.2), { t, n: 6, semente: s })); [[-19.4, 2, .48], [-1.6, 4, .44]].forEach(([x, s, t]) => K.gelo(k, objeto(x, 0, -.2), { t, n: 6, semente: s })); K.fogo(k, objeto(-14.4, 0, .4), { t: .3, n: 5, semente: 8 }); K.gelo(k, objeto(3, 0, .4), { t: .3, n: 5, semente: 9 });
       K.dende(k, objeto(13.2, 0, .2, { giro: .1, esc: .5 })); K.nadja(k, objeto(19.6, 0, .2, { giro: -.34, esc: .52 })); K.rocco(k, objeto(25.6, 0, -.6, { giro: -.3, esc: .47 }));
     },
+  },
+  "metal-slug-1st-mission": {
+    fundo(g) { duasVezes(g, () => M.selva(g, 280, CHAO + 2, .46, { sol: .7, n: 5, pir: [[.16, 5], [.46, 6]] })); g.fillStyle = "#b06a38"; g.fillRect(0, CHAO - 3, L, 30); },
+    montar(k, objeto) { piso(k, objeto, M.PISOS.trilha()); M.sacos(k, objeto(-24.6, 0, -1, { giro: .2, esc: .62 }), 3); M.recruta(k, objeto(13.4, 0, -1, { giro: .36, esc: .5 })); tatuTanque(k, objeto(18.8, 0, -1, { giro: -.26, esc: .54 })); M.helicoptero(k, objeto(24, 1.9, -2, { giro: .3, esc: .36 })); },
   },
 };

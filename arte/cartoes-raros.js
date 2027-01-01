@@ -4,6 +4,8 @@ import * as D from "./objetos-duastelas.js";
 import * as Q from "./objetos-raros.js";
 import * as C from "./objetos-cavernas.js";
 import * as K from "./objetos-luta.js";
+import * as M from "./objetos-missao.js";
+import { tatuTanque } from "../bichos.js";
 import { DIA, colar, lombada, retrato, titulo } from "./partes.js";
 
 const chao = (k, objeto, piso) => O.terreno(k, objeto(0, 0, 0, { traco: 0 }), piso);
@@ -115,6 +117,23 @@ export const RAROS = {
         c.save(); c.scale(3.5, 3.5); K.casario(c, w / 3.5, 300, 1.75, { lua: .5, n: 3, de: 3 }); c.restore(); degrade(c, w, h, [[0, "#8d74ad"], [1, "#3a2258"]], 1046, h);
         const b = retrato(w, h, 18, (k, g, objeto) => { K.rocco(k, objeto(.4, -5.4, -5, { esc: 1.02 })); K.nadja(k, objeto(5.3, -7.9, 1, { giro: -.3, esc: .96 })); K.dende(k, objeto(-4.1, -8.2, 2.4, { giro: .2, esc: 1 })); }, { olho: [0, .4, 30], alvo: [0, -1.6, 0] }); colar(c, b, w * .5 - 520, 330, 1040, undefined, { cor: "#1c0c34", traco: 9 });
         titulo(c, [["THE KING OF", .5], ["FIGHTERS '98", 1]], { x: 50, y: 146, larg: w - 100, fonte: "400 {}px 'Bowlby One'", tintas: ["#fffbe0", "#ffe04a", "#ff9a2a", "#f0321e"], contorno: "#1c0c34", traco: .18, torto: -.04, sombra: .07, folga: .88 }); faixaDeCima(c, w, "NEO GEO", "#101014", "#ffd23a");
+      },
+    },
+  },
+  "metal-slug-1st-mission": {
+    luz: { ...DIA, sol: ["#ffe8c6", 3, [-15, 24, 14]], contra: ["#ff9a6a", 2, [14, 12, -18]] },
+    fundo(g, w, h) { M.selva(g, w, 190, 1, { sol: .6, n: 4, pir: [[.3, 6], [.9, 7]] }); g.fillStyle = "#b06a38"; g.fillRect(0, 186, w, 40); },
+    montar(k, objeto, { console: con, caixa }) {
+      chao(k, objeto, M.PISOS.trilha()); caixa(-7.7, -3.4, .4); con(4.9, 3.3, -.26, 1.6);
+      tatuTanque(k, objeto(9.4, 0, -8.2, { giro: -.5, esc: .92 })); M.recruta(k, objeto(.9, 0, -8, { giro: .26, esc: 1.04 })); M.helicoptero(k, objeto(8.6, 11.6, -9.4, { giro: .3, esc: .56 })); M.sacos(k, objeto(-9.4, 0, 8.2, { giro: .2, esc: .78 }), 3);
+    },
+    console: "ngpc",
+    caixa: {
+      cor: "#3a1424", lombada: lombada("#2a0e1c", "METAL SLUG 1ST MISSION", "#ffd23a", "900 {}px Gabarito", 64),
+      pintar(c, w, h) {
+        c.save(); c.scale(3.6, 3.6); M.selva(c, w / 3.6, 300, 1.7, { sol: .5, n: 3, pir: [[.16, 7], [.9, 8]] }); c.restore(); degrade(c, w, h, [[0, "#c57c42"], [1, "#6a3420"]], 1076, h);
+        const b = retrato(w, h, 18, (k, g, objeto) => { tatuTanque(k, objeto(1.4, -8.6, 0, { giro: -.62, esc: 1.2 })); M.recruta(k, objeto(-3.7, -8.8, 3.4, { giro: .3, esc: 1.02 })); }, { olho: [0, .8, 30], alvo: [0, -1.6, 0] }); colar(c, b, w * .5 - 520, 330, 1040, undefined, { cor: "#2a0e1c", traco: 9 });
+        titulo(c, [["METAL", .8], ["SLUG", .84], ["1ST MISSION", .78]], { x: 50, y: 142, larg: w - 100, fonte: "400 {}px 'Black Ops One'", tintas: ["#fffbe0", "#ffe04a", "#ff9a2a", "#e8402e"], contorno: "#2a0e1c", traco: .16, torto: -.035, sombra: .07, folga: .9 }); faixaDeCima(c, w, "NEO GEO POCKET COLOR", "#101014", "#ffd23a");
       },
     },
   },
