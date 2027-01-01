@@ -1,0 +1,43 @@
+// Controles dos consoles mais raros. Cada um vem em duas partes, para abrir na oficina, e inteiro, para ficar na mesa.
+import { PlaneGeometry, SphereGeometry } from "./lib/three.js";
+import { Group, circulo, comFuros, redondo, textura } from "./pecas.js";
+import { cruz } from "./controles.js";
+import { portateis } from "./pecas-portateis.js";
+import { estriado } from "./pecas-antigas.js";
+
+const ARCO = ["#e89a1a", "#d8401e", "#8a2a3a", "#3f5f9a", "#3f9a5a"];
+/** Faixa prateada com o nome e a linha colorida. larg e alt em pontos. */
+export const faixaAtari = (larg, alt, linhas, { x = 60, y = .3, corpo = 60, risca = .7, grossa = 8, cor = "#ffffff", a = "#aaa599", b = "#8b867a" } = {}) => textura(larg, alt, (g, w, h) => {
+  const d = g.createLinearGradient(0, 0, 0, h); d.addColorStop(0, a); d.addColorStop(1, b); g.fillStyle = d; g.fillRect(0, 0, w, h); for (let i = 0; i < 240; i++) { g.fillStyle = i % 2 ? "rgba(255,255,255,.07)" : "rgba(60,50,40,.05)"; g.fillRect(0, (i * 37.7) % h, w, 1 + i % 2); }
+  const q = g.createLinearGradient(0, 0, w, 0); ARCO.forEach((c, i) => q.addColorStop(i / 4, c)); g.fillStyle = q; g.fillRect(0, h * risca - grossa / 2, w, grossa); g.fillStyle = cor; g.textBaseline = "middle"; linhas.forEach(([t, tam, dy]) => { g.font = `900 ${corpo * tam}px Gabarito, sans-serif`; g.letterSpacing = "4px"; g.fillText(t, x, h * (y + dy)); });
+});
+
+// Controle do Atari 7800 americano: fino e comprido, com a alavanca em cima e um botão laranja de cada lado.
+export const PROLINE = { corpo: "#1f1f22", laranja: "#ec5420" };
+export function corpoProline(k, g, { corpo } = PROLINE, pecaPastilhas = null, pecaFio = null) {
+  const m = k.plastico(corpo, .46, .1), ouro = k.metal("#d9b04a", .3), fora = () => redondo(1.74, 5.2, .16); k.laje(g, fora(), .1, m, 0, 0, 0, null, .03); k.laje(g, comFuros(fora(), redondo(1.54, 5, .1)), .42, m, 0, .05, 0, null, .025);
+  k.laje(g, redondo(1.42, 4.3, .06, 0, -.25), .08, k.plastico("#2f7a48", .4, .04), 0, .14, 0, null, .01); const p = portateis(k); p.trilhas(g, [[0, -1.72, .2], [0, -.92, .2], [-.4, -1.32, .2], [.4, -1.32, .2], [-.5, -2.16, .15], [.5, -2.16, .15]], .225);
+  k.repetir(g, new SphereGeometry(.17, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, .5, 1), k.metal("#dfe3e8", .2), [[0, -1.72], [0, -.92], [-.4, -1.32], [.4, -1.32], [-.5, -2.16], [.5, -2.16]].map(([x, z]) => [x, .23, z]), pecaPastilhas);
+  ["#e0483a", "#4aa85a", "#e8c83a", "#4a7ad0", "#e9e6de"].forEach((c, i) => k.cabo(g, [[-.44 + i * .22, .25, .3], [-.3 + i * .15, .4, -.2], [-.62, .36, -.9 - i * .05], [-.2 + i * .1, .3, -2.52]], .035, k.plastico(c, .5), pecaFio)); k.repetir(g, k.gCaixa(.12, .1, .2, .02), ouro, [0, 1, 2, 3, 4].map((i) => [-.44 + i * .22, .22, .36])); k.caixa(g, .7, .2, .42, k.plastico("#121214", .4), 0, .2, 1.1, null, .03);
+}
+export function tampaProline(k, g, { corpo, laranja } = PROLINE, pecaAlavanca = null) {
+  const m = k.plastico(corpo, .42, .08), preto = k.plastico("#121214", .5, .04), al = k.metal("#cfd3d8", .22); k.perfil(g, [[-2.6, 0], [-2.6, .4], [-2.3, .68], [-.3, .68], [2.5, .2], [2.6, .1], [2.6, 0]], 1.74, m, 0, 0, 0, null, .06); k.repetir(g, k.gCaixa(1.5, .05, .05, .015), preto, Array.from({ length: 7 }, (_, i) => [0, .68, -2.24 + i * .09]));
+  k.laje(g, comFuros(redondo(1.3, 1.16, .08, 0, -1.02), redondo(1.14, 1, .05, 0, -1.02)), .05, m, 0, .67, 0, null, .012); k.caixa(g, 1.14, .02, 1, k.liso("#08080a", .9), 0, .675, -1.02, null, 0); k.tubo(g, .36, .12, preto, 0, .68, -1.02, pecaAlavanca, .42, .04); k.tubo(g, .12, .78, al, 0, .76, -1.02, pecaAlavanca);
+  k.laje(g, estriado(.44, 16, .035), .46, preto, 0, 1.42, -1.02, pecaAlavanca, .07, 3); k.tubo(g, .36, .07, preto, 0, 1.88, -1.02, pecaAlavanca, .41, .03); k.repetir(g, k.gCaixa(.16, .44, .74, .07), k.plastico(laranja, .3, .02), [[-.87, .12, -1.72], [.87, .12, -1.72]]);
+  const q = new Group(); q.position.set(0, .68, -.3); q.rotation.x = .1698; g.add(q); k.caixa(q, 1.46, .05, 2.5, k.metal("#c9c5ba", .3), 0, -.02, 1.46, null, .02); const p = k.por(q, new PlaneGeometry(2.42, 1.38), k.estampa(faixaAtari(720, 410, [["ATARI", 1, 0]], { x: 90, y: .36, corpo: 150, risca: .74, grossa: 22 }), .34), 0, .034, 1.46); p.rotation.set(-Math.PI / 2, 0, Math.PI / 2); p.castShadow = false;
+}
+export function proline(k, g, outras) { const c = { ...PROLINE, ...outras }; corpoProline(k, g, c); tampaProline(k, k.grupo(g, 0, .46, 0), c); k.tubo(g, .15, .4, k.plastico("#111113", .5), 0, .34, -2.52).rotation.x = -Math.PI / 2; k.encostar(g, 1.9, 5.3, 0, 0); }
+
+// Controle do Atari 7800 europeu: direcional, com uma alavanquinha que dá para tirar, e dois botões.
+export const BOTOES78 = { corpo: "#1f1f22", botao: "#e2451e" };
+const DOIS = [[1.04, .22], [1.92, .22]];
+export function corpoBotoes78(k, g, { corpo } = BOTOES78, pecaBorracha = null) {
+  const m = k.plastico(corpo, .46, .1), p = portateis(k), fora = () => redondo(5.3, 2.4, .9); k.laje(g, fora(), .1, m, 0, 0, 0, null, .03); k.laje(g, comFuros(fora(), redondo(5.1, 2.2, .82)), .36, m, 0, .05, 0, null, .025); k.laje(g, redondo(4.5, 1.7, .5), .08, k.plastico("#2f7a48", .4, .04), 0, .12, 0, null, .01);
+  p.trilhas(g, [[-1.62, -.4, .18], [-1.62, .4, .18], [-2.02, 0, .18], [-1.22, 0, .18], ...DOIS.map(([x, z]) => [x, z, .28])], .205); k.caixa(g, .8, .14, .34, k.plastico("#121214", .4), 0, .2, .1, null, .03); p.borrachas(g, redondo(1.5, 1.5, .4, -1.62, 0), [[-1.62, -.4, .17], [-1.62, .4, .17], [-2.02, 0, .17], [-1.22, 0, .17]], null, "#8a9098", .24); p.borrachas(g, redondo(1.84, .92, .36, 1.48, .22), DOIS.map(([x, z]) => [x, z, .25]), pecaBorracha, "#8a9098", .24);
+}
+export function tampaBotoes78(k, g, { corpo, botao } = BOTOES78, pecaDirecional = null) {
+  const m = k.plastico(corpo, .4, .08), preto = k.plastico("#121214", .46, .03); k.laje(g, redondo(5.3, 2.4, .9), .3, m, 0, 0, 0, null, .09, 4); k.laje(g, comFuros(circulo(.98, -1.62, 0), circulo(.9, -1.62, 0)), .03, preto, 0, .29, 0, null, .008); cruz(k, g, k.plastico("#2a2a2e", .4), -1.62, .27, 0, 1.44, .18); k.tubo(g, .08, .3, k.metal("#c9cdd3", .25), -1.62, .44, 0, pecaDirecional); k.tubo(g, .2, .22, preto, -1.62, .68, 0, pecaDirecional, .24, .05);
+  DOIS.forEach(([x, z]) => { k.tubo(g, .41, .03, preto, x, .29, z, null, .41, .01); k.tubo(g, .33, .16, k.plastico(botao, .26, .02), x, .29, z, null, .33, .06); }); k.caixa(g, 1.12, .025, 1.62, k.metal("#c9c5ba", .3), -.08, .29, 0, null, .01); const p = k.por(g, new PlaneGeometry(1.06, 1.56), k.estampa(faixaAtari(320, 470, [["ATARI", 1, 0]], { x: 44, y: .3, corpo: 74, risca: .52, grossa: 14 }), .34), -.08, .32, 0); p.rotation.x = -Math.PI / 2; p.castShadow = false;
+}
+/** semFio: o modelo de 2024, com a luzinha e sem o fio. */
+export function botoes78(k, g, { semFio = false, ...outras } = {}) { const c = { ...BOTOES78, ...outras }; corpoBotoes78(k, g, c); tampaBotoes78(k, k.grupo(g, 0, .4, 0), c); if (semFio) k.caixa(g, .2, .03, .08, k.luz("#5ab0ff", 1.5), -.08, .7, .95, null, .01); else k.tubo(g, .15, .36, k.plastico("#111113", .5), 0, .34, -1.14).rotation.x = -Math.PI / 2; k.encostar(g, 5.5, 2.6, 0, 0); }

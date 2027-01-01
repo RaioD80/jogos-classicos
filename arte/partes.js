@@ -7,8 +7,9 @@ import * as ANTIGOS from "../controles.js";
 import * as MODERNOS from "../controles-modernos.js";
 import * as NOVOS from "../controles-novos.js";
 import * as PRIMEIROS from "../controles-antigos.js";
+import * as RAROS from "../controles-raros.js";
 
-const CONTROLES = { ...ANTIGOS, ...MODERNOS, ...NOVOS, ...PRIMEIROS };
+const CONTROLES = { ...ANTIGOS, ...MODERNOS, ...NOVOS, ...PRIMEIROS, ...RAROS };
 
 /** Tela dos portáteis: um instante parado do jogo. Na página, quem anima essa imagem é o modelo3d.js. */
 export const telaParada = (cena) => () => { const [w, h] = tamanhoDa(cena); return new T.MeshStandardMaterial({ color: "#000000", emissive: "#ffffff", emissiveMap: textura(w * 4, h * 4, (g, L, A) => pintarCena(g, L, A, cena, 2, h > w)), emissiveIntensity: 1 }); };

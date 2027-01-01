@@ -9,6 +9,7 @@ import { MODERNOS } from "./cartoes-modernos.js";
 import { NOVOS } from "./cartoes-novos.js";
 import { PORTATEIS } from "./cartoes-portateis.js";
 import { ANTIGOS } from "./cartoes-antigos.js";
+import { RAROS } from "./cartoes-raros.js";
 
 const LARGURA = 288, A = 304, U = 29; // tamanho em pixels e largura em unidades da maquete
 
@@ -238,7 +239,7 @@ export const CARTOES = {
     },
   },
 };
-Object.assign(CARTOES, MODERNOS, NOVOS, PORTATEIS, ANTIGOS); // GameCube, Xbox e os consoles seguintes; depois, os que entraram mais tarde
+Object.assign(CARTOES, MODERNOS, NOVOS, PORTATEIS, ANTIGOS, RAROS); // GameCube, Xbox e os consoles seguintes; depois, os que entraram mais tarde
 export const NOMES = [...Object.keys(CARTOES), "super-nintendo"];
 
 /** Rua com guia e calçada, para a cidade grande. */
