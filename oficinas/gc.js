@@ -5,15 +5,10 @@ import comodo from "../comodos/gc.js";
 
 const LARG = 9.2, PROF = 9.7, ALTO = 6.4, Z0 = -.35; // Z0: centro do minidisco
 
-function montar(kit) {
-  const { camada, repetir, caixa, tubo, laje, cabo, letreiro, placa, parafusos, disco, leitorOtico, plastico, liso, metal, ouro, luz, gCaixa, gTubo, frontal, nucleo, miudezas, regulagem, aletas, ventoinha, avMultipla, plano } = modernas(kit);
-  const roxo = plastico("#574c9e", .46, .12), fundo = plastico("#463d84", .5, .1), cinza = plastico("#8b8a96", .45), claro = plastico("#b9b8c4", .42), preto = plastico("#1b1b20", .45), vao = liso("#060608", .95), aco = metal("#c3c7cd", .3), TINTA = "#d9d5f2", f = PROF / 2, deitado = (m) => { m.rotation.x = Math.PI / 2; return m; };
-
-  // Base, com as tampinhas de baixo
-  const base = camada(0, -2.6, { nome: "Base" });
-  laje(base, redondo(LARG - .1, PROF - .1, .95), .3, fundo, 0, .1, 0, null, .1, 4); laje(base, comFuros(redondo(LARG - .1, PROF - .1, .95), redondo(LARG - .7, PROF - .7, .7)), .62, fundo, 0, .3, 0, null, .04); [[-3.4, -3.6], [3.4, -3.6], [-3.4, 3.6], [3.4, 3.6]].forEach(([x, z]) => tubo(base, .5, .14, preto, x, 0, z)); caixa(base, 5.4, .05, 2, plastico("#3c3474", .5), 0, .39, .6, null, .02); parafusos(base, [[-3.9, -4], [3.9, -4], [-3.9, 4], [3.9, 4]], .42);
-  plano(base, 3.4, 1.5, etiquetaTecnica(620, 270, ["MODELO DOL-001", "12V  3,25A"], { fundo: "#3c3474", tinta: "#d9d5f2", barras: false }), 0, .446, .6);
-
+/** Placa-mãe, dissipador e entradas dos controles, iguais às do GameCube da Panasonic. */
+export function miolo(kit) {
+  const { camada, repetir, caixa, tubo, laje, letreiro, placa, parafusos, plastico, liso, metal, ouro, gCaixa, frontal, nucleo, miudezas, regulagem, aletas, avMultipla } = modernas(kit);
+  const cinza = plastico("#8b8a96", .45), claro = plastico("#b9b8c4", .42), preto = plastico("#1b1b20", .45), vao = liso("#060608", .95), aco = metal("#c3c7cd", .3), f = PROF / 2, deitado = (m) => { m.rotation.x = Math.PI / 2; return m; };
   // Placa, com as saídas atrás e o cartão de memória na frente
   const nivel = camada(.72, -1.5, { nome: "Placa-mãe" }), p = placa(nivel, 7.9, 7.8, 0, -.3, { semente: 2001, verde: "#1c5a45", claro: "#2b7d60" });
   nucleo(nivel, p, "GEKKO", "IBM", 1.75, -2.15, -.5, null, { parte: .5 }); nucleo(nivel, p, "FLIPPER", "ATI", 2.25, .85, -.4, null, { parte: .6 }); p.chip("RAM", "12 MB", 1.5, .78, .2, 1.72); p.chip("RAM", "12 MB", 1.5, .78, 2.1, 1.72); p.chip("SOM", "16 MB", 1.35, .7, 3, -1.9, null, 4); p.chip("BIOS", "", .7, .7, -3.2, 1.2, null, 4); p.chip("VÍDEO", "", .8, .6, -.7, -2.75);
@@ -30,6 +25,18 @@ function montar(kit) {
   const painel = camada(2.15, -1.3, { frente: 3.3, nome: "Entradas dos controles" }), zp = f - 1; caixa(painel, 7.9, 1.5, .5, plastico("#33323a", .5), 0, .12, zp - .1, null, .06); caixa(painel, 8, .12, 2.1, plastico("#1f6a50", .45), 0, 1.7, zp - .5, null, .02);
   [-2.85, -.95, .95, 2.85].forEach((x, i) => { const P = i ? null : "porta"; frontal(painel, comFuros(circulo(.8), circulo(.6)), .66, cinza, x, .86, zp + .07, P, .06, 4); deitado(tubo(painel, .62, .02, vao, x, .86, zp + .3, P)); frontal(painel, redondo(.52, .3, .08), .3, cinza, x, .86, zp + .3, P, .03); [[-.38, .2], [0, .38], [.38, .2], [-.38, -.18], [0, -.36], [.38, -.18]].forEach(([a, b]) => deitado(tubo(painel, .06, .26, ouro(), x + a, .86 + b, zp + .3, P, .06, .015))); });
   const B = "bateria", yb = 1.82; tubo(painel, .78, .1, plastico("#1c1c20", .5), 2.3, yb, zp - .5, B); tubo(painel, .68, .16, metal("#d6dade", .16), 2.3, yb + .08, zp - .5, B, .68, .05); letreiro(painel, "+", .5, "#8b9099", 2.3, yb + .245, zp - .3).userData.peca = B; caixa(painel, .24, .03, 1.1, metal("#e4e7ea", .2), 2.3, yb + .24, zp - .95, B, .01); [.6, .95].forEach((x) => { tubo(painel, .14, .34, plastico("#2f3f8a", .4), x, yb, zp - .5); }); caixa(painel, 1.2, .3, .46, claro, -2.6, yb, zp - .9, null, .04); repetir(painel, gCaixa(.24, .1, .14, .01), plastico("#2a2a30", .5), Array.from({ length: 9 }, (_, i) => [-1.3 + (i % 5) * .38, yb, zp - .3 - Math.floor(i / 5) * .5])); letreiro(painel, "CR2032", .2, "#d9efe4", 2.3, yb + .005, zp + .42);
+}
+
+function montar(kit) {
+  const { camada, repetir, caixa, tubo, laje, cabo, letreiro, parafusos, disco, leitorOtico, plastico, liso, metal, ouro, luz, gCaixa, gTubo, frontal, ventoinha, plano } = modernas(kit);
+  const roxo = plastico("#574c9e", .46, .12), fundo = plastico("#463d84", .5, .1), cinza = plastico("#8b8a96", .45), claro = plastico("#b9b8c4", .42), preto = plastico("#1b1b20", .45), vao = liso("#060608", .95), aco = metal("#c3c7cd", .3), TINTA = "#d9d5f2", f = PROF / 2, deitado = (m) => { m.rotation.x = Math.PI / 2; return m; };
+
+  // Base, com as tampinhas de baixo
+  const base = camada(0, -2.6, { nome: "Base" });
+  laje(base, redondo(LARG - .1, PROF - .1, .95), .3, fundo, 0, .1, 0, null, .1, 4); laje(base, comFuros(redondo(LARG - .1, PROF - .1, .95), redondo(LARG - .7, PROF - .7, .7)), .62, fundo, 0, .3, 0, null, .04); [[-3.4, -3.6], [3.4, -3.6], [-3.4, 3.6], [3.4, 3.6]].forEach(([x, z]) => tubo(base, .5, .14, preto, x, 0, z)); caixa(base, 5.4, .05, 2, plastico("#3c3474", .5), 0, .39, .6, null, .02); parafusos(base, [[-3.9, -4], [3.9, -4], [-3.9, 4], [3.9, 4]], .42);
+  plano(base, 3.4, 1.5, etiquetaTecnica(620, 270, ["MODELO DOL-001", "12V  3,25A"], { fundo: "#3c3474", tinta: "#d9d5f2", barras: false }), 0, .446, .6);
+
+  miolo(kit);
 
   // Leitor do minidisco e a ventoinha, que sopra para o lado
   const leitor = camada(2.45, .35, { nome: "Leitor e ventoinha" }); laje(leitor, redondo(6.5, 6.6, .3, .7, -.5), .2, aco, 0, 0, 0, null, .04); laje(leitor, comFuros(redondo(6.5, 6.6, .3, .7, -.5), circulo(2.75, .6, Z0)), .62, plastico("#2a2b31", .5), 0, .18, 0, null, .05); caixa(leitor, 5, .05, 5, plastico("#202127", .6), .6, .19, Z0, null, .02);
@@ -67,7 +74,7 @@ export default {
     "Tudo é empilhado para caber no cubo. O ar entra por um lado, passa pelo dissipador e sai pelo outro. A fonte fica do lado de fora, no meio do cabo.",
   ],
   defeitos: [
-    { titulo: "O disco não é lido", nome: "Lente do leitor", falha: "Suja ou cansada", peca: "lente", tela: "aviso", aviso: ["O DISCO NAO", "PODE SER LIDO"],
+    { titulo: "O disco não é lido", nome: "Lente do leitor", falha: "Suja ou cansada", peca: "lente", tela: "aviso", aviso: ["O DISCO NÃO", "PODE SER LIDO"],
       texto: "É o defeito mais comum dele. Com os anos o laser perde força, e o disco pequeno exige uma leitura bem precisa. O console gira o disco e mostra um aviso.",
       conserto: "Limpe a lente com cotonete e álcool isopropílico. Se não bastar, um técnico pode regular a força do laser ou trocar o leitor." },
     { titulo: "Perde a data e a hora", nome: "Bateria do relógio", falha: "Descarregada", peca: "bateria", tela: "aviso", aviso: ["AJUSTE A DATA", "E A HORA"],
@@ -76,7 +83,7 @@ export default {
     { titulo: "O controle não responde", nome: "Entrada do controle", falha: "Contatos gastos", peca: "porta", tela: "controle",
       texto: "Encaixar e puxar o plugue por anos gasta e afrouxa os contatos. O controle falha quando o fio mexe, ou só funciona em outra entrada.",
       conserto: "Teste o mesmo controle nas outras três entradas. Limpe os contatos com álcool isopropílico. A placa das entradas sai inteira e pode ser trocada." },
-    { titulo: "O jogo salvo some", nome: "Cartão de memória", falha: "Mau contato", peca: "memoria", tela: "aviso", aviso: ["CARTAO NAO", "ENCONTRADO"],
+    { titulo: "O jogo salvo some", nome: "Cartão de memória", falha: "Mau contato", peca: "memoria", tela: "aviso", aviso: ["CARTÃO NÃO", "ENCONTRADO"],
       texto: "O cartão guarda todos os jogos salvos. Com sujeira nos contatos, ou se for tirado durante a gravação, o console deixa de reconhecê-lo.",
       conserto: "Limpe os contatos dourados do cartão e teste na outra entrada. Se o console pedir para formatar, pare: formatar apaga tudo." },
     { titulo: "Esquenta e trava", nome: "Ventoinha", falha: "Poeira ou desgaste", peca: "ventoinha", tela: "parado",

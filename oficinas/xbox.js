@@ -48,7 +48,7 @@ function montar(kit) {
   const gaveta = camada(2.72, 3.7, { frente: 3.2, nome: "Gaveta e disco" }); laje(gaveta, comFuros(redondo(5.1, 5.7, .3, XL, 1.7), redondo(1.2, 2.6, .5, XL, 2.3)), .13, grafite, 0, -.16, 0, null, .03); laje(gaveta, comFuros(circulo(2.46, XL, 1.5), circulo(2.32, XL, 1.5)), .06, grafite, 0, -.04, 0, null, .015); caixa(gaveta, 5.6, .7, .2, preto, XL, -.42, f - .08, null, .07); letreiro(gaveta, "XBOX", .28, "#8d9098", XL + 1.9, -.07, f + .024, { de: "frente", peso: 800, espaco: 5 }); repetir(gaveta, gCaixa(.08, .1, .12, .01), plastico("#d9d5c9", .4), Array.from({ length: 22 }, (_, i) => [XL - 2.57, -.16, -.9 + i * .22])); disco(gaveta, 2.26, rotuloDisco("anel", 1.2, "HALO", "DVD", "#0e1a12e0", "#c9f7a4"), XL, .02, 1.5);
 
   // Tampa com o X e a joia verde
-  const tampa = camada(1.76, 7.4, { nome: "Tampa" }), T = 1.62, x0 = LARG / 2 - .8; laje(tampa, cerca(LARG, PROF, .5, .3, x0), T - .3, preto, 0, 0, 0, null, .02); laje(tampa, redondo(LARG, PROF, .5), .48, preto, 0, T - .44, 0, null, .17, 5); frontal(tampa, comFuros(abertura(x0 * 2 + .03, T - .1, 0, .76, .02), abertura(5.72, .82, XL, .9, .1)), .3, preto, 0, 0, f - .3, null, .02); caixa(tampa, 5.8, .9, .06, vao, XL, .45, f - .34, null, .02);
+  const tampa = camada(1.76, 7.4, { nome: "Tampa" }), T = 1.62, x0 = LARG / 2 - .8; laje(tampa, cerca(LARG, PROF, .5, .3, x0), T - .3, preto, 0, 0, 0, null, .02); laje(tampa, redondo(LARG, PROF, .5), .48, preto, 0, T - .44, 0, null, .17, 5); frontal(tampa, comFuros(abertura(x0 * 2 + .03, T - .1, 0, .76, .02), abertura(5.6, .82, XL + .03, .9, .1)), .3, preto, 0, 0, f - .3, null, .02); caixa(tampa, 5.8, .9, .06, vao, XL, .45, f - .34, null, .02);
   // Triângulos rebaixados com frisos, e o X por cima
   const friso = (n, de, passo, fn) => Array.from({ length: n }, (_, i) => fn(de + i * passo, i)); [-1, 1].forEach((l) => { friso(6, 2.15, .42, (z, i) => caixa(tampa, 1.7 + i * 1.02, .05, .16, fosco, 0, T + .02, l * z, null, .02)); friso(7, 2.6, .44, (x, i) => caixa(tampa, .16, .05, .9 + i * .74, fosco, l * x, T + .02, 0, null, .02)); }); laje(tampa, xis(LARG - .24, PROF - .24, .42), .2, preto, 0, T + .02, 0, null, .08, 4);
   laje(tampa, comFuros(circulo(1.96), circulo(1.56)), .16, liso("#101114", .2), 0, T + .2, 0, null, .06, 4); por(tampa, new SphereGeometry(1.58, 48, 18, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, .2, 1), liso("#58b524", .1), 0, T + .22, 0); [Math.PI / 4, -Math.PI / 4].forEach((r) => { const b = caixa(tampa, 2.5, .03, .3, liso("#b9f08a", .2), 0, T + .515, 0, null, .012); b.rotation.y = r; }); laje(tampa, comFuros(circulo(1.6), circulo(1.5)), .03, luz(VERDE, .5), 0, T + .3, 0, null, .008);
@@ -71,7 +71,7 @@ export default {
     "O disco rígido de 8 GB guarda os jogos salvos, então ele não precisa de cartão de memória. Pesa quase quatro quilos.",
   ],
   defeitos: [
-    { titulo: "Perde a hora e a placa é corroída", nome: "Capacitor do relógio", falha: "Vazando", peca: "capacitor", tela: "aviso", aviso: ["AJUSTE O", "RELOGIO"],
+    { titulo: "Perde a hora e a placa é corroída", nome: "Capacitor do relógio", falha: "Vazando", peca: "capacitor", tela: "aviso", aviso: ["AJUSTE O", "RELÓGIO"],
       texto: "Uma pecinha guarda a hora quando ele está desligado. Com os anos ela vaza um líquido que corrói as trilhas da placa. É o defeito mais grave, porque avança com o console guardado.",
       conserto: "Leve para retirar o capacitor antes que estrague a placa. Na maioria dos modelos ele funciona sem a peça: só esquece a hora fora da tomada." },
     { titulo: "A gaveta não abre", nome: "Correia da gaveta", falha: "Gasta", peca: "correia", tela: "aviso", aviso: ["COLOQUE", "UM DISCO"],
@@ -80,7 +80,7 @@ export default {
     { titulo: "O disco não é lido", nome: "Lente do leitor", falha: "Suja ou cansada", peca: "lente", tela: "aviso", aviso: ["DISCO SUJO", "OU RISCADO"],
       texto: "O laser perde força e o console avisa que o disco está sujo ou estragado, mesmo com discos bons. Alguns modelos de leitor falham mais que outros.",
       conserto: "Limpe a lente com cotonete e álcool isopropílico. Se não bastar, troque o leitor por outro da mesma marca." },
-    { titulo: "Aparece um pedido de assistência", nome: "Disco rígido", falha: "Falhando", peca: "hd", tela: "aviso", aviso: ["PROCURE A", "ASSISTENCIA"],
+    { titulo: "Aparece um pedido de assistência", nome: "Disco rígido", falha: "Falhando", peca: "hd", tela: "aviso", aviso: ["PROCURE A", "ASSISTÊNCIA"],
       texto: "Sem o disco rígido o console não liga até o fim. Quando ele falha ou o cabo chato solta, a tela mostra um aviso com um número de erro.",
       conserto: "Encaixe de novo o cabo chato. O disco é travado com uma senha para cada console: trocar exige um técnico que saiba copiar essa senha." },
     { titulo: "O cabo de força esquenta", nome: "Fonte e cabo de força", falha: "Risco de incêndio", peca: "fonte", tela: "apagado",

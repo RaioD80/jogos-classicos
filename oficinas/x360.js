@@ -11,10 +11,23 @@ function cintura(w, y0, y1, r, baixo, cima) {
   s.moveTo(-a + r, y0); s.quadraticCurveTo(0, y0 + baixo * 2, a - r, y0); s.quadraticCurveTo(a, y0, a, y0 + r); s.lineTo(a, y1 - r); s.quadraticCurveTo(a, y1, a - r, y1);
   s.quadraticCurveTo(0, y1 - cima * 2, -a + r, y1); s.quadraticCurveTo(-a, y1, -a, y1 - r); s.lineTo(-a, y0 + r); s.quadraticCurveTo(-a, y0, -a + r, y0); return s;
 }
+/** Leitor de DVD sem a gaveta, com o centro em x. Os três modelos usam o mesmo. */
+export function leitorDeDvd({ laje, caixa, tubo, leitorOtico, plano, metal, plastico }, pai, x, z = .6) {
+  laje(pai, comFuros(redondo(5.5, 6.4, .12, x, z + .75), redondo(4.1, 3.6, .2, x + .15, z)), 1.1, metal("#b7bbc1", .34), 0, 0, 0, null, .03); caixa(pai, 4.2, .05, 3.7, plastico("#1b1c20", .6), x + .15, .1, z, null, .01);
+  tubo(pai, .5, .3, metal("#c9cdd3", .2), x - 1.05, .62, z); tubo(pai, .16, .2, metal("#eef0f3", .1), x - 1.05, .9, z); leitorOtico(pai, x + .05, .3, z, 2.1, null, "leitor"); plano(pai, 1.9, .9, etiquetaTecnica(420, 200, ["LEITOR DE DVD", "CLASS 1 LASER PRODUCT"]), x + 1.35, 1.106, z + 3.3);
+}
+/** Gaveta com o disco. f: frente do console. corpo: plástico da bandeja. frente: plástico da ponta que aparece fechada. */
+export function gavetaDeDvd({ laje, caixa, letreiro, repetir, disco, plastico, gCaixa }, pai, x, f, { corpo, frente, letra, alto = .6, larg = 5.45, y = -.42 }) {
+  const G = "gaveta";
+  laje(pai, comFuros(redondo(5, 5.6, .3, x, f - 3.1), redondo(1.2, 2.6, .5, x, f - 2.45)), .13, corpo, 0, -.16, 0, G, .03); laje(pai, comFuros(circulo(2.46, x, f - 3.3), circulo(2.32, x, f - 3.3)), .06, corpo, 0, -.04, 0, G, .015);
+  caixa(pai, larg, alto, .2, frente, x, y, f - .02, G, .07); letreiro(pai, "XBOX 360", .23, letra, x + larg / 2 - .98, y + .3, f + .085, { de: "frente", peso: 800, espaco: 5 }).userData.peca = G;
+  repetir(pai, gCaixa(.08, .1, .12, .01), plastico("#8b8e94", .4), Array.from({ length: 22 }, (_, i) => [x - 2.52, -.16, f - 5.75 + i * .22]), G);
+  disco(pai, 2.26, rotuloDisco("trincheira", 2.4, "GEARS OF WAR", "DVD", "#1a0f0ce0", "#ffffff"), x, .02, f - 3.3);
+}
 const setor = (r0, r1, a0, a1) => { const s = new Shape(); s.absarc(0, 0, r1, a0, a1, false); s.absarc(0, 0, r0, a1, a0, true); return s; };
 
 function montar(kit) {
-  const { camada, repetir, caixa, tubo, laje, letreiro, bandeja, disco, leitorOtico, placa, parafusos, plastico, liso, metal, prateado, luz, gCaixa, gTubo, frontal, botao, nucleo, memoria, miudezas, regulagem, aletas, tuboDeCalor, cobre, ventoinha, rede, usb, forca, avMultipla, respiro, plano } = modernas(kit);
+  const k = modernas(kit), { camada, repetir, caixa, laje, letreiro, bandeja, placa, parafusos, plastico, liso, metal, prateado, luz, gTubo, frontal, botao, nucleo, memoria, miudezas, regulagem, aletas, tuboDeCalor, cobre, ventoinha, rede, usb, forca, avMultipla, respiro } = k;
   const branco = plastico("#e4e1d8", .44, .05), claro = plastico("#cfcdc6", .46, .05), cinza = plastico("#8b8e94", .42), prata = prateado("#c9ccd1", .3), vao = liso("#0a0a0b", .9), f = PROF / 2, aluminio = metal("#c4c8ce", .3);
 
   // Base, com a chapa de metal furada
@@ -36,9 +49,8 @@ function montar(kit) {
   aletas(frio, 2.7, .62, 3, -1.3, 0, .5, 21, aluminio, null); parafusos(frio, [[1.75, -2.2], [4.05, -2.2], [-2.5, -.8], [-.1, -.8], [-2.5, 1.8], [-.1, 1.8]], .12);
 
   // Andar do leitor: o leitor de DVD, as duas ventoinhas e o duto branco que leva o ar
-  const andar = camada(1.36, 3.3, { nome: "Leitor e ventoinhas" }), V = "ventoinha", L = "leitor";
-  laje(andar, comFuros(redondo(5.5, 6.4, .12, XL, 1.35), redondo(4.1, 3.6, .2, XL + .15, .6)), 1.1, metal("#b7bbc1", .34), 0, 0, 0, null, .03); caixa(andar, 4.2, .05, 3.7, plastico("#1b1c20", .6), XL + .15, .1, .6, null, .01);
-  tubo(andar, .5, .3, metal("#c9cdd3", .2), XL - 1.05, .62, .6); tubo(andar, .16, .2, metal("#eef0f3", .1), XL - 1.05, .9, .6); leitorOtico(andar, XL + .05, .3, .6, 2.1, null, L); plano(andar, 1.9, .9, etiquetaTecnica(420, 200, ["LEITOR DE DVD", "CLASS 1 LASER PRODUCT"]), XL + 1.35, 1.106, 3.9);
+  const andar = camada(1.36, 3.3, { nome: "Leitor e ventoinhas" }), V = "ventoinha";
+  leitorDeDvd(k, andar, XL);
   [-3.35, -1].forEach((x) => ventoinha(andar, .98, .62, x, .34, -4.5, { eixo: "z", peca: V, cor: "#3a3c43", corPas: "#2b2c32", pas: 11 }));
   const d = new Shape(); [[-4.5, 3.8], [1.6, 3.8], [4.3, 2.5], [4.3, -.2], [1.62, -.2], [1.62, 1.95], [-4.5, 1.95]].forEach(([x, y], i) => (i ? d.lineTo(x, y) : d.moveTo(x, y)));
   laje(andar, d, 1.35, plastico("#d9d6cc", .4, .04), 0, -.05, 0, "duto", .08); caixa(andar, 2.3, .02, 2.2, plastico("#c6c3b9", .5, .04), 2.95, 1.3, -1.05, "duto", .01);
@@ -46,11 +58,7 @@ function montar(kit) {
   caixa(andar, 1.9, 1.5, .08, plastico("#2b7348", .4), 4.2, -.2, 4.05, null, .01); [[-.4, .3], [.4, .3], [-.4, -.4], [.4, -.4]].forEach(([x, y], i) => caixa(andar, .2, .12, .06, luz(i ? "#ff3a24" : "#8be04a", i ? .25 : 1), 4.35 + x, .55 + y, 4.1, null, .02));
 
   // Gaveta, que sai pela frente com o disco
-  const gaveta = camada(2.2, 4.3, { frente: 3.2, nome: "Gaveta e disco" }), G = "gaveta";
-  laje(gaveta, comFuros(redondo(5, 5.6, .3, XL, 1.75), redondo(1.2, 2.6, .5, XL, 2.4)), .13, claro, 0, -.16, 0, G, .03); laje(gaveta, comFuros(circulo(2.46, XL, 1.55), circulo(2.32, XL, 1.55)), .06, claro, 0, -.04, 0, G, .015);
-  caixa(gaveta, 5.45, .6, .2, prata, XL, -.42, f - .02, G, .07); letreiro(gaveta, "XBOX 360", .23, "#5c6067", XL + 1.75, -.12, f + .085, { de: "frente", peso: 800, espaco: 5 }).userData.peca = G;
-  repetir(gaveta, gCaixa(.08, .1, .12, .01), plastico("#8b8e94", .4), Array.from({ length: 22 }, (_, i) => [XL - 2.52, -.16, -.9 + i * .22]), G);
-  disco(gaveta, 2.26, rotuloDisco("trincheira", 2.4, "GEARS OF WAR", "DVD", "#1a0f0ce0", "#ffffff"), XL, .02, 1.55);
+  gavetaDeDvd(k, camada(2.2, 4.3, { frente: 3.2, nome: "Gaveta e disco" }), XL, f, { corpo: claro, frente: prata, letra: "#5c6067" });
 
   // Tampa com a frente e o disco rígido na ponta esquerda
   const tampa = camada(1.05, 8.5, { nome: "Tampa" }), T = 2.08, H = "hd";
@@ -93,7 +101,7 @@ export default {
     { titulo: "Aparece o erro E74", nome: "Chip de imagem", falha: "Solda solta", peca: "imagem", tela: "aviso", aviso: ["ERRO DE SISTEMA", "E 74"],
       texto: "Este chip prepara a imagem que vai para a TV. Quando a solda dele falha, a tela fica cheia de linhas ou mostra o erro. Era tão comum que a garantia desse caso subiu para três anos.",
       conserto: "Teste outro cabo de vídeo primeiro. Se o erro continuar, o chip precisa ser soldado de novo ou trocado." },
-    { titulo: "O disco sai riscado", nome: "Leitor de DVD", falha: "O disco balança", peca: "leitor", tela: "aviso", aviso: ["O DISCO ESTA SUJO", "OU DANIFICADO"],
+    { titulo: "O disco sai riscado", nome: "Leitor de DVD", falha: "O disco balança", peca: "leitor", tela: "aviso", aviso: ["O DISCO ESTÁ SUJO", "OU DANIFICADO"],
       texto: "Se o console é mexido com o jogo rodando, o disco balança e raspa no leitor. Fica um risco em círculo, e o jogo para de abrir.",
       conserto: "Nunca vire o console ligado. Risco leve sai com polimento. Se o leitor não lê nenhum disco, troque a lente." },
     { titulo: "A gaveta não abre", nome: "Gaveta do disco", falha: "Correia frouxa", peca: "gaveta", tela: "aviso", aviso: ["ABRINDO A GAVETA"],
@@ -102,7 +110,7 @@ export default {
     { titulo: "O console esquenta e desliga", nome: "Ventoinhas", falha: "Paradas ou com poeira", peca: "ventoinha", tela: "parado", tira: "duto",
       texto: "Duas ventoinhas puxam o ar pelo duto branco. Com poeira ou uma delas parada, o console trava, acende duas luzes vermelhas e desliga.",
       conserto: "Limpe as grades e as ventoinhas e deixe o console fora de estantes fechadas. Ventoinha que não gira deve ser trocada." },
-    { titulo: "Os jogos salvos somem", nome: "Disco rígido", falha: "Mau contato ou defeito", peca: "hd", tela: "aviso", aviso: ["DISPOSITIVO DE", "ARMAZENAMENTO", "NAO ENCONTRADO"],
+    { titulo: "Os jogos salvos somem", nome: "Disco rígido", falha: "Mau contato ou defeito", peca: "hd", tela: "aviso", aviso: ["DISPOSITIVO DE", "ARMAZENAMENTO", "NÃO ENCONTRADO"],
       texto: "O disco rígido encaixa na ponta do console. Contato sujo ou disco cansado fazem ele sumir da lista de aparelhos.",
       conserto: "Com o console desligado, solte o disco, limpe os contatos e encaixe de novo. Se continuar sumindo, troque o disco." },
   ],

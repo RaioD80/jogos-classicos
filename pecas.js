@@ -2,7 +2,7 @@
 // Medidas: x para a direita, y para cima, z para a frente. Em todas as peças, y é a base.
 import {
   Group, Mesh, InstancedMesh, Object3D, Matrix4, BoxGeometry, CylinderGeometry, ExtrudeGeometry, LatheGeometry, TubeGeometry, PlaneGeometry, Shape, CatmullRomCurve3,
-  MeshStandardMaterial, CanvasTexture, SRGBColorSpace, RepeatWrapping, Vector2, Vector3, RoundedBoxGeometry, mergeGeometries,
+  MeshBasicMaterial, MeshStandardMaterial, CanvasTexture, SRGBColorSpace, RepeatWrapping, Vector2, Vector3, RoundedBoxGeometry, mergeGeometries,
 } from "./lib/three.js";
 import { pintarCena } from "./tela.js";
 export { Group, Shape, Vector3 };
@@ -19,7 +19,7 @@ export function redondo(w, d, r, x = 0, z = 0) {
 }
 export function trapezio(w, d, r) { const s = new Shape(), a = w / 2, b = d / 2, i = d * .22; s.moveTo(-a + r, -b); s.lineTo(a - r, -b); s.quadraticCurveTo(a, -b, a - i * .2, -b + r); s.lineTo(a - i, b - r); s.quadraticCurveTo(a - i - .03, b, a - i - r, b); s.lineTo(-a + i + r, b); s.quadraticCurveTo(-a + i + .03, b, -a + i, b - r); s.lineTo(-a + i * .2, -b + r); s.quadraticCurveTo(-a, -b, -a + r, -b); return s; }
 export function circulo(r, x = 0, z = 0) { const s = new Shape(); s.absarc(x, -z, r, 0, Math.PI * 2); return s; }
-export function curvas(inicio, ...trechos) { const s = new Shape(); s.moveTo(...inicio); trechos.forEach((t) => s.bezierCurveTo(...t)); return s; }
+export function curvas(inicio, ...trechos) { const s = new Shape(); s.moveTo(...inicio); trechos.forEach((t) => (t.length > 2 ? s.bezierCurveTo(...t) : s.lineTo(...t))); return s; }
 export function comFuros(forma, ...furos) { forma.holes.push(...furos); return forma; }
 
 // Normais com peso: em cada quina, a face maior manda mais. As faces planas ficam planas e só a quina brilha.
@@ -40,11 +40,14 @@ function alisar(g, limite = .75) {
   for (let f = 0; f < n; f++) for (let c = 0; c < 3; c++) {
     const i = f * 9 + c * 3, vistos = new Set();
     let x = 0, y = 0, z = 0;
-    for (const o of cantos.get(`${Math.round(p[i] * 4e3)},${Math.round(p[i + 1] * 4e3)},${Math.round(p[i + 2] * 4e3)}`)) {
+    const vizinhos = cantos.get(`${Math.round(p[i] * 4e3)},${Math.round(p[i + 1] * 4e3)},${Math.round(p[i + 2] * 4e3)}`);
+    for (const o of vizinhos) {
       if (vistos.has(plano[o]) || nx[f] * nx[o] + ny[f] * ny[o] + nz[f] * nz[o] < cosLim) continue;
       vistos.add(plano[o]); x += nx[o] * peso[o]; y += ny[o] * peso[o]; z += nz[o] * peso[o];
     }
-    const t = Math.hypot(x, y, z) || 1; s[i] = x / t; s[i + 1] = y / t; s[i + 2] = z / t;
+    // Triângulo sem área, de pontos em linha reta: fica com a direção de um vizinho. Sem direção, ele vira um pontinho branco na tela.
+    if (!x && !y && !z) { const o = vizinhos.find((v) => nx[v] || ny[v] || nz[v]); if (o === undefined) y = 1; else { x = nx[o]; y = ny[o]; z = nz[o]; } }
+    const t = Math.hypot(x, y, z); s[i] = x / t; s[i + 1] = y / t; s[i + 2] = z / t;
   }
   return g;
 }
@@ -199,6 +202,8 @@ export function criarKit(modelo) {
   const ouro = guardar(() => new MeshStandardMaterial({ color: "#e3b04b", roughness: .28, metalness: 1 }));
   const luz = guardar((color, forca = .8) => new MeshStandardMaterial({ color, emissive: color, emissiveIntensity: forca, roughness: .3 }));
   const estampa = (map, roughness = .45) => new MeshStandardMaterial({ map, roughness });
+  // Plástico que deixa ver o que há dentro. opacity: de 0, vidro, a 1, fechado.
+  const translucido = guardar((color, opacity = .4, roughness = .16) => new MeshStandardMaterial({ color, opacity, roughness, transparent: true, depthWrite: false }));
 
   // Uma cópia do material por peça, para destacar só ela.
   const daPeca = (m, peca) => {
@@ -297,11 +302,11 @@ export function criarKit(modelo) {
     m.castShadow = false;
   };
   // Disco com o rótulo impresso e o miolo transparente.
-  const disco = (pai, r, map, x, y, z) => {
+  const disco = (pai, r, map, x, y, z, peca = null) => {
     map.wrapS = map.wrapT = RepeatWrapping; map.repeat.set(1 / (2 * r), 1 / (2 * r)); map.offset.set(.5, .5);
-    laje(pai, comFuros(circulo(r), circulo(r * .125)), .05, liso("#cfd6e2", .12), x, y, z, null, .01);
-    laje(pai, comFuros(circulo(r * .975), circulo(r * .33)), .012, estampa(map, .22), x, y + .05, z, null, 0);
-    laje(pai, comFuros(circulo(r * .31), circulo(r * .29)), .012, metal("#dfe4ec", .12), x, y + .05, z, null, 0);
+    laje(pai, comFuros(circulo(r), circulo(r * .125)), .05, liso("#cfd6e2", .12), x, y, z, peca, .01);
+    laje(pai, comFuros(circulo(r * .975), circulo(r * .33)), .012, estampa(map, .22), x, y + .05, z, peca, 0);
+    laje(pai, comFuros(circulo(r * .31), circulo(r * .29)), .012, metal("#dfe4ec", .12), x, y + .05, z, peca, 0);
   };
   // Leitor óptico: carrinho com a lente, que anda em dois trilhos.
   const leitorOtico = (pai, x, y, z, comp, pecaTrilho, pecaLente) => {
@@ -389,15 +394,16 @@ export function criarKit(modelo) {
   };
 
   // Junta as peças de mesmo material em cada camada, para o celular desenhar menos objetos.
+  const soDistancia = new MeshBasicMaterial({ transparent: true, colorWrite: false });
   const fundir = () => {
     modelo.updateMatrixWorld(true);
     const m4 = new Matrix4(), inv = new Matrix4();
     camadas.forEach(({ g }) => {
       const grupos = new Map();
       inv.copy(g.matrixWorld).invert();
-      g.traverse((m) => { if (m.isMesh && !m.isInstancedMesh) { const k = m.material.uuid + m.castShadow; grupos.set(k, [...(grupos.get(k) ?? []), m]); } });
+      g.traverse((m) => { if (m.isMesh && !m.isInstancedMesh) { const k = m.material.uuid + m.castShadow + !!m.userData.fio; grupos.set(k, [...(grupos.get(k) ?? []), m]); } });
       grupos.forEach((lista) => {
-        const { material, castShadow, userData: { peca } } = lista[0];
+        const { material, castShadow, userData: { peca, fio } } = lista[0];
         const geos = lista.map((m) => {
           const n = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
           if (!material.map && !material.emissiveMap) n.deleteAttribute("uv");
@@ -405,15 +411,17 @@ export function criarKit(modelo) {
           return n.applyMatrix4(m4.multiplyMatrices(inv, m.matrixWorld));
         });
         const junto = new Mesh(mergeGeometries(geos), material);
-        junto.castShadow = castShadow; junto.receiveShadow = true; junto.userData.peca = peca;
+        junto.castShadow = castShadow; junto.receiveShadow = true; Object.assign(junto.userData, { peca, fio });
         g.add(junto);
+        // O plástico transparente não esconde o que está atrás dele, mas a lente precisa saber a que distância ele está.
+        if (material.opacity < 1 && !material.map) { const longe = new Mesh(junto.geometry, soDistancia); longe.renderOrder = 1; g.add(longe); }
       });
     });
     alvos.length = 0;
     modelo.traverse((m) => { if (m.isMesh && m.userData.peca) alvos.push(m); });
   };
 
-  return { camadas, alvos, materiais, fundir, camada, por, repetir, caixa, tubo, laje, perfil, cabo, mola, letreiro, impresso, adesivo, bandeja, parafusos, blindagem, encaixe, tomada, nove, disco, leitorOtico, placa, plastico, liso, borracha, metal, prateado, ouro, luz, estampa, gCaixa, gTubo };
+  return { camadas, alvos, materiais, fundir, camada, por, repetir, caixa, tubo, laje, perfil, cabo, mola, letreiro, impresso, adesivo, bandeja, parafusos, blindagem, encaixe, tomada, nove, disco, leitorOtico, placa, plastico, liso, borracha, metal, prateado, ouro, luz, estampa, translucido, gCaixa, gTubo };
 }
 
 // Mancha escura onde um objeto encosta na mesa.

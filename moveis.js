@@ -114,17 +114,20 @@ export function mobilia(k) {
   // Tomadas de áudio e vídeo com os plugues coloridos encaixados.
   // Cada plugue tem um fio fino; eles se juntam em um cabo só. lado: para onde o cabo cai. Devolve os últimos pontos do cabo, no mundo.
   const mundo = (g, ...p) => { g.updateWorldMatrix(true, false); return g.localToWorld(new Vector3(...p)).toArray(); };
+  // Ficam em uma camada só deles, que some com o cabo quando o modelo tem tela própria. As tomadas continuam na TV.
   const plugues = (pai, x, y, z, cores, lado = 1) => {
+    const pinos = grupo(k.pluguesDaTv ??= k.camada(0, 0), 0, 0, 0); pai.updateWorldMatrix(true, false); pinos.applyMatrix4(pai.matrixWorld);
     const meio = x + (cores.length - 1) * .31, junta = [meio + lado * 1.1, y - 1.05, z + 2.5], preto = plastico("#1b1a1e", .5);
     cores.forEach((c, i) => {
-      const px = x + i * .62; deitado(tubo(pai, .26, .06, liso("#0b0b0d", .6), px, y, z)); deitado(tubo(pai, .2, .8, plastico(c, .4, .03), px, y, z + .03, null, .2, .05)); deitado(tubo(pai, .1, .4, preto, px, y, z + .8));
-      k.cabo(pai, [[px, y, z + 1.1], [px, y - .05, z + 1.5], [mais(px, junta[0], .55), y - .5, z + 2.1], [junta[0] + (i - 1) * .1, junta[1] + .1, junta[2] - .1]], .08, preto);
+      const px = x + i * .62; deitado(tubo(pai, .26, .06, liso("#0b0b0d", .6), px, y, z)); deitado(tubo(pinos, .2, .8, plastico(c, .4, .03), px, y, z + .03, null, .2, .05)); deitado(tubo(pinos, .1, .4, preto, px, y, z + .8));
+      k.cabo(pinos, [[px, y, z + 1.1], [px, y - .05, z + 1.5], [mais(px, junta[0], .55), y - .5, z + 2.1], [junta[0] + (i - 1) * .1, junta[1] + .1, junta[2] - .1]], .08, preto);
     });
-    caixa(pai, .42, .3, .5, preto, junta[0], junta[1] - .15, junta[2], null, .1);
+    caixa(pinos, .42, .3, .5, preto, junta[0], junta[1] - .15, junta[2], null, .1);
     return [[junta[0] + lado * .9, Math.max(junta[1] - .55, .2), junta[2] + .8], junta].map((p) => mundo(pai, ...p));
   };
   // Controle na mesa. sai: [altura, distância] de onde o fio sai por trás. Devolve os últimos pontos do fio.
-  const controle = (pai, montar, x, z, giro, t, [y, d], opcoes) => { const g = grupo(pai, x, 0, z, giro, t); montar({ ...k, grupo, encostar }, g, opcoes); return [[0, y * .8, -d - 1.6], [0, y, -d - .5], [0, y, -d + .1]].map((p) => mundo(g, ...p)); };
+  // Fica em uma camada só dele, para outro modelo de console poder trocar pelo seu.
+  const controle = (pai, montar, x, z, giro, t, [y, d], opcoes) => { const c = k.camada(0, 0); k.controleDaMesa = { camada: c, lugar: [x, z, giro, t] }; const g = grupo(c, x, 0, z, giro, t); montar({ ...k, grupo, encostar, chapa, acesa, mapa }, g, opcoes); return [[0, y * .8, -d - 1.6], [0, y, -d - .5], [0, y, -d + .1]].map((p) => mundo(g, ...p)); };
 
   // Luminária de mesa articulada, com a cúpula acesa por dentro.
   const luminaria = (pai, x, z, { cor = "#6b4a96", giro = 0, luzCor = "#ffd58a" } = {}) => {
@@ -276,7 +279,7 @@ export function mobilia(k) {
     repetir(g, geo, plastico("#fff6dc", .85), Array.from({ length: 74 }, grao)); repetir(g, geo, plastico("#f3cf74", .7), Array.from({ length: 26 }, grao)); repetir(pai, geo, plastico("#fff6dc", .85), [[x + 4.8, .4, z + 1.2, 1, 2], [x + 4.2, .4, z + 2.9, 3, 1], [x - 1.6, .4, z + 4.6, 2, 4]]); encostar(pai, 6.6, 6.6, x, z);
   };
   const copo = (pai, x, z, cor = "#3a1206", canudo = "#e23b2e") => { const g = grupo(pai, x, 0, z), v = torno(g, [[0, .15], [1.05, .15], [1.35, 4.6]], new MeshStandardMaterial({ color: "#dfeaf0", transparent: true, opacity: .26, roughness: .05, side: DoubleSide, depthWrite: false })); v.castShadow = false; torno(g, [[0, .25], [1, .25], [1.24, 3.6], [0, 3.6]], new MeshStandardMaterial({ color: cor, emissive: cor, emissiveIntensity: .12, roughness: .05, transparent: true, opacity: .84 })); repetir(g, gCaixa(.62, .62, .62, .1), liso("#e8f3f7", .08), [[.3, 3.2, .3, .4, .3], [-.45, 3.25, -.1, 1, .2, .3], [.15, 3.3, -.55, 2, .1, .4]]); const c = tubo(g, .11, 6, liso(canudo, .4), .3, .4, 0); c.rotation.z = -.14; encostar(pai, 2.6, 2.6, x, z); };
-  const garrafa = (pai, x, z, map, { cor = "#1f6b2e", tampa = "#e0342a" } = {}) => { const g = grupo(pai, x, 0, z); torno(g, [[0, 0], [1.9, 0], [2.1, .3], [2.1, 7.4], [1.9, 8.6], [.75, 11], [.6, 11.4], [.6, 12]], new MeshStandardMaterial({ color: cor, roughness: .08, transparent: true, opacity: .9 })); const r = por(g, new CylinderGeometry(2.13, 2.13, 3.7, 40, 1, true, -1.2, Math.PI * 2), mapa(map, .4), 0, 4.6, 0); r.castShadow = false; tubo(g, .72, .8, plastico(tampa, .35), 0, 11.8, 0); encostar(pai, 4.2, 4.2, x, z); };
+  const garrafa = (pai, x, z, map, { cor = "#1f6b2e", tampa = "#e0342a", giro = 0 } = {}) => { const g = grupo(pai, x, 0, z, giro); torno(g, [[0, 0], [1.9, 0], [2.1, .3], [2.1, 7.4], [1.9, 8.6], [.75, 11], [.6, 11.4], [.6, 12]], new MeshStandardMaterial({ color: cor, roughness: .08, transparent: true, opacity: .9 })); const r = por(g, new CylinderGeometry(2.13, 2.13, 3.7, 40, 1, true, -1.2, Math.PI * 2), mapa(map, .4), 0, 4.6, 0); r.castShadow = false; tubo(g, .72, .8, plastico(tampa, .35), 0, 11.8, 0); encostar(pai, 4.2, 4.2, x, z); };
   const celular = (pai, x, z, giro) => { const g = grupo(pai, x, 0, z, giro), m = plastico("#2f4a7c", .35, .03); laje(g, redondo(2.1, 5, .7), .85, m, 0, 0, 0, null, .26, 6); chapa(g, 1.45, 1.2, acesa(impressao(145, 120, (c, w, h) => { c.fillStyle = "#a8d64a"; c.fillRect(0, 0, w, h); c.fillStyle = "#1d2b10"; c.font = `700 30px ${FONTE}`; c.fillText("22:41", w / 2, 34); for (let i = 0; i < 9; i++) c.fillRect(24 + i * 10, 80, 9, 9); c.fillRect(104, 70, 9, 9); c.fillRect(60, 60, 8, 8); }), .8), 0, .858, -1.1, { rx: -Math.PI / 2 }); repetir(g, gCaixa(.46, .1, .3, .05), plastico("#d5d9e2", .4), Array.from({ length: 12 }, (_, i) => [(i % 3 - 1) * .58, .82, .55 + Math.floor(i / 3) * .46])); caixa(g, .8, .1, .3, plastico("#d5d9e2", .4), 0, .82, .05, null, .08); tubo(g, .2, .8, m, .72, .4, -2.4).rotation.x = -Math.PI / 2; encostar(pai, 2.2, 5, x, z, giro); };
   // Caixas de DVD em pé, com o título na lombada.
   const dvds = (pai, x, z, giro, lista) => { const g = grupo(pai, x, 0, z, giro); let px = 0; lista.forEach(([cor, titulo, torto = 0]) => { const c = grupo(g, px, 0, 0); c.rotation.z = torto; caixa(c, .66, 7.9, 5.6, liso("#141417", .3), 0, 0, 0, null, .05); chapa(c, .5, 7.5, mapa(impressao(50, 750, (q, w, h) => { q.fillStyle = cor; q.fillRect(0, 0, w, h); q.fillStyle = "#ffffff22"; q.fillRect(0, 0, w, 60); q.translate(w / 2, h * .54); q.rotate(Math.PI / 2); escrever(q, titulo, 0, 2, h * .74, 34, "#ffffff"); }), .3), 0, 3.95, 2.81); px += .7 + Math.abs(torto) * 7; }); encostar(pai, px + .4, 5.8, x + Math.cos(giro) * px / 2, z - Math.sin(giro) * px / 2, giro); };

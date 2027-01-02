@@ -1,22 +1,37 @@
 // Partes comuns das imagens dos cartões: console e controle em 3D, caixa do jogo, títulos e recortes.
 import { T, maquete, pixelar, tela, textura } from "./base.js";
 import { criarKit } from "../pecas.js";
+import { instanteDa, pintarCena, tamanhoDa } from "../tela.js";
 import * as O from "./objetos.js";
 import * as ANTIGOS from "../controles.js";
 import * as MODERNOS from "../controles-modernos.js";
+import * as NOVOS from "../controles-novos.js";
+import * as PRIMEIROS from "../controles-antigos.js";
+import * as RAROS from "../controles-raros.js";
+import * as SNK from "../controles-snk.js";
+import * as CDI from "../controles-cdi.js";
+import * as TRESDO from "../controles-3do.js";
 
-const CONTROLES = { ...ANTIGOS, ...MODERNOS };
+const CONTROLES = { ...ANTIGOS, ...MODERNOS, ...NOVOS, ...PRIMEIROS, ...RAROS, ...SNK, ...CDI, ...TRESDO };
 
-export async function console3d(g, nome, etiqueta) {
-  const { default: { montar } } = await import(`../oficinas/${nome}.js`), kit = criarKit(g), medidas = montar(kit, etiqueta), { pose, escala } = medidas;
+/** Tela dos portáteis: um instante parado do jogo. Na página, quem anima essa imagem é o modelo3d.js. */
+export const telaParada = (cena) => () => { const [w, h] = tamanhoDa(cena); return new T.MeshStandardMaterial({ color: "#000000", emissive: "#ffffff", emissiveMap: textura(w * 4, h * 4, (g, L, A) => pintarCena(g, L, A, cena, instanteDa(cena), h > w)), emissiveIntensity: 1 }); };
+
+// comoNaMesa: na mesma posição do modelo 3D da página. Sem isso, o PlayStation 2 fica em pé.
+export async function console3d(g, nome, etiqueta, comoNaMesa = false) {
+  const { default: { montar, cena } } = await import(`../oficinas/${nome}.js`), kit = criarKit(g), medidas = montar(kit, etiqueta, telaParada(cena)), { pose, escala } = medidas;
+  kit.camadas.forEach(({ g: c, mover }) => { const [x, y, z, gx = 0] = mover?.(0, 0) ?? [0, 0, 0]; c.position.add(new T.Vector3(x, y, z)); c.rotation.x = gx; }); // cada parte no lugar em que fica montada
   medidas.escondidas?.forEach((p) => g.traverse((m) => { if (m.userData.peca === p) m.visible = false; }));
+  // Casca transparente: na figura ela fica cheia, porque o contorno não enxerga vidro.
+  if (medidas.cascaFechada) kit.camadas.filter((c) => !c.solta).forEach((c) => c.g.traverse((m) => { if (!m.material?.transparent || m.material.map) return; m.material = m.material.clone(); Object.assign(m.material, { transparent: false, opacity: 1, depthWrite: true }); }));
+  const dele = kit.camadas.filter((c) => c.nome !== "Fonte de fora" || void c.g.removeFromParent()); // a fonte que fica na mesa não aparece
   if (pose || escala) {
     // Consoles de 2001 em diante: do tamanho certo e, os que ficam em pé, no suporte.
-    const todo = new T.Group(), corpo = new T.Group(), p = pose?.(1) ?? {}; kit.camadas.forEach((c) => (c.solta ? todo : corpo).add(c.g)); todo.add(corpo); g.add(todo);
+    const todo = new T.Group(), corpo = new T.Group(), p = pose?.(1) ?? {}; dele.forEach((c) => (c.solta ? todo : corpo).add(c.g)); todo.add(corpo); g.add(todo);
     todo.scale.setScalar(escala ?? 1); corpo.rotation.order = "YXZ"; corpo.rotation.set(p.rx ?? 0, 0, p.rz ?? 0); corpo.position.set(p.x ?? 0, p.y ?? 0, p.z ?? 0); return medidas;
   }
-  kit.camadas.filter((c) => c.y === 0 && c !== kit.camadas[0]).forEach((c) => c.g.removeFromParent()); // o que fica solto na mesa
-  if (nome !== "ps2") return medidas;
+  if (!medidas.cascaFechada) dele.filter((c) => (medidas.inteiro ? c.solta : c.y === 0) && c !== dele[0]).forEach((c) => c.g.removeFromParent()); // o que fica solto na mesa
+  if (nome !== "ps2" || comoNaMesa) return medidas;
   // O PlayStation 2 fica em pé, com o nome lido na horizontal.
   const deitado = new T.Group(); deitado.add(...g.children); g.add(deitado); deitado.rotation.z = Math.PI / 2; deitado.position.set(1, 7.3, 0);
   deitado.traverse((m) => { if (m.geometry?.type === "PlaneGeometry" && m.geometry.parameters.height > 1) m.visible = false; });
@@ -24,7 +39,13 @@ export async function console3d(g, nome, etiqueta) {
   g.updateMatrixWorld(true); const face = new T.Box3().setFromObject(deitado).min.x, nomePs2 = kit.letreiro(g, "PS2", 1.9, "#6f9cff", face - .03, 9.6, 0, { de: "frente", peso: 800, espaco: 8 }); nomePs2.rotation.y = -Math.PI / 2;
   return medidas;
 }
-export function controle(k, g, nome, opcoes) { CONTROLES[nome]({ ...k, encostar() {}, grupo: O.grupo }, g, opcoes); }
+// O que os controles usam da pasta do site e que aqui não vem no kit de peças
+const daMesa = (k) => ({
+  encostar() {}, grupo: O.grupo, mapa: (map, roughness = .6, extra) => new T.MeshStandardMaterial({ map, roughness, ...extra }),
+  acesa: (map, forca = 1) => new T.MeshStandardMaterial({ color: "#000000", roughness: .5, emissive: "#ffffff", emissiveMap: map, emissiveIntensity: forca }),
+  chapa(pai, w, h, m, x, y, z, { rx = 0, ry = 0, rz = 0, sombra = false } = {}) { const c = k.por(pai, new T.PlaneGeometry(w, h), m, x, y, z); c.rotation.set(rx, ry, rz); c.castShadow = sombra; return c; },
+});
+export function controle(k, g, nome, opcoes) { CONTROLES[nome]({ ...k, ...daMesa(k) }, g, opcoes); }
 
 /** Foto de um objeto sozinho, com o fundo transparente, para usar na capa da caixa. */
 export function retrato(w, h, larg, montar, { olho = [6, 9, 30], alvo = [0, 0, 0] } = {}) {

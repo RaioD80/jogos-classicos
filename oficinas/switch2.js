@@ -28,7 +28,7 @@ function montar(kit) {
   repetir(base, gCaixa(.46, .14, .05, .02), vao, Array.from({ length: 9 }, (_, i) => [-2.1 + i * .56, .42, topo])); caixa(base, .44, .22, .1, tecla, -5.4, .36, topo, null, .05); caixa(base, 1.3, .22, .1, tecla, -4.2, .36, topo, null, .05); caixa(base, .8, .26, .05, vao, -2.9, .34, topo, null, .02); deitado(tubo(base, .17, .04, vao, 3.3, .47, topo - .03)); caixa(base, 2.2, .34, .06, tecla, 4.9, .3, topo, null, .03); caixa(base, .8, .26, .05, vao, -.6, .34, -topo, null, .01); repetir(base, gCaixa(.3, .1, .05, .03), vao, [-5, -4.5, 4.5, 5].map((x) => [x, .42, -topo]));
 
   // Ventoinha e dissipador, maiores do que os do primeiro
-  const frio = camada(.16, -1, { nome: "Ventoinha e dissipador" }); laje(frio, comFuros(redondo(11.6, 6.4, .3), circulo(1.24, -.6, -1.6), redondo(5.6, 3.7, .2, 3.1, 1.3)), .04, chapa, 0, 0, 0, null, .01); laje(frio, comFuros(circulo(1.38, -.6, -1.6), circulo(1.26, -.6, -1.6)), .24, fosco, 0, .02, 0, null, .02);
+  const frio = camada(.16, -1, { nome: "Ventoinha e dissipador" }); laje(frio, comFuros(redondo(11.6, 6.4, .3), circulo(1.24, -.6, -1.6), redondo(5.4, 3.7, .2, 3.02, 1.3)), .04, chapa, 0, 0, 0, null, .01); laje(frio, comFuros(circulo(1.38, -.6, -1.6), circulo(1.26, -.6, -1.6)), .24, fosco, 0, .02, 0, null, .02);
   ventoinha(frio, 1.2, .24, -.6, .01, -1.6, { quadro: false, radial: true, cor: "#24252a", corPas: "#383a42" }); aletas(frio, 3.9, .24, .7, 2.4, .04, -2.72, 32, metal("#c9ced6", .3), null, { base: .04, grosso: .03 }); [0, .34].forEach((d) => tuboDeCalor(frio, [[-3.6, .17, 1.2 - d], [-3, .17, .3 - d], [-2.6, .17, -.2 - d], [-1.6, .17, .1 - d * .4], [.4, .17, .1 - d], [1.2, .18, -1.2 - d], [2.6, .2, -2.5 - d * .5], [4, .2, -2.55 - d * .5]], .12)); caixa(frio, 1.8, .1, 1.8, cobre(), -3, .06, .3, null, .03); parafusos(frio, [[-5.5, -2.9], [5.5, -2.9], [-5.5, 2.9], [5.5, 2.9], [0, 2.9]], .04);
 
   // Placa em L: o leitor do cartão é soldado nela
@@ -85,10 +85,10 @@ export default {
     { titulo: "A bateria acaba rápido", nome: "Bateria", falha: "Gasta e colada", peca: "bateria", tela: "aviso", aviso: ["BATERIA", "FRACA"],
       texto: "Toda bateria perde força com os anos. A deste modelo é maior, mas vem presa com uma cola forte, e isso torna a troca arriscada.",
       conserto: "No menu, limite a carga a 90% para ela durar mais. Se precisar trocar, leve a uma assistência: puxar à força pode furar a bateria." },
-    { titulo: "O cartão não é reconhecido", nome: "Leitor de cartão", falha: "Contatos sujos", peca: "cartao", tela: "aviso", aviso: ["INSIRA UM", "CARTAO"],
+    { titulo: "O cartão não é reconhecido", nome: "Leitor de cartão", falha: "Contatos sujos", peca: "cartao", tela: "aviso", aviso: ["INSIRA UM", "CARTÃO"],
       texto: "Poeira ou umidade cobrem os contatos do leitor ou do cartão, e o jogo some da tela inicial.",
       conserto: "Tire e coloque o cartão algumas vezes e limpe os contatos dele com cotonete e álcool isopropílico. O leitor é soldado: se quebrar, o conserto é na placa." },
-    { titulo: "A película da tela está soltando", nome: "Película de fábrica", falha: "Não é para tirar", peca: "pelicula", tela: "aviso", aviso: ["NAO TIRE", "A PELICULA"],
+    { titulo: "A película da tela está soltando", nome: "Película de fábrica", falha: "Não é para tirar", peca: "pelicula", tela: "aviso", aviso: ["NÃO TIRE", "A PELÍCULA"],
       texto: "Parece o plástico da embalagem, mas faz parte da tela. Ela segura os cacos no lugar se o vidro quebrar.",
       conserto: "Não puxe a ponta. Se quiser mais proteção, cole uma película comum por cima. Se ela já descolou ou riscou, procure a assistência." },
   ],

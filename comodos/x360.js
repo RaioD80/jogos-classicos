@@ -28,14 +28,14 @@ export default function apartamento(kit, tela) {
   k.caixa(t.g, 22, 1.35, .2, metal("#c3c7d0", .4), 0, t.base + .45, .02, null, .08); k.repetir(t.g, k.gTubo(.09, .02, .09, .002), liso("#2b2d33", .9), Array.from({ length: 150 }, (_, i) => { const l = i % 2 ? 1 : -1, n = Math.floor(i / 2); return [l * (4.4 + (n % 25) * .24), t.base + .78 + Math.floor(n / 25) * .3, .225, 0, Math.PI / 2]; }));
   k.letreiro(t.g, "FULL HD", .5, "#3a3c44", 0, t.base + 1.12, .235, { de: "frente", peso: 800, espaco: 6 }); k.caixa(t.g, .24, .24, .06, luz("#46b4ff", 1.6), 9.9, t.base + 2.2, .03, null, .05);
   // Fonte do console: é quase um tijolo, com uma luz verde
-  const f = k.grupo(c, -10.2, 0, -5.4, .5), fm = plastico("#7f8288", .5); k.caixa(f, 3.2, 2.2, 7.4, fm, 0, 0, 0, null, .3); k.repetir(f, k.gCaixa(2.4, .03, .12, .01), liso("#3a3c41", .9), Array.from({ length: 9 }, (_, i) => [0, 2.19, -2.4 + i * .34])); k.caixa(f, .5, .2, .1, luz("#7be04a", 1.8), .8, 1.3, 3.68, null, .04); k.encostar(c, 3.4, 7.6, -10.2, -5.4, .5);
-  k.cabo(c, [[-8.5, .8, -2.2], [-8, .3, -1.2], [-6.6, .2, -1.6], [-5.6, .2, -4.4], [-4.4, .3, -6], [-1, .3, -7]], .2, plastico("#5d6066", .5));
+  const fonte = k.camada(0, 0), f = k.grupo(fonte, -10.2, 0, -5.4, .5), fm = plastico("#7f8288", .5); k.caixa(f, 3.2, 2.2, 7.4, fm, 0, 0, 0, null, .3); k.repetir(f, k.gCaixa(2.4, .03, .12, .01), liso("#3a3c41", .9), Array.from({ length: 9 }, (_, i) => [0, 2.19, -2.4 + i * .34])); k.caixa(f, .5, .2, .1, luz("#7be04a", 1.8), .8, 1.3, 3.68, null, .04); k.encostar(fonte, 3.4, 7.6, -10.2, -5.4, .5);
+  k.cabo(fonte, [[-8.5, .8, -2.2], [-8, .3, -1.2], [-6.6, .2, -1.6], [-5.6, .2, -4.4], [-4.4, .3, -6], [-1, .3, -7]], .2, plastico("#5d6066", .5));
   k.fone(c, -10.4, 5.3, .5, { detalhe: "#6fd13a" }); macarrao(k, c, 14.4, .4); k.lata(c, 11.4, -3.4, "#151518", "#7be04a", "RAIO", { giro: -.5 }); k.lata(c, 13.9, -5.2, "#151518", "#7be04a", "RAIO", { giro: .3 });
   k.capas(c, 14.2, -11.2, -.22, [["#8a1f1a", "SERRA E AÇO"], ["#1f4f8a", "ANEL DE GELO"], ["#2a2a2e", "CIDADE LIVRE"], ["#c97a1c", "CORRIDA TOTAL"], ["#5a2f7a", "REINO PERDIDO", -.12]], { cor: "#7cc142", tarja: "#e9ebee" });
   k.livros(c, -14.2, -12.6, .2, [["#2f5f8a", 7.4, 1.3, "CÁLCULO II"], ["#8a3a2a", 6.9, 1.1, "FÍSICA", .12], ["#3a6b4a", 6.4, .9, "HISTÓRIA", -.1]]);
   k.controle(c, CONTROLES.x360, 7.8, 7.1, -.24, .84, [0, 0]);
   return {
-    fundo: "#2a1d1c", ceu: ["#a9b4e8", "#5a3a30", .62], sol: { cor: "#ffe0bd", forca: 2.4, de: [-9, 17, 10], suave: 4 },
+    fonte, fundo: "#2a1d1c", ceu: ["#a9b4e8", "#5a3a30", .62], sol: { cor: "#ffe0bd", forca: 2.4, de: [-9, 17, 10], suave: 4 },
     pontos: [["#ffb45e", 260, -2, 21, -15, 40], ["#ffb45e", 190, 18, 19, -14, 36], ["#7a8cff", 130, -16, 12, -4, 34], ["#8be04a", 14, -8.6, 2, -1.4, 9]],
     reflexo: { parede: "#8a5a48", mesa: "#4a3429", teto: "#ffdba8", lado: "#ffc07a", outro: "#a9b4ff", forca: .44 },
     vista: { x: .8, y: 7, z: -4, alto: 27.5, largo: 28, elev: .27, nitido: 15 },

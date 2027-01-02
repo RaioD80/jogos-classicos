@@ -22,7 +22,7 @@ function montar(kit) {
   const base = camada(0, -2.9, { nome: "Tampa branca de baixo" }); casca(base, painel(), (x, z) => -gola(x, z), .17, branco, 0, 1.1, 0); [[-4, -3], [0, -3.2], [4, -3.1], [-4, 3], [0, 3.1], [4, 3]].forEach(([x, z]) => { caixa(base, .9, .3, .16, branco, x, 1.05 - gola(x, z), z, null, .03); caixa(base, .3, .16, .3, branco, x, 1.28 - gola(x, z), z + .1, null, .03); }); letreiro(base, "PS5", .7, "#c6c5cb", 3.2, 1.04, .4, { peso: 800, italico: true });
 
   // Dissipador: lâminas, tubos de cobre e a base que encosta no chip
-  const frio = camada(1.02, -1.3, { nome: "Dissipador" }), aluminio = metal("#ccd1d7", .3); laje(frio, comFuros(redondo(13, 8.3, .6), circulo(2.1, -4.7, 0)), .05, chapa, 0, 0, 0, null, .012); aletas(frio, 3.5, .74, 7.7, -.45, .05, 0, 24, aluminio); aletas(frio, 4.6, .74, 7.7, 4, .05, 0, 30, aluminio);
+  const frio = camada(1.02, -1.3, { nome: "Dissipador" }), aluminio = metal("#ccd1d7", .3); laje(frio, comFuros(redondo(13, 8.3, .6), circulo(1.7, -4.7, 0)), .05, chapa, 0, 0, 0, null, .012); aletas(frio, 3.5, .74, 7.7, -.45, .05, 0, 24, aluminio); aletas(frio, 4.6, .74, 7.7, 4, .05, 0, 30, aluminio);
   [-1.15, -.7, -.25, .2, .65].forEach((d, i) => tuboDeCalor(frio, [[-2, .74, d * 3], [-.6, .74, d * 2.2], [.7, .8, -.5 + d], [2.3, .8, -.5 + d], [3.6, .74, d * 2.4], [6, .74, d * 3]], .15)); caixa(frio, 2.5, .2, 2.5, cobre(), 1.5, .68, -.5, null, .05); parafusos(frio, [[-6, -3.6], [6, -3.6], [-6, 3.6], [6, 3.6], [-2.4, 3.7], [-2.4, -3.7]], .05);
 
   // Placa-mãe, virada para cima. O chip principal leva metal líquido no lugar da pasta.
@@ -69,10 +69,10 @@ export default {
     { titulo: "Desliga de repente no jogo", nome: "Metal líquido do chip", falha: "Secou ou saiu do lugar", peca: "apu", tela: "apagado",
       texto: "Em vez de pasta térmica, há uma gota de metal líquido entre o chip e o dissipador. Técnicos relatam casos em que ela seca ou escorre, e o chip esquenta em segundos.",
       conserto: "Não abra essa parte em casa: o metal conduz eletricidade e pode queimar a placa. Procure uma assistência que já tenha feito esse serviço." },
-    { titulo: "Faz barulho e avisa que está quente", nome: "Ventoinha", falha: "Poeira acumulada", peca: "ventoinha", tela: "aviso", aviso: ["O PS5 ESTA", "QUENTE DEMAIS"],
+    { titulo: "Faz barulho e avisa que está quente", nome: "Ventoinha", falha: "Poeira acumulada", peca: "ventoinha", tela: "aviso", aviso: ["O PS5 ESTÁ", "QUENTE DEMAIS"],
       texto: "A ventoinha puxa ar pelos dois lados e a poeira fica nas pás e nas lâminas do dissipador. O ar não passa e ela gira cada vez mais rápido.",
       conserto: "Desligue da tomada, tire as tampas brancas e aspire os dois furos coletores de poeira. Deixe um palmo livre em volta do console." },
-    { titulo: "O disco não é lido", nome: "Lente do leitor", falha: "Suja ou gasta", peca: "lente", tela: "aviso", aviso: ["DISCO NAO", "RECONHECIDO"],
+    { titulo: "O disco não é lido", nome: "Lente do leitor", falha: "Suja ou gasta", peca: "lente", tela: "aviso", aviso: ["DISCO NÃO", "RECONHECIDO"],
       texto: "O disco entra, faz barulho e nada acontece. Pode ser sujeira na lente ou um disco colocado do lado errado: com o console em pé, o desenho fica virado para a direita.",
       conserto: "Limpe o disco e teste outro. Se nenhum funcionar, o leitor precisa de limpeza ou troca, e a placa dele é casada com a do console." },
     { titulo: "Não liga, nem com a luz", nome: "Fonte de energia", falha: "Queimou", peca: "fonte", tela: "apagado",

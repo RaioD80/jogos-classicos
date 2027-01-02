@@ -10,15 +10,15 @@ const alavanca = (k, g, x, y, z, corpo, { r = .62, topo = "#2b2b31", anel = null
 };
 const botoes = (k, g, x, y, z, passo, r, lista, extra = {}) => lista.forEach(([dx, dz, cor, letra, tinta = "#ffffff"]) => { k.tubo(g, r, .22, k.plastico(cor, extra.aspero ?? .22, .02), x + dx * passo, y, z + dz * passo, null, r, .09); if (letra) k.letreiro(g, letra, r * 1.05, tinta, x + dx * passo, y + .222, z + dz * passo, { peso: 800 }); });
 // Triângulo, círculo, xis e quadrado, desenhados em cima do botão. s: tamanho.
-const simbolo = (k, g, f, m, x, y, z, s) => {
+export const simbolo = (k, g, f, m, x, y, z, s) => {
   const chapa = (forma) => k.laje(g, forma, .012, m, x, y, z, null, 0), tri = (r) => { const t = new Shape(); [[0, r], [r * .92, -r * .62], [-r * .92, -r * .62]].forEach(([u, v], i) => (i ? t.lineTo(u, v) : t.moveTo(u, v))); return t; };
   if (f === "o") chapa(comFuros(circulo(s), circulo(s * .76))); if (f === "q") chapa(comFuros(redondo(s * 1.8, s * 1.8, .02), redondo(s * 1.34, s * 1.34, .01))); if (f === "t") chapa(comFuros(tri(s * 1.2), tri(s * .66)));
   if (f === "x") [-1, 1].forEach((l) => { k.caixa(g, s * 2.3, .012, s * .26, m, x, y, z, null, .002).rotation.y = l * Math.PI / 4; });
 };
 
-// Xbox 360: branco, alavancas desencontradas e o botão do meio com o anel de luz.
-export function x360(k, g) {
-  const corpo = k.plastico("#e6e3da", .42), cinza = k.plastico("#8d9096", .4), claro = k.plastico("#c4c6ca", .4);
+// Xbox 360: branco ou preto, alavancas desencontradas e o botão do meio com o anel de luz.
+export function x360(k, g, { preto = false } = {}) {
+  const corpo = k.plastico(preto ? "#1c1c20" : "#e6e3da", .42), cinza = k.plastico(preto ? "#2b2c31" : "#8d9096", .4), claro = k.plastico(preto ? "#33343a" : "#c4c6ca", .4);
   const s = curvas([-2.2, 1.9], [-1, 1.7, 1, 1.7, 2.2, 1.9], [3.6, 2, 4.2, .9, 4.35, -.6], [4.5, -2.6, 3.6, -3.5, 2.8, -2.6], [2.1, -1.8, 1.7, -1.35, .9, -1.3], [.3, -1.28, -.3, -1.28, -.9, -1.3], [-1.7, -1.35, -2.1, -1.8, -2.8, -2.6], [-3.6, -3.5, -4.5, -2.6, -4.35, -.6], [-4.2, .9, -3.6, 2, -2.2, 1.9]);
   k.laje(g, s, 1.2, corpo, 0, 0, 0, null, .46, 8);
   [-1, 1].forEach((l) => { k.caixa(g, 1.9, .36, .5, cinza, l * 2.6, .62, -1.78, null, .16); const q = k.caixa(g, 1, .5, .8, cinza, l * 2.7, .2, -1.95, null, .2); q.rotation.x = -.3; });
@@ -66,8 +66,8 @@ export function xone(k, g, { cor = "#1b1b1f", luzCor = "#f2f6ff" } = {}) {
 }
 
 // Xbox Series: como o do Xbox One, com a cruz dentro de um disco e o botão de compartilhar no meio.
-export function xsx(k, g) {
-  xone(k, g, { cor: "#1d1d21" }); const brilho = k.liso("#0f0f12", .12); k.laje(g, comFuros(circulo(.82), circulo(.6)), .1, brilho, -1.2, 1.1, .74, null, .03, 3);
+export function xsx(k, g, { cor = "#1d1d21" } = {}) {
+  xone(k, g, { cor }); const brilho = k.liso("#0f0f12", .12); k.laje(g, comFuros(circulo(.82), circulo(.6)), .1, brilho, -1.2, 1.1, .74, null, .03, 3);
   const s = k.caixa(g, .42, .09, .22, k.plastico("#34343b", .36), 0, 1.09, -.1, null, .04); s.castShadow = false; k.repetir(g, new IcosahedronGeometry(.035, 0), k.plastico("#2c2c32", .5), [-1, 1].flatMap((l) => Array.from({ length: 26 }, (_, i) => [l * (3.1 + (i % 4) * .2), .98 - (i % 4) * .06, 1 + Math.floor(i / 4) * .26])));
 }
 

@@ -15,10 +15,11 @@
 </head>
 <body>
   <p id="estado">Desenhando…</p>
+  <script src="../capas.js"></script>
   <script type="module">
     import { cartao, NOMES } from "./cartoes.js";
     import { topo } from "./topo.js";
-    import { faixa, figura, JOGOS, FIGURAS } from "./faixas.js";
+    import { faixa, figura, miniaturas, JOGOS, FIGURAS, COM_VERSOES } from "./faixas.js";
     const fontes = ["400 20px 'Black Ops One'", "900 20px Orbitron", "700 20px Oswald", "400 20px 'Pirata One'", "400 20px 'Bowlby One'", "400 20px Bungee", "700 20px Cinzel", "900 20px Cinzel", "800 20px Gabarito", "900 20px Gabarito", "400 20px 'Luckiest Guy'", "400 20px 'Permanent Marker'", "400 20px 'Racing Sans One'"];
     await Promise.all(fontes.map((f) => document.fonts.load(f)));
     const so = new URLSearchParams(location.search).get("so")?.split(",");
@@ -33,6 +34,8 @@
       if (so && !so.includes(nome + fim)) continue;
       const c = await fazer(nome); document.body.append(c); window.prontas["cartoes/" + nome + fim] = c.toDataURL();
     }
+    // Botões de modelo, com o console e as versões dele na mesma escala
+    for (const nome of COM_VERSOES) if (!so || so.includes(nome + "-minis")) Object.entries(await miniaturas(nome)).forEach(([n, c]) => { document.body.append(c); window.prontas["cartoes/" + n] = c.toDataURL(); });
     if (!so || so.includes("topo")) {
       const { frente, brilho, tv } = await topo();
       Object.entries({ topo: frente, "topo-brilho": brilho }).forEach(([n, c]) => { document.body.append(c); window.prontas[n] = c.toDataURL(); });

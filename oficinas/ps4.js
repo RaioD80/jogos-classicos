@@ -72,7 +72,7 @@ export default {
     { titulo: "O disco sai sozinho", nome: "Botão de ejetar", falha: "Sensor disparando", peca: "ejetar", tela: "aviso", aviso: ["NENHUM DISCO", "INSERIDO"],
       texto: "No primeiro modelo, o botão não aperta: ele sente o toque do dedo. Um pezinho de borracha embaixo dele pode encostar no sensor, e o console acha que alguém tocou.",
       conserto: "Limpe a frente e apoie o console reto. Se continuar apitando e soltando o disco, a borracha ou a plaquinha do botão precisa de reparo." },
-    { titulo: "Faz barulho de turbina", nome: "Ventoinha e dissipador", falha: "Poeira e pasta seca", peca: "ventoinha", tela: "aviso", aviso: ["O CONSOLE ESTA", "QUENTE DEMAIS"],
+    { titulo: "Faz barulho de turbina", nome: "Ventoinha e dissipador", falha: "Poeira e pasta seca", peca: "ventoinha", tela: "aviso", aviso: ["O CONSOLE ESTÁ", "QUENTE DEMAIS"],
       texto: "A poeira se acumula nas lâminas do dissipador, onde ninguém vê. O ar não passa, o chip esquenta e a ventoinha acelera até parecer um secador.",
       conserto: "Aspire as grades com cuidado. Depois de alguns anos, vale uma limpeza por dentro com troca da pasta térmica." },
     { titulo: "Os jogos demoram e travam", nome: "Disco rígido", falha: "Gasto", peca: "hd", tela: "parado",

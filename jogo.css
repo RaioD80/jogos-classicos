@@ -76,7 +76,8 @@ html { scroll-padding-top: calc(var(--barra) + 14px); }
 .tv figcaption { padding-top: 9px; color: var(--creme-claro); font-size: .95rem; font-weight: 600; line-height: 1.2; text-align: center; }
 /* De 2005 em diante a TV é fina, com a imagem larga. */
 .tv.larga { width: min(34%, 272px); background: #23262f; box-shadow: inset 0 0 0 4px #3d4250, 4px 5px 0 var(--tinta); }
-.tv.larga canvas { border-radius: 3px; }
+.tv.larga canvas, .tv.alta canvas { border-radius: 3px; }
+.tv.alta { width: min(21%, 168px); background: #23262f; box-shadow: inset 0 0 0 4px #3d4250, 4px 5px 0 var(--tinta); }
 .sem3d .tv { inset: 0 auto 0 0; width: min(var(--livre) - 64px, 560px); height: max-content; margin: auto 0 auto max(32px, (var(--livre) - 560px) / 2); padding: 26px; }
 .sem3d .tv figcaption { padding-top: 22px; }
 .sem3d ~ .roteiro .so3d { display: none; } /* textos que só valem com o modelo na tela */
@@ -89,7 +90,7 @@ html { scroll-padding-top: calc(var(--barra) + 14px); }
 .painel { overflow: hidden; border: 3px solid var(--tinta); border-radius: 16px; background: var(--creme-claro); box-shadow: 6px 7px 0 var(--tinta); pointer-events: auto; }
 .painel-texto { padding: 18px 24px 26px; }
 .painel p { margin: 14px 0 0; }
-.painel-texto > :first-child { margin-top: 0; }
+.painel-texto > :first-child, #dentro > :first-child { margin-top: 0; }
 .painel h1 { margin: 0; font: 400 clamp(2.2rem, 3.3vw, 3.1rem)/1.02 var(--titulo); text-wrap: balance; }
 .painel h1 span { display: block; }
 .painel .descricao { font-size: 1.2rem; font-weight: 600; line-height: 1.35; }
@@ -108,6 +109,7 @@ html { scroll-padding-top: calc(var(--barra) + 14px); }
 .faixa h2 {
   position: relative;
   z-index: 1;
+  max-width: calc(100% - 124px); /* não passa por cima da figura */
   margin: 0;
   color: var(--creme-claro);
   font: 400 clamp(1.8rem, 2.4vw, 2.15rem)/1 var(--titulo);
@@ -115,6 +117,16 @@ html { scroll-padding-top: calc(var(--barra) + 14px); }
   text-shadow: 3px 0 var(--tinta), -3px 0 var(--tinta), 0 3px var(--tinta), 0 -3px var(--tinta), 2px 2px var(--tinta), -2px 2px var(--tinta), 2px -2px var(--tinta), -2px -2px var(--tinta), 3px 5px var(--tinta), -3px 5px var(--tinta), 0 6px var(--tinta);
 }
 .figura { position: absolute; right: 14px; bottom: 12px; max-height: calc(100% - 16px); filter: drop-shadow(0 4px 0 #14113d66); }
+
+/* Modelos do console: cada botão põe outro em cima da mesa. As miniaturas estão todas na mesma escala. */
+.modelos { padding: 14px 24px 20px; border-bottom: 3px solid var(--tinta); background: #ffeab0; }
+.modelos h3 { margin: 0 0 11px; font-size: 1.05rem; font-weight: 800; line-height: 1.2; }
+.modelos-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 12px 10px; }
+.modelos button { display: flex; flex-direction: column; align-items: center; min-height: 116px; padding: 9px 5px 8px; border: 2.5px solid var(--tinta); border-radius: 10px; background: var(--creme-claro); color: var(--tinta); font: 700 .95rem/1.12 var(--texto); text-wrap: balance; box-shadow: 0 3px 0 var(--tinta); cursor: pointer; }
+.modelos button:hover { background: #fff; }
+.modelos button[aria-pressed="true"] { background: var(--amarelo); }
+.modelos img { margin: auto auto 7px; image-rendering: pixelated; }
+.modelos small { margin-top: 2px; font-size: .92rem; font-weight: 600; }
 
 /* Ficha técnica, com um desenho para cada linha */
 .tecnica { display: grid; grid-template-columns: max-content 1fr; margin: 14px 0 0; }
@@ -174,6 +186,7 @@ html { scroll-padding-top: calc(var(--barra) + 14px); }
   .roteiro section + section { padding-top: 0; }
   .painel { box-shadow: 4px 5px 0 var(--tinta); }
   .painel-texto { padding: 16px 16px 22px; }
+  .modelos { padding: 12px 16px 18px; }
   .painel h1 { font-size: clamp(2.1rem, 9vw, 3rem); }
   .faixa { --px: 1.5px; height: 98px; padding: 0 14px 12px; }
   .faixa-jogo { height: 138px; }
@@ -186,6 +199,7 @@ html { scroll-padding-top: calc(var(--barra) + 14px); }
   .letreiro small { margin-top: 3px; font-size: .9rem; }
   .tv { left: 10px; bottom: 10px; width: 118px; padding: 8px 8px 5px; border-width: 2.5px; border-radius: 12px; }
   .tv.larga { width: 141px; }
+  .tv.alta { width: 92px; }
   .tv figcaption { padding-top: 6px; font-size: .78rem; }
   .sem3d .tv { width: min(calc(var(--alto) * 1.05), 100% - 48px); margin: auto; inset: 0; padding: 16px; }
   .perto-voltar { right: 10px; bottom: 10px; min-height: 44px; padding: 6px 12px; border-width: 2.5px; font-size: .95rem; }

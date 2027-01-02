@@ -15,6 +15,25 @@ export const etiquetaTecnica = (w, h, linhas, { fundo = "#eceae4", tinta = "#232
   g.globalAlpha = .9; if (barras) for (let x = w * .06, i = 0; x < w * .6; i++) { const l = 2 + (i * 7 % 5); if (i % 2) g.fillRect(x, h * .84, l, h * .11); x += l + 1; }
 });
 
+/** Pose do console que fica em pé fechado e deita para abrir. alto: comprimento. lado: grossura. chao: altura do suporte. */
+export const deitarParaAbrir = (alto, lado, chao = 0, pulo = 1.8) => (v) => { const t = v * Math.PI / 2, s = Math.sin(t), noAr = Math.sin(v * Math.PI) * pulo; return { rz: -t, x: -lado / 2 * s, y: (alto / 2 + chao) * s + noAr, noAr }; };
+
+const suave = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
+
+/**
+ * Portátil: fechado, fica inclinado em um suporte de acrílico. Para abrir, o suporte sai de baixo e ele deita na mesa.
+ * larg, prof e alto: tamanho dele deitado. Devolve pose e pisoEmPe, que entram nas medidas do console.
+ */
+export function apoiado({ camada, perfil, laje, translucido }, larg, prof, alto, { angulo = 1.02, w = Math.min(larg * .56, 5.4), para = [0, -1], frente = prof / 2, aba = .4 } = {}) {
+  const c = Math.cos(angulo), s = Math.sin(angulo), pe = .42, e = .13, m = translucido("#dcebf2", .34, .08), z0 = frente * c; // pe: altura da ponta de baixo. frente: distância da origem até a beirada da frente
+  const em = (sobe, sai) => [z0 - c * sobe + s * sai, pe + s * sobe + c * sai]; // ponto a partir da ponta de baixo: subindo pelas costas e saindo para a frente
+  const apoio = camada(0, 0, { solta: true, mover: (v, total) => { const a = suave(.02, .42, total); return [para[0] * (larg * .5 + 3) * a, 0, para[1] * (prof * .5 + 4) * a]; } });
+  perfil(apoio, [em(-e, -e), em(-e, alto + .16), em(aba, alto + .16), em(aba, alto + .04), em(0, alto + .04), em(0, 0), em(prof * .74, 0), em(prof * .74, -e)], w, m, 0, 0, 0, null, .03);
+  const fim = z0 - prof * c - .7; perfil(apoio, [[z0 + s * (alto + .1), 0], [z0 + s * (alto + .1), e], em(prof * .3, -e), em(prof * .3 + .2, -e), [fim + .3, e], [fim, e], [fim, 0]], w * .9, m, 0, 0, 0, null, .03);
+  const pose = (v) => { const u = 1 - v, volta = 1 - suave(.3, 1, u), noAr = 2.6 * suave(0, .42, u) * (1 - suave(.52, 1, u)), t = angulo * volta; return { rx: t, y: frente * Math.sin(t) + pe * volta + noAr, noAr }; };
+  return { pose, pisoEmPe: [w, prof * c + 1] };
+}
+
 /** Junta as partes modernas em volta do kit de peças. */
 export function modernas(k) {
   const { por, repetir, caixa, tubo, laje, cabo, plastico, liso, metal, ouro, borracha, estampa, gCaixa, gTubo } = k;
@@ -23,6 +42,13 @@ export function modernas(k) {
   const frontal = (pai, forma, esp, m, x, y, z, peca, quina, voltas) => deitar(laje(pai, forma, esp, m, x, y, z, peca, quina, voltas));
   const botao = (pai, r, esp, m, x, y, z, peca, quina = .03) => deitar(tubo(pai, r, esp, m, x, y, z, peca, r, quina));
   const plano = (pai, w, d, map, x, y, z, peca, extra) => { const m = por(pai, new PlaneGeometry(w, d), new MeshStandardMaterial({ map, roughness: .5, polygonOffset: true, polygonOffsetFactor: -2, ...extra }), x, y, z, peca); m.rotation.x = -Math.PI / 2; m.castShadow = false; return m; };
+  // Tela do próprio console com a imagem do jogo. Se a proporção for outra, corta as sobras em vez de esticar.
+  // parte: pedaço da imagem que aparece, [x, y, largura, altura] de 0 a 1 a partir do canto de cima. Serve para o portátil de duas telas.
+  const visor = (pai, w, d, material, x, y, z, peca, [px, py, pw, ph] = [0, 0, 1, 1]) => {
+    const g = new PlaneGeometry(w, d), { width, height } = material.emissiveMap.image, sobra = (w / d) / (width * pw / (height * ph)), uv = g.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, px + pw * (.5 + (uv.getX(i) - .5) * Math.min(1, sobra)), 1 - py - ph + ph * (.5 + (uv.getY(i) - .5) / Math.max(1, sobra)));
+    const m = por(pai, g, material, x, y, z, peca); m.rotation.x = -Math.PI / 2; m.castShadow = false; return m;
+  };
   const gravado = (nome, codigo, cor = "#ffffff") => textura(256, 256, (g, w) => {
     g.fillStyle = cor; g.textAlign = "center"; g.textBaseline = "middle"; let t = 58; do { g.font = `700 ${t}px ${FONTE}`; t -= 2; } while (g.measureText(nome).width > w * .82);
     g.fillText(nome, w / 2, codigo ? w * .42 : w / 2); if (codigo) { g.globalAlpha = .65; g.font = `500 ${Math.min(26, t * .6)}px ${FONTE}`; g.fillText(codigo, w / 2, w * .62); } g.globalAlpha = .5; g.beginPath(); g.arc(26, w - 26, 8, 0, 7); g.fill();
@@ -70,13 +96,13 @@ export function modernas(k) {
     repetir(pai, gCaixa(emX ? grosso : w, h - base, emX ? d : grosso, .008), m, Array.from({ length: n }, (_, i) => { const o = -l / 2 + i * l / (n - 1); return [x + (emX ? o : 0), y + base, z + (emX ? 0 : o)]; }), peca);
   };
   // Chapa curva com a borda arredondada. forma: contorno visto de cima. altura(x, z): quanto cada ponto sobe.
-  const casca = (pai, forma, altura, esp, m, x, y, z, peca = null, { n = 120, inverte = false } = {}) => {
-    const borda = forma.getSpacedPoints(n).map((p) => [p.x, -p.y]), r = esp / 2, meias = Array.from({ length: 20 }, (_, i) => i / 20.6), voltas = 6;
+  const casca = (pai, forma, altura, esp, m, x, y, z, peca = null, { n = 120, inverte = false, centro = [0, 0] } = {}) => {
+    const [cx, cz] = centro, borda = forma.getSpacedPoints(n).map((p) => [p.x - cx, -p.y - cz]), r = esp / 2, meias = Array.from({ length: 20 }, (_, i) => i / 20.6), voltas = 6;
     const aneis = [...meias.map((s) => [s, -1]), ...Array.from({ length: voltas + 1 }, (_, i) => [null, -Math.PI / 2 + i * Math.PI / voltas]), ...[...meias].reverse().map((s) => [s, 1])];
     const geo = new PlaneGeometry(1, 1, n, aneis.length - 1), p = geo.attributes.position, q = geo.attributes.normal;
-    aneis.forEach(([s, a], k) => { for (let i = 0; i <= n; i++) { const [bx, bz] = borda[inverte ? n - i : i], l = Math.hypot(bx, bz), e = s === null ? 1 - r * (1 - Math.cos(a)) / l : s * (1 - r / l), px = bx * e, pz = bz * e; p.setXYZ(k * (n + 1) + i, px, altura(px, pz) + (s === null ? r * Math.sin(a) : r * a), pz); } });
+    aneis.forEach(([s, a], k) => { for (let i = 0; i <= n; i++) { const [bx, bz] = borda[inverte ? n - i : i], l = Math.hypot(bx, bz), e = s === null ? 1 - r * (1 - Math.cos(a)) / l : s * (1 - r / l), px = cx + bx * e, pz = cz + bz * e; p.setXYZ(k * (n + 1) + i, px, altura(px, pz) + (s === null ? r * Math.sin(a) : r * a), pz); } });
     geo.computeVertexNormals();
-    if (q.getY((aneis.length - 4) * (n + 1) + 2) < 0) return casca(pai, forma, altura, esp, m, x, y, z, peca, { n, inverte: true });
+    if (q.getY((aneis.length - 4) * (n + 1) + 2) < 0) return casca(pai, forma, altura, esp, m, x, y, z, peca, { n, inverte: true, centro });
     for (let k = 0; k < aneis.length; k++) { const a = k * (n + 1), b = a + n, v = [q.getX(a) + q.getX(b), q.getY(a) + q.getY(b), q.getZ(a) + q.getZ(b)], l = Math.hypot(...v) || 1; [a, b].forEach((i) => q.setXYZ(i, ...v.map((c) => c / l))); }
     return por(pai, geo, m, x, y, z, peca);
   };
@@ -121,6 +147,15 @@ export function modernas(k) {
     caixa(pai, w, h, d, plastico(cor, .5, .08), x, y, z, peca, .08); plano(pai, Math.min(w * .7, 3), Math.min(d * .5, 1.8), etiquetaTecnica(480, 300, linhas, { faixa: "#d9a21c" }), x, y + h + .004, z, peca);
     if (lados) [-1, 1].forEach((l) => repetir(pai, gCaixa(.02, h * .6, .09, .005), liso("#08080a", .9), Array.from({ length: Math.floor(d / .24) - 2 }, (_, i) => [x + l * (w / 2), y + h * .2, z - d / 2 + .4 + i * .24]), peca));
   };
+  // Fonte que fica fora do console, na mesa. cabo: pontos do fio dela até a tomada do console. parede: pontos do fio que vai para a parede.
+  const fonteDeFora = (pai, x, z, giro, { w = 2, h = 1.2, d = 4.3, cor = "#1b1c20", etiqueta = "#e9e6de", peca = "fonte", linhas = ["FONTE", "100-240V  50/60Hz", "8,5V  5,6A"], cabo: fio = null, parede = null, raio = .1, acesa = "#5ae06a" } = {}) => {
+    const g = new Group(), m = plastico(cor, .5, .12); g.position.set(x, 0, z); g.rotation.y = giro; pai.add(g);
+    caixa(g, w, h, d, m, 0, 0, 0, peca, .2); laje(g, comFuros(redondo(w - .06, d - .06, .2), redondo(w - .16, d - .16, .16)), .03, plastico("#0c0c0e", .6), 0, h * .5, 0, peca, .005);
+    plano(g, w * .74, d * .5, etiquetaTecnica(300, 330, linhas, { fundo: etiqueta }), 0, h + .004, .15, peca); if (acesa) caixa(g, .16, .04, .1, k.luz(acesa, 1.4), 0, h - .015, -d * .38, peca, .01);
+    [-1, 1].forEach((l) => deitar(tubo(g, .2, .5, borracha("#141417"), 0, h * .5, l * d / 2 - (l < 0 ? .5 : 0), peca, .16, .04)));
+    [fio, parede].forEach((caminho) => { if (caminho) cabo(pai, caminho, raio, borracha("#17171a"), peca).userData.fio = true; });
+    return g;
+  };
 
   // ---------- Tomadas ---------- A abertura olha para trás; com lado = 1, olha para a frente.
   const vao = () => liso("#060607", .95);
@@ -133,5 +168,5 @@ export function modernas(k) {
   // Grade de respiro: furos redondos em linhas alternadas. de: "cima", "tras", "frente" ou "lado".
   const respiro = (pai, nx, ny, passo, x, y, z, { de = "tras", r = passo * .36, peca = null } = {}) => { const geo = new CylinderGeometry(r, r, .02, 6); repetir(pai, geo, vao(), Array.from({ length: nx * ny }, (_, i) => { const l = Math.floor(i / nx), a = (i % nx - (nx - 1) / 2 + (l % 2) * .5 - .25) * passo, b = (l - (ny - 1) / 2) * passo * .87; return de === "cima" ? [x + a, y, z + b] : de === "lado" ? [x, y + b, z + a, 0, 0, Math.PI / 2] : [x + a, y + b, z, 0, Math.PI / 2]; }), peca).castShadow = false; };
 
-  return { ...k, casca, frontal, botao, nucleo, memoria, miudezas, regulagem, aletas, tuboDeCalor, cobre, ventoinha, hd, leitorFechado, fonte, hdmi, usb, rede, forca, avMultipla, respiro, plano, gravado, deitar, borracha, ouro, estampa };
+  return { ...k, casca, frontal, botao, nucleo, memoria, miudezas, regulagem, aletas, tuboDeCalor, cobre, ventoinha, hd, leitorFechado, fonte, fonteDeFora, hdmi, usb, rede, forca, avMultipla, respiro, plano, visor, gravado, deitar, borracha, ouro, estampa };
 }

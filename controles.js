@@ -1,8 +1,8 @@
 // Controles que ficam na mesa, ao lado do console. Cada função monta o controle no centro do grupo, com o fio saindo por trás.
 import { Shape, redondo, circulo, comFuros, curvas } from "./pecas.js";
 
-const cruz = (k, g, m, x, y, z, t, alto = .22) => { [[t, t * .34], [t * .34, t]].forEach(([w, d]) => k.caixa(g, w, alto, d, m, x, y, z, null, .06)); k.tubo(g, t * .13, .015, k.plastico("#17171a", .6), x, y + alto - .004, z); };
-const poco = (k, g, r, x, y, z, m, borda = .06) => k.laje(g, comFuros(circulo(r, x, z), circulo(r - borda, x, z)), .012, m, 0, y, 0, null, 0);
+export const cruz = (k, g, m, x, y, z, t, alto = .22) => { [[t, t * .34], [t * .34, t]].forEach(([w, d]) => k.caixa(g, w, alto, d, m, x, y, z, null, .06)); k.tubo(g, t * .13, .015, k.plastico("#17171a", .6), x, y + alto - .004, z); };
+export const poco = (k, g, r, x, y, z, m, borda = .06) => k.laje(g, comFuros(circulo(r, x, z), circulo(r - borda, x, z)), .012, m, 0, y, 0, null, 0);
 
 export function atari(k, g) {
   const preto = k.plastico("#26252a", .46), borracha = k.borracha("#19191c");
@@ -34,16 +34,18 @@ export function mega(k, g) {
   k.tubo(g, .22, .6, fosco, 0, .5, -1.25).rotation.x = -Math.PI / 2; k.encostar(g, 8, 4, 0, .1);
 }
 
-export function snes(k, g) {
+// coloridos: os quatro botões do Super Famicom, no lugar dos roxos.
+export function snes(k, g, { coloridos = false } = {}) {
   const { plastico } = k, corpo = plastico("#a9a8b0", .48), escuro = plastico("#3c3a44", .5), t = .62, r = 1.72, s = new Shape();
   s.absarc(-2.62, 0, r, t, 2 * Math.PI - t); s.absarc(2.62, 0, r, Math.PI + t, 3 * Math.PI - t);
   k.laje(g, s, .92, corpo, 0, .06, 0, null, .3, 7);
   [-1, 1].forEach((l) => k.caixa(g, 2, .5, .5, plastico("#8d8b95", .5), l * 2.5, .3, -1.42, null, .16));
   poco(k, g, 1.14, -2.62, .978, 0, plastico("#8d8b95", .5)); cruz(k, g, escuro, -2.62, .96, 0, 1.44);
   k.laje(g, circulo(1.32, 2.62), .02, plastico("#8d8b95", .5), 0, .972, 0, null, .005); // fundo dos quatro botões
-  [[0, -.7, "#8f84c9", "X"], [-.72, 0, "#8f84c9", "Y"], [.72, 0, "#55409c", "A"], [0, .7, "#55409c", "B"]].forEach(([x, z, cor, letra]) => { k.tubo(g, .36, .24, plastico(cor, .3, .03), 2.62 + x, .97, z, null, .36, .1); k.letreiro(g, letra, .22, "#4a4752", 2.62 + x * 1.58, .99, z * 1.58 + (x ? .36 : 0)); });
+  const [x, y, a, b] = coloridos ? ["#2f5fc4", "#2f9a4a", "#d3392b", "#e8b21c"] : ["#8f84c9", "#8f84c9", "#55409c", "#55409c"];
+  [[0, -.7, x, "X"], [-.72, 0, y, "Y"], [.72, 0, a, "A"], [0, .7, b, "B"]].forEach(([x, z, cor, letra]) => { k.tubo(g, .36, .24, plastico(cor, .3, .03), 2.62 + x, .97, z, null, .36, .1); k.letreiro(g, letra, .22, "#4a4752", 2.62 + x * 1.58, .99, z * 1.58 + (x ? .36 : 0)); });
   [-.42, .42].forEach((x) => { const b = k.caixa(g, .78, .13, .26, escuro, x, .97, .28, null, .06); b.rotation.y = .52; });
-  k.letreiro(g, "SELECT  START", .17, "#55525e", 0, .982, .74, { espaco: 2 }); k.letreiro(g, "SUPER NINTENDO", .24, "#55525e", 0, .982, -.62, { peso: 800, espaco: 1 });
+  k.letreiro(g, "SELECT  START", .17, "#55525e", 0, .982, .74, { espaco: 2 }); k.letreiro(g, coloridos ? "SUPER FAMICOM" : "SUPER NINTENDO", .24, "#55525e", 0, .982, -.62, { peso: 800, espaco: 1 });
   k.tubo(g, .2, .6, plastico("#8d8b95", .5), 0, .5, -1.5).rotation.x = -Math.PI / 2; k.encostar(g, 8, 3.2, 0, 0);
 }
 
@@ -76,6 +78,8 @@ export function n64(k, g, { cor = "#9a989f", escuro = "#6c6a72", peca = null } =
   const corpo = k.plastico(cor, .45), medio = k.plastico(escuro, .45), vao = k.liso("#070708", .95), manche = k.plastico("#8b8991", .4);
   const s = curvas([-3.2, 1.4], [-1.5, 2.1, 1.5, 2.1, 3.2, 1.4], [4.6, .9, 4.6, -.6, 4.2, -1.7], [4, -3.4, 2.7, -3.4, 2.5, -1.8], [2.3, -.9, 1.2, -.8, 1, -1.5], [.9, -4, -.9, -4, -1, -1.5], [-1.2, -.8, -2.3, -.9, -2.5, -1.8], [-2.7, -3.4, -4, -3.4, -4.2, -1.7], [-4.6, -.6, -4.6, .9, -3.2, 1.4]);
   k.laje(g, s, 1.05, corpo, 0, 0, 0, null, .34, 7);
+  // No plástico transparente aparece a placa por dentro
+  if (k.transparente) { const verde = k.plastico("#1f6a3c", .45); k.laje(g, redondo(6.6, 1.7, .5, 0, .1), .08, verde, 0, .5, 0); k.laje(g, redondo(.9, 2, .3, 0, 1.6), .08, verde, 0, .5, 0); k.caixa(g, 1.3, .3, 1.3, k.plastico("#d9d7d2", .45), 0, .55, .55, null, .08); k.caixa(g, .8, .14, .5, k.plastico("#1c1d20", .5), 1.5, .57, .9, null, .02); }
   [[1.36, .46], [.46, 1.36]].forEach(([w, d]) => k.caixa(g, w, .26, d, medio, -2.9, .96, .1, null, .09));
   k.laje(g, comFuros(redondo(1.9, 1.9, .55), redondo(1.3, 1.3, .62)), .1, medio, 0, 1.02, .55, null, .03); k.tubo(g, .64, .03, vao, 0, 1.03, .55);
   k.tubo(g, .15, .5, manche, 0, 1.03, .55, peca, .3); k.tubo(g, .5, .16, manche, 0, 1.5, .55, peca, .44, .07); k.tubo(g, .3, .02, k.plastico("#75737b", .5), 0, 1.655, .55, peca);

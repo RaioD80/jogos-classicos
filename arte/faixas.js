@@ -1,11 +1,16 @@
 // Cenário e figuras dos cartões de texto da página do jogo.
 // faixa(jogo): o mundo do jogo visto de lado, com a paisagem livre à esquerda e os objetos clássicos à direita.
 // figura(nome): um objeto sozinho, com fundo transparente: o console, a placa dele ou as ferramentas.
+// miniaturas(nome): o console e as versões dele, todos na mesma escala, para os botões de modelo.
 import { T, maquete, pixelar, reduzir, tela } from "./base.js";
 import { redondo, comFuros, circulo, Shape } from "../pecas.js";
 import { CARTOES } from "./cartoes.js";
-import { A, CHAO, DIA, L, PX, console3d, espalhar, espelhar, piso } from "./partes.js";
+import { A, CHAO, DIA, L, PX, console3d, espalhar, espelhar, piso, telaParada } from "./partes.js";
 import { MODERNAS } from "./faixas-modernas.js";
+import { NOVAS } from "./faixas-novas.js";
+import { FAIXAS_PORTATEIS } from "./faixas-portateis.js";
+import { FAIXAS_ANTIGAS } from "./faixas-antigas.js";
+import { FAIXAS_RARAS } from "./faixas-raras.js";
 import * as O from "./objetos.js";
 import * as F from "./fundos.js";
 
@@ -131,7 +136,7 @@ const FAIXAS = {
     },
   },
 };
-Object.assign(FAIXAS, MODERNAS); // GameCube, Xbox e os consoles seguintes
+Object.assign(FAIXAS, MODERNAS, NOVAS, FAIXAS_PORTATEIS, FAIXAS_ANTIGAS, FAIXAS_RARAS); // GameCube, Xbox e os consoles seguintes; depois, os que entraram mais tarde
 export const JOGOS = Object.keys(FAIXAS);
 
 export async function faixa(nome) {
@@ -144,8 +149,12 @@ export async function faixa(nome) {
 
 // ---------- Figuras ----------
 
-const CONSOLES = ["atari", "nes", "mega", "snes", "ps1", "n64", "ps2", "xbox", "gc", "x360", "wii", "ps3", "wiiu", "ps4", "xone", "switch", "xsx", "ps5", "switch2"];
-export const FIGURAS = [...CONSOLES, ...CONSOLES.map((c) => c + "-placa"), "ferramentas"];
+// Todos os consoles do capas.js, com as versões de cada um.
+const MODELOS = [...CONSOLES.values()].flatMap(({ arquivo, versoes = [] }) => [arquivo, ...versoes.map(([outro]) => outro)]);
+export const FIGURAS = [...MODELOS, ...MODELOS.map((c) => c + "-placa"), "ferramentas"];
+export const COM_VERSOES = [...CONSOLES.values()].filter(({ versoes }) => versoes).map(({ arquivo }) => arquivo);
+
+const LUZ = { ...DIA, reflexo: { parede: "#dfe6f2", mesa: "#b8a58a", teto: "#ffffff", lado: "#fff4e0", outro: "#dfeaff", forca: .55 } };
 
 /** Chave de fenda e chave de boca cruzadas. */
 function ferramentas(k, g) {
@@ -158,19 +167,38 @@ function ferramentas(k, g) {
 }
 
 export async function figura(nome) {
-  const [quem, placa] = nome.split("-"), { cena, objeto, k } = maquete({ ...DIA, reflexo: { parede: "#dfe6f2", mesa: "#b8a58a", teto: "#ffffff", lado: "#fff4e0", outro: "#dfeaff", forca: .55 } }), g = objeto(0, 0, 0, { giro: nome === "ferramentas" ? 0 : -.42, traco: 2 });
+  const [quem, placa] = nome.split("-"), { cena, objeto, k } = maquete(LUZ), g = objeto(0, 0, 0, { giro: nome === "ferramentas" ? 0 : -.42, traco: 2 });
   if (nome === "ferramentas") ferramentas(k, g);
   else if (!placa) await console3d(g, quem);
   else {
-    const { default: { montar } } = await import(`../oficinas/${quem}.js`), { criarKit } = await import("../pecas.js"), kit = criarKit(g); montar(kit);
+    const { default: { montar, cena: jogo } } = await import(`../oficinas/${quem}.js`), { criarKit } = await import("../pecas.js"), kit = criarKit(g); montar(kit, undefined, telaParada(jogo));
     kit.camadas.forEach((c) => { if (!/^Placa(-mãe| do processador)/.test(c.nome)) c.g.removeFromParent(); });
   }
-  // Fotografa com folga e recorta o que sobra.
+  const vista = enquadrar(cena, g);
+  return recortar(cena, vista, Math.min(112 / vista.largo, 92 / vista.alto));
+}
+
+export async function miniaturas(nome) {
+  const { arquivo, versoes } = [...CONSOLES.values()].find((c) => c.arquivo === nome), feitas = [];
+  for (const m of [arquivo, ...versoes.map(([outro]) => outro)]) {
+    const { cena, objeto } = maquete(LUZ), g = objeto(0, 0, 0, { giro: -.42, traco: 1.4 }); await console3d(g, m, undefined, true);
+    feitas.push({ m, cena, vista: enquadrar(cena, g) });
+  }
+  const px = Math.min(78 / Math.max(...feitas.map(({ vista }) => vista.largo)), 58 / Math.max(...feitas.map(({ vista }) => vista.alto)));
+  return Object.fromEntries(feitas.map(({ m, cena, vista }) => [m + "-mini", recortar(cena, vista, px)]));
+}
+
+// Câmera de cima e de frente, com o tamanho do objeto visto por ela.
+function enquadrar(cena, g) {
   cena.updateMatrixWorld(true);
-  const el = .47, W = 220, H = 200, camera = new T.OrthographicCamera(-1, 1, 1, -1, .1, 200); camera.position.set(0, Math.sin(el) * 80, Math.cos(el) * 80); camera.lookAt(0, 0, 0); camera.updateMatrixWorld(true);
+  const el = .47, camera = new T.OrthographicCamera(-1, 1, 1, -1, .1, 200); camera.position.set(0, Math.sin(el) * 80, Math.cos(el) * 80); camera.lookAt(0, 0, 0); camera.updateMatrixWorld(true);
   const q = new T.Box3(), v = new T.Vector3();
   g.traverse((m) => { if (!m.isMesh || !m.visible) return; m.geometry.computeBoundingBox(); const { min, max } = m.geometry.boundingBox; for (const x of [min.x, max.x]) for (const y of [min.y, max.y]) for (const z of [min.z, max.z]) q.expandByPoint(v.set(x, y, z).applyMatrix4(m.matrixWorld).applyMatrix4(camera.matrixWorldInverse)); });
-  const px = Math.min(112 / (q.max.x - q.min.x), 92 / (q.max.y - q.min.y)), cx = (q.min.x + q.max.x) / 2, cy = (q.min.y + q.max.y) / 2;
+  return { camera, largo: q.max.x - q.min.x, alto: q.max.y - q.min.y, cx: (q.min.x + q.max.x) / 2, cy: (q.min.y + q.max.y) / 2 };
+}
+// Fotografa com folga e recorta o que sobra. px: pontos por unidade.
+function recortar(cena, { camera, cx, cy }, px) {
+  const W = 220, H = 200;
   Object.assign(camera, { left: cx - W / 2 / px, right: cx + W / 2 / px, top: cy + H / 2 / px, bottom: cy - H / 2 / px }); camera.updateProjectionMatrix();
   const inteira = reduzir([pixelar(cena, camera, W, H)], 56)[0], { data } = inteira.getContext("2d").getImageData(0, 0, W, H);
   let x0 = W, y0 = H, x1 = 0, y1 = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (data[(y * W + x) * 4 + 3]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
