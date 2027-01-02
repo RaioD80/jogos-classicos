@@ -302,11 +302,11 @@ export function criarKit(modelo) {
     m.castShadow = false;
   };
   // Disco com o rótulo impresso e o miolo transparente.
-  const disco = (pai, r, map, x, y, z) => {
+  const disco = (pai, r, map, x, y, z, peca = null) => {
     map.wrapS = map.wrapT = RepeatWrapping; map.repeat.set(1 / (2 * r), 1 / (2 * r)); map.offset.set(.5, .5);
-    laje(pai, comFuros(circulo(r), circulo(r * .125)), .05, liso("#cfd6e2", .12), x, y, z, null, .01);
-    laje(pai, comFuros(circulo(r * .975), circulo(r * .33)), .012, estampa(map, .22), x, y + .05, z, null, 0);
-    laje(pai, comFuros(circulo(r * .31), circulo(r * .29)), .012, metal("#dfe4ec", .12), x, y + .05, z, null, 0);
+    laje(pai, comFuros(circulo(r), circulo(r * .125)), .05, liso("#cfd6e2", .12), x, y, z, peca, .01);
+    laje(pai, comFuros(circulo(r * .975), circulo(r * .33)), .012, estampa(map, .22), x, y + .05, z, peca, 0);
+    laje(pai, comFuros(circulo(r * .31), circulo(r * .29)), .012, metal("#dfe4ec", .12), x, y + .05, z, peca, 0);
   };
   // Leitor óptico: carrinho com a lente, que anda em dois trilhos.
   const leitorOtico = (pai, x, y, z, comp, pecaTrilho, pecaLente) => {

@@ -76,7 +76,8 @@ insert into public.consoles (nome, ano, cor) values
   ('PC Engine', 1987, '#6a3f1c'),
   ('Neo Geo', 1990, '#7a1f3d'),
   ('Neo Geo Pocket Color', 1999, '#3b4a94'),
-  ('CD-i', 1991, '#2c7a5a');
+  ('CD-i', 1991, '#2c7a5a'),
+  ('3DO', 1993, '#1b4f78');
 
 insert into public.jogos (nome, ano, descricao, console_id)
 select v.nome, v.ano, v.descricao, c.id
@@ -126,6 +127,7 @@ from (values
   ('Bonk''s Adventure', 1989, 'Um menino das cavernas de cabeça enorme derruba dinossauros a cabeçadas para salvar a princesa Za do rei Drool.', 'PC Engine'),
   ('The King of Fighters ''98', 1998, 'Lutas de três contra três: quem perde sai, e o próximo do time entra para continuar a briga.', 'Neo Geo'),
   ('Metal Slug: 1st Mission', 1999, 'Um recruta pula de paraquedas na selva, atravessa tiroteios, liberta prisioneiros e dirige um tanque que também sabe pular.', 'Neo Geo Pocket Color'),
-  ('Hotel Mario', 1994, 'A princesa sumiu, e os hotéis estão cheios de monstros. A missão é correr pelos andares, pegar elevadores e bater todas as portas antes que alguém as abra de novo.', 'CD-i')
+  ('Hotel Mario', 1994, 'A princesa sumiu, e os hotéis estão cheios de monstros. A missão é correr pelos andares, pegar elevadores e bater todas as portas antes que alguém as abra de novo.', 'CD-i'),
+  ('The Need for Speed', 1994, 'Carros de verdade, estrada aberta, trânsito no sentido contrário e a polícia atrás. Três multas, e a corrida acaba na cadeia.', '3DO')
 ) as v (nome, ano, descricao, console)
 join public.consoles c on c.nome = v.console;

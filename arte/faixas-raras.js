@@ -5,6 +5,8 @@ import * as C from "./objetos-cavernas.js";
 import * as K from "./objetos-luta.js";
 import * as M from "./objetos-missao.js";
 import * as H from "./objetos-hotel.js";
+import * as E from "./objetos-estrada.js";
+import { esporte } from "../carros.js";
 import { tatuTanque } from "../bichos.js";
 import * as O from "./objetos.js";
 import { A, CHAO, L, piso } from "./partes.js";
@@ -61,5 +63,9 @@ export const FAIXAS_RARAS = {
   "hotel-mario": {
     fundo(g) { duasVezes(g, () => H.corredor(g, 280, CHAO + 2, .5, { n: 4 })); g.fillStyle = "#c4223c"; g.fillRect(0, CHAO - 3, L, 30); },
     montar(k, objeto) { piso(k, objeto, H.PISOS.tapete()); H.mala(k, objeto(-24, 0, -1, { giro: .34, esc: .48 })); H.lagarto(k, objeto(14.2, 0, -1, { giro: .2, esc: .46 })); H.porteiro(k, objeto(19.6, 0, -1, { giro: -.1, esc: .42 })); H.mala(k, objeto(24.8, 0, -1, { giro: -.3, esc: .44 })); },
+  },
+  "the-need-for-speed": {
+    fundo(g) { duasVezes(g, () => E.costa(g, 280, CHAO + 2, .44, { sol: .3, n: 3 })); g.fillStyle = "#4a4c5c"; g.fillRect(0, CHAO - 3, L, 30); },
+    montar(k, objeto) { piso(k, objeto, E.PISOS.estrada()); E.curva(k, objeto(-24, 0, -1.4, { giro: .2, esc: .62 }), 6.4, -1); esporte(k, objeto(14.6, 0, -.6, { giro: Math.PI + .42, esc: .8 }), { farois: 1.2 }); E.policia(k, objeto(23, 0, -1, { giro: Math.PI + .36, esc: .72 })); },
   },
 };

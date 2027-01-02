@@ -6,6 +6,8 @@ import * as C from "./objetos-cavernas.js";
 import * as K from "./objetos-luta.js";
 import * as M from "./objetos-missao.js";
 import * as H from "./objetos-hotel.js";
+import * as E from "./objetos-estrada.js";
+import { esporte } from "../carros.js";
 import { tatuTanque } from "../bichos.js";
 import { DIA, colar, lombada, retrato, titulo } from "./partes.js";
 
@@ -152,6 +154,23 @@ export const RAROS = {
         c.save(); c.scale(3.6, 3.6); H.corredor(c, w / 3.6, 300, 1.9, { n: 2 }); c.restore(); degrade(c, w, h, [[0, "#c4223c"], [1, "#5a0c24"]], 1076, h);
         const b = retrato(w, h, 18, (k, g, objeto) => { H.portaDoJacare(k, objeto(3.7, -8.2, -2, { giro: -.12, esc: .98 })); H.porteiro(k, objeto(-3.6, -9, 3, { giro: .22, esc: .94 })); H.mala(k, objeto(5.2, -9.6, 5, { giro: -.3, esc: .6 })); }, { olho: [0, .6, 30], alvo: [0, -1.8, 0] }); colar(c, b, w * .5 - 520, 330, 1040, undefined, { cor: "#1b0c38", traco: 9 });
         titulo(c, [["HOTEL", 1], ["MARIO", 1]], { x: 50, y: 142, larg: w - 100, fonte: "400 {}px 'Luckiest Guy'", tintas: ["#fffbe0", "#ffe04a", "#ffb02e", "#ff6a3a"], contorno: "#1b0c38", traco: .16, torto: -.035, sombra: .07, folga: .84 }); faixaDeCima(c, w, "CD-i", "#101014", "#ffd23a");
+      },
+    },
+  },
+  "the-need-for-speed": {
+    luz: { ...DIA, sol: ["#fff0d8", 2.8, [-15, 26, 11]], contra: ["#8ac8ff", 1.9, [14, 12, -18]] },
+    fundo(g, w, h) { E.costa(g, w, 190, 1, { sol: .5, n: 2 }); g.fillStyle = "#4a4c5c"; g.fillRect(0, 186, w, 40); },
+    montar(k, objeto, { console: con, controle: ctl, caixa }) {
+      chao(k, objeto, E.PISOS.estrada()); caixa(-7.7, -3.4, .4); con(5.2, .2, -.36, .84); ctl(-5.2, 8.5, .1, 1.02);
+      esporte(k, objeto(4.6, 0, -8.6, { giro: Math.PI + .5, esc: 1.34 }), { farois: 1.2 }); E.cone(k, objeto(11.6, 0, 7.4, { esc: .86 })); E.cone(k, objeto(8.4, 0, 9.4, { esc: .6, giro: .3 }));
+    },
+    console: "tresdo", controle: "panasonic", fio: [[0, .44, -1.3], [1.5, .84, 4.7]],
+    caixa: {
+      cor: "#16131f", lombada: lombada("#0e0c16", "THE NEED FOR SPEED", "#ffd23a", "900 {}px Gabarito", 72),
+      pintar(c, w, h) {
+        c.save(); c.scale(3.6, 3.6); E.costa(c, w / 3.6, 250, 1.5, { sol: .5, n: 2, tarde: true }); c.restore(); degrade(c, w, h, [[0, "#4a4258"], [1, "#15101f"]], 896, h); [-1, 1].forEach((l) => { c.fillStyle = "#ffc93a"; c.beginPath(); c.moveTo(w / 2 + l * 6, 900); c.lineTo(w / 2 + l * 18, 900); c.lineTo(w / 2 + l * 84, h); c.lineTo(w / 2 + l * 30, h); c.fill(); });
+        const b = retrato(w, h, 18, (k, g, objeto) => { E.policia(k, objeto(-4.7, -3.9, -7, { giro: -1.2, esc: 1.06 })); esporte(k, objeto(5, -4, -6, { giro: Math.PI + 1.14, esc: 1.06 }), { cor: "#ffc21a", escura: "#a86a0c", farois: 1.1 }); esporte(k, objeto(-.1, -8.5, 3, { giro: Math.PI + .78, esc: 1.84 }), { farois: 1.3 }); }, { olho: [0, 2.6, 30], alvo: [0, -2.2, 0] }); colar(c, b, w * .5 - 520, 330, 1040, undefined, { cor: "#0e0c16", traco: 9 });
+        titulo(c, [["THE NEED", .86], ["FOR SPEED", 1]], { x: 50, y: 142, larg: w - 100, fonte: "400 {}px 'Racing Sans One'", tintas: ["#ffffff", "#ffe04a", "#ff8a2a", "#e8302e"], contorno: "#0e0c16", traco: .16, torto: -.05, sombra: .07, folga: .88 }); faixaDeCima(c, w, "3DO", "#101014", "#ffd23a");
       },
     },
   },
