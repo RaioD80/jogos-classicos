@@ -5,6 +5,7 @@ import * as Q from "./objetos-raros.js";
 import * as C from "./objetos-cavernas.js";
 import * as K from "./objetos-luta.js";
 import * as M from "./objetos-missao.js";
+import * as H from "./objetos-hotel.js";
 import { tatuTanque } from "../bichos.js";
 import { DIA, colar, lombada, retrato, titulo } from "./partes.js";
 
@@ -134,6 +135,23 @@ export const RAROS = {
         c.save(); c.scale(3.6, 3.6); M.selva(c, w / 3.6, 300, 1.7, { sol: .5, n: 3, pir: [[.16, 7], [.9, 8]] }); c.restore(); degrade(c, w, h, [[0, "#c57c42"], [1, "#6a3420"]], 1076, h);
         const b = retrato(w, h, 18, (k, g, objeto) => { tatuTanque(k, objeto(1.4, -8.6, 0, { giro: -.62, esc: 1.2 })); M.recruta(k, objeto(-3.7, -8.8, 3.4, { giro: .3, esc: 1.02 })); }, { olho: [0, .8, 30], alvo: [0, -1.6, 0] }); colar(c, b, w * .5 - 520, 330, 1040, undefined, { cor: "#2a0e1c", traco: 9 });
         titulo(c, [["METAL", .8], ["SLUG", .84], ["1ST MISSION", .78]], { x: 50, y: 142, larg: w - 100, fonte: "400 {}px 'Black Ops One'", tintas: ["#fffbe0", "#ffe04a", "#ff9a2a", "#e8402e"], contorno: "#2a0e1c", traco: .16, torto: -.035, sombra: .07, folga: .9 }); faixaDeCima(c, w, "NEO GEO POCKET COLOR", "#101014", "#ffd23a");
+      },
+    },
+  },
+  "hotel-mario": {
+    luz: { ...DIA, sol: ["#fff0d6", 3, [-15, 24, 14]], contra: ["#8ab8ff", 1.8, [14, 12, -18]] },
+    fundo(g, w, h) { H.corredor(g, w, 190, 1, { n: 3 }); g.fillStyle = "#c4223c"; g.fillRect(0, 186, w, 40); },
+    montar(k, objeto, { console: con, controle: ctl, caixa }) {
+      chao(k, objeto, H.PISOS.tapete()); caixa(-7.7, -3.4, .4); con(5.2, .2, -.3, .8); ctl(-5.2, 8.5, .1, .98);
+      H.porteiro(k, objeto(1.2, 0, -8, { giro: .16, esc: .96 })); H.lagarto(k, objeto(9.8, 0, -7.6, { giro: -.36, esc: .98 })); H.mala(k, objeto(10.6, 0, 7.6, { giro: -.36, esc: .5 }));
+    },
+    console: "cdi", controle: "cdi", fio: [[0, .44, -1.3], [-1.9, .72, 4.7]],
+    caixa: {
+      cor: "#2a1244", lombada: lombada("#1b0c38", "HOTEL MARIO", "#ffd23a", "900 {}px Gabarito", 76),
+      pintar(c, w, h) {
+        c.save(); c.scale(3.6, 3.6); H.corredor(c, w / 3.6, 300, 1.9, { n: 2 }); c.restore(); degrade(c, w, h, [[0, "#c4223c"], [1, "#5a0c24"]], 1076, h);
+        const b = retrato(w, h, 18, (k, g, objeto) => { H.portaDoJacare(k, objeto(3.7, -8.2, -2, { giro: -.12, esc: .98 })); H.porteiro(k, objeto(-3.6, -9, 3, { giro: .22, esc: .94 })); H.mala(k, objeto(5.2, -9.6, 5, { giro: -.3, esc: .6 })); }, { olho: [0, .6, 30], alvo: [0, -1.8, 0] }); colar(c, b, w * .5 - 520, 330, 1040, undefined, { cor: "#1b0c38", traco: 9 });
+        titulo(c, [["HOTEL", 1], ["MARIO", 1]], { x: 50, y: 142, larg: w - 100, fonte: "400 {}px 'Luckiest Guy'", tintas: ["#fffbe0", "#ffe04a", "#ffb02e", "#ff6a3a"], contorno: "#1b0c38", traco: .16, torto: -.035, sombra: .07, folga: .84 }); faixaDeCima(c, w, "CD-i", "#101014", "#ffd23a");
       },
     },
   },

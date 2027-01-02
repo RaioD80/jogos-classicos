@@ -100,6 +100,8 @@ const CAPAS = new Map([
     curiosidade: "O jogo não conta história nenhuma: é uma partida dos sonhos, que junta lutadores de toda a série. Fora do Japão, ele ganhou o nome The Slugfest." }],
   ["Metal Slug: 1st Mission", { ...imagensDe("metal-slug-1st-mission"), cor: "#8ee05a", cena: "soldado",
     curiosidade: "Cair nem sempre é o fim: em certas fases, quem perde vai parar numa prisão e precisa fugir de lá só com a faca." }],
+  ["Hotel Mario", { ...imagensDe("hotel-mario"), cor: "#c79bff", cena: "hotel",
+    curiosidade: "Ele só existe por causa de um aparelho que nunca saiu: a Nintendo e a Philips faziam um leitor de CD para o Super Nintendo. O plano acabou, e a Philips ficou com o direito de usar personagens da Nintendo." }],
 ]);
 
 // Dois jogos do mesmo console em um cartão largo. Só vale quando os dois estão cadastrados.
@@ -155,4 +157,5 @@ const CONSOLES = new Map([
   ["PC Engine", { arquivo: "pcengine", ano: 1987, versoes: [["turbografx", "TurboGrafx-16", 1989], ["coregrafx", "CoreGrafx", 1989], ["supergrafx", "SuperGrafx", 1989], ["pcenginegt", "PC Engine GT", 1990], ["pcengineduo", "PC Engine Duo", 1991]], falha: "a solda da entrada do controle racha, e o boneco para de obedecer." }],
   ["Neo Geo", { arquivo: "neogeo", ano: 1990, versoes: [["neogeocd", "Neo Geo CD", 1994], ["neogeocdz", "Neo Geo CDZ", 1995], ["neogeox", "Neo Geo X", 2012], ["neogeomini", "Neo Geo Mini", 2018]], falha: "uma pancada faz um pino de dentro cortar as trilhas, e ele não liga mais." }],
   ["Neo Geo Pocket Color", { arquivo: "ngpc", ano: 1999, versoes: [["ngpocket", "Neo Geo Pocket", 1998], ["ngpccamuflado", "Azul camuflado", 1999], ["ngpcfino", "New Neo Geo Pocket Color", 1999]], falha: "as pilhas esquecidas vazam, enferrujam os contatos e ele não liga mais." }],
+  ["CD-i", { arquivo: "cdi", ano: 1991, versoes: [["cdi220", "CDI 220", 1992], ["cdi450", "CDI 450", 1994], ["cdi370", "CDI 370", 1995]], falha: "a pilha lacrada dentro do chip do relógio acaba, e os jogos salvos somem." }],
 ]);

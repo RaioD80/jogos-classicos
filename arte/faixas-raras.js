@@ -4,6 +4,7 @@ import * as Q from "./objetos-raros.js";
 import * as C from "./objetos-cavernas.js";
 import * as K from "./objetos-luta.js";
 import * as M from "./objetos-missao.js";
+import * as H from "./objetos-hotel.js";
 import { tatuTanque } from "../bichos.js";
 import * as O from "./objetos.js";
 import { A, CHAO, L, piso } from "./partes.js";
@@ -56,5 +57,9 @@ export const FAIXAS_RARAS = {
   "metal-slug-1st-mission": {
     fundo(g) { duasVezes(g, () => M.selva(g, 280, CHAO + 2, .46, { sol: .7, n: 5, pir: [[.16, 5], [.46, 6]] })); g.fillStyle = "#b06a38"; g.fillRect(0, CHAO - 3, L, 30); },
     montar(k, objeto) { piso(k, objeto, M.PISOS.trilha()); M.sacos(k, objeto(-24.6, 0, -1, { giro: .2, esc: .62 }), 3); M.recruta(k, objeto(13.4, 0, -1, { giro: .36, esc: .5 })); tatuTanque(k, objeto(18.8, 0, -1, { giro: -.26, esc: .54 })); M.helicoptero(k, objeto(24, 1.9, -2, { giro: .3, esc: .36 })); },
+  },
+  "hotel-mario": {
+    fundo(g) { duasVezes(g, () => H.corredor(g, 280, CHAO + 2, .5, { n: 4 })); g.fillStyle = "#c4223c"; g.fillRect(0, CHAO - 3, L, 30); },
+    montar(k, objeto) { piso(k, objeto, H.PISOS.tapete()); H.mala(k, objeto(-24, 0, -1, { giro: .34, esc: .48 })); H.lagarto(k, objeto(14.2, 0, -1, { giro: .2, esc: .46 })); H.porteiro(k, objeto(19.6, 0, -1, { giro: -.1, esc: .42 })); H.mala(k, objeto(24.8, 0, -1, { giro: -.3, esc: .44 })); },
   },
 };

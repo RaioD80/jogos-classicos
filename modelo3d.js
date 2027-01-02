@@ -250,6 +250,7 @@ export async function criarModelo(canvas, oficina, { tv, aoTocar, aoEscolher, et
     ligarCabos();
     // Sem ligação com a TV, ela fica apagada. O jogo aparece na tela do próprio console.
     telaSala.emissiveIntensity = medidas.semTv ? 0 : luzDaTela;
+    if (kitSala.pluguesDaTv) kitSala.pluguesDaTv.visible = !medidas.semTv;
   }
 
   // Libera a memória da placa de vídeo. A imagem do jogo continua em uso na TV.

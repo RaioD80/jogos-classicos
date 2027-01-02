@@ -114,13 +114,15 @@ export function mobilia(k) {
   // Tomadas de áudio e vídeo com os plugues coloridos encaixados.
   // Cada plugue tem um fio fino; eles se juntam em um cabo só. lado: para onde o cabo cai. Devolve os últimos pontos do cabo, no mundo.
   const mundo = (g, ...p) => { g.updateWorldMatrix(true, false); return g.localToWorld(new Vector3(...p)).toArray(); };
+  // Ficam em uma camada só deles, que some com o cabo quando o modelo tem tela própria. As tomadas continuam na TV.
   const plugues = (pai, x, y, z, cores, lado = 1) => {
+    const pinos = grupo(k.pluguesDaTv ??= k.camada(0, 0), 0, 0, 0); pai.updateWorldMatrix(true, false); pinos.applyMatrix4(pai.matrixWorld);
     const meio = x + (cores.length - 1) * .31, junta = [meio + lado * 1.1, y - 1.05, z + 2.5], preto = plastico("#1b1a1e", .5);
     cores.forEach((c, i) => {
-      const px = x + i * .62; deitado(tubo(pai, .26, .06, liso("#0b0b0d", .6), px, y, z)); deitado(tubo(pai, .2, .8, plastico(c, .4, .03), px, y, z + .03, null, .2, .05)); deitado(tubo(pai, .1, .4, preto, px, y, z + .8));
-      k.cabo(pai, [[px, y, z + 1.1], [px, y - .05, z + 1.5], [mais(px, junta[0], .55), y - .5, z + 2.1], [junta[0] + (i - 1) * .1, junta[1] + .1, junta[2] - .1]], .08, preto);
+      const px = x + i * .62; deitado(tubo(pai, .26, .06, liso("#0b0b0d", .6), px, y, z)); deitado(tubo(pinos, .2, .8, plastico(c, .4, .03), px, y, z + .03, null, .2, .05)); deitado(tubo(pinos, .1, .4, preto, px, y, z + .8));
+      k.cabo(pinos, [[px, y, z + 1.1], [px, y - .05, z + 1.5], [mais(px, junta[0], .55), y - .5, z + 2.1], [junta[0] + (i - 1) * .1, junta[1] + .1, junta[2] - .1]], .08, preto);
     });
-    caixa(pai, .42, .3, .5, preto, junta[0], junta[1] - .15, junta[2], null, .1);
+    caixa(pinos, .42, .3, .5, preto, junta[0], junta[1] - .15, junta[2], null, .1);
     return [[junta[0] + lado * .9, Math.max(junta[1] - .55, .2), junta[2] + .8], junta].map((p) => mundo(pai, ...p));
   };
   // Controle na mesa. sai: [altura, distância] de onde o fio sai por trás. Devolve os últimos pontos do fio.

@@ -1,0 +1,47 @@
+// Controles do CD-i da Philips: o que vinha com os aparelhos da sala, o controle remoto com alavanca e o de anel, do modelo barato.
+import { Group, Shape, circulo, comFuros, curvas, redondo } from "./pecas.js";
+import { LatheGeometry, TorusGeometry, Vector2 } from "./lib/three.js";
+
+const volta = (k, g, pontos, m, x, y, z) => k.por(g, new LatheGeometry(pontos.map((q) => new Vector2(...q)), 48), m, x, y, z), sai = (q) => { q.castShadow = false; return q; };
+const seta = (k, g, m, x, y, z, giro, t = .1) => { const s = new Shape(); s.moveTo(t, 0); s.lineTo(-t * .7, t * .8); s.lineTo(-t * .7, -t * .8); s.closePath(); sai(k.laje(g, s, .006, m, x, y, z, null, 0)).rotation.y = giro; };
+// Vista de cima: um lado maior que o outro, e a parte de trás reta
+const planta = (f = 0) => { const a = (x, y) => [x * (1 - f / 2.1), y * (1 - f / 1.2)]; return curvas(a(-1.35, 1.24), [...a(-.6, 1.24), ...a(.4, 1.3), ...a(1.25, 1.18)], [...a(2, 1.06), ...a(2.3, .55), ...a(2.28, .02)], [...a(2.24, -.66), ...a(1.86, -1.04), ...a(1.3, -1.02)], [...a(.9, -1), ...a(.76, -.86), ...a(.42, -.9)], [...a(-.1, -.98), ...a(-.66, -1.34), ...a(-1.3, -1.28)], [...a(-2.1, -1.2), ...a(-2.44, -.6), ...a(-2.42, 0)], [...a(-2.4, .74), ...a(-2, 1.24), ...a(-1.35, 1.24)]); };
+
+/** Controle dos aparelhos grandes. O fio sai pela esquerda, atrás. */
+export function cdi(k, pai, { corpo = "#66696e", faixa = "#575a5f", letra = "#dfe1e2" } = {}) {
+  const g = new Group(); g.position.x = 1.5; pai.add(g); const m = k.plastico(corpo, .5, .12), fundo = k.plastico("#47494d", .55, .1), preto = k.plastico("#121214", .3, .02), T = .66;
+  k.laje(g, planta(.1), .34, fundo, 0, 0, 0, null, .12, 4); k.laje(g, planta(), .36, m, 0, .3, 0, null, .13, 5);
+  // Metade direita mais escura, com o risco em diagonal
+  const q = curvas([.14, 1.06], [.9, 1.06, 2.02, .98, 2.06, .02], [2.02, -.6, 1.7, -.86, 1.26, -.84], [.9, -.82, .76, -.7, .42, -.74], [.1, -.78, -.3, -.96, -.66, -1.04], [.14, 1.06]); sai(k.laje(g, q, .012, k.plastico(faixa, .52, .12), 0, T - .003, 0, null, .004));
+  const pingos = []; for (let i = 0; i < 9; i++) for (let j = 0; j < 3; j++) { const a = -1.1 + i * .275, r = .74 + j * .13; pingos.push([1.28 + Math.cos(a) * r * .98, T + .004, .02 + Math.sin(a) * r]); } sai(k.repetir(g, k.gTubo(.022, .012), k.plastico("#3c3e42", .5), pingos));
+  // O prato redondo do polegar: inclina para oito lados e tem um furo no meio, para rosquear uma alavanca
+  const X = -1.26, Z = .03; sai(k.laje(g, comFuros(circulo(.74, X, Z), circulo(.66, X, Z)), .02, k.plastico("#3c3e42", .5, .08), 0, T - .002, 0, null, .006)); volta(k, g, [[.62, 0], [.62, .1], [.56, .16], [.4, .13], [.16, .1], [0, .1]], preto, X, T - .02, Z); volta(k, g, [[.13, 0], [.13, .05], [.06, .06], [0, .03]], k.metal("#d9b04a", .25), X, T + .07, Z);
+  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; seta(k, g, k.liso(i % 2 ? "#8d9096" : letra, .5), X + Math.cos(a) * .86, T + .004, Z + Math.sin(a) * .86, -a, i % 2 ? .05 : .075); }
+  [[.78, .1], [1.14, -.36], [1.28, .46], [1.66, 0]].forEach(([x, z], i) => { sai(k.laje(g, comFuros(circulo(.27, x, z), circulo(.225, x, z)), .03, k.metal("#8b8f95", .3), 0, T + .002, 0, null, .008)); volta(k, g, [[.215, 0], [.215, .1], [.18, .14], [.08, .125], [0, .12]], preto, x, T, z); if (i < 3) sai(k.letreiro(g, ["I", "I+II", "II"][i], .12, letra, x + [-.34, -.38, -.16][i], T + .016, z + [.16, -.12, .36][i], { peso: 800 })); });
+  sai(k.letreiro(g, "PHILIPS", .17, letra, -.06, T + .006, -.86, { peso: 800, espaco: 1 })); sai(k.letreiro(g, "SPEED", .09, letra, -.34, T + .006, .78, { peso: 700 })); k.caixa(g, .34, .1, .12, preto, -.34, .36, 1.04, null, .03); k.repetir(g, k.gCaixa(.04, .05, .04, .01), k.liso(letra, .5), [[-.42, .44, 1.1]]);
+  k.tubo(g, .13, .42, k.plastico("#111113", .5), -1.5, .44, -1.06).rotation.x = -Math.PI / 2; k.encostar(g, 4.8, 2.7, 0, 0);
+}
+
+/** Controle remoto com alavanca, sem fio, do modelo de luxo. */
+export function remoto220(k, g, { corpo = "#2a2b2f", letra = "#d9dbde" } = {}) {
+  const m = k.plastico(corpo, .46, .1), claro = k.plastico("#4a4c52", .46, .06), preto = k.plastico("#121214", .34, .03), T = .74, p = (f) => curvas([-1.02 + f, 2.3], [-1.06 + f, 2.86 - f, -.7, 3 - f, 0, 3 - f], [.7, 3 - f, 1.06 - f, 2.86 - f, 1.02 - f, 2.3], [.94 - f, 1, .74 - f, -.6, .78 - f, -2.4], [.78 - f, -2.86 + f, .5, -3 + f, 0, -3 + f], [-.5, -3 + f, -.78 + f, -2.86 + f, -.78 + f, -2.4], [-.74 + f, -.6, -.94 + f, 1, -1.02 + f, 2.3]);
+  k.laje(g, p(.05), .4, k.plastico("#1b1c1f", .5, .08), 0, 0, 0, null, .14, 4); k.laje(g, p(0), .42, m, 0, .32, 0, null, .15, 5); sai(k.laje(g, comFuros(circulo(.74, 0, -1.86), circulo(.68, 0, -1.86)), .02, claro, 0, T, 0, null, .006)); volta(k, g, [[.64, 0], [.6, .07], [.3, .17], [.17, .24], [0, .25]], preto, 0, T - .01, -1.86); k.tubo(g, .1, .4, preto, 0, T + .16, -1.86, null, .12); volta(k, g, [[.28, 0], [.33, .05], [.3, .13], [.14, .1], [0, .09]], preto, 0, T + .5, -1.86);
+  [[-.5, -.86, "1"], [.5, -.86, "2"]].forEach(([x, z, n]) => { k.tubo(g, .25, .1, claro, x, T - .01, z, null, .27, .03); sai(k.letreiro(g, n, .2, letra, x, T + .096, z, { peso: 800 })); });
+  const fila = [["I<", -.42, .06], ["PLAY", 0, .06], [">I", .42, .06], ["PAUSE", -.3, .56], ["STOP", .3, .56], ["VOL -", -.3, 1.24], ["VOL +", .3, 1.24], ["TV", -.3, 1.68], ["CD-i", .3, 1.68]]; fila.forEach(([n, x, z]) => { k.laje(g, redondo(.34, .2, .06), .09, n === "PLAY" ? k.plastico("#3f7f68", .4, .03) : claro, x, T - .01, z, null, .025); sai(k.letreiro(g, n, .085, letra, x, T + .006, z - .19, { peso: 700 })); });
+  sai(k.letreiro(g, "PHILIPS", .19, letra, 0, T + .006, 2.3, { peso: 800, espaco: 2 })); k.caixa(g, .9, .3, .06, k.liso("#160a10", .08), 0, .3, -2.99, null, .05); k.encostar(g, 2.2, 6.2, 0, 0);
+}
+
+/** Controle de anel, do CDI 450: o polegar empurra a argola para o lado que quiser. */
+export function anel450(k, pai, { corpo = "#787b81", letra = "#eceef0" } = {}) {
+  const g = new Group(); g.position.z = -.2; pai.add(g); const m = k.plastico(corpo, .5, .1), fundo = k.plastico("#595c61", .55, .08), preto = k.plastico("#1a1b1e", .36, .04), T = .62, p = (f = 0) => curvas([-2.1 + f, .1], [-2.1 + f, .9 - f, -1.5, 1.24 - f, -.9, 1.18 - f], [-.3, 1.12 - f, .3, 1.12 - f, .9, 1.18 - f], [1.5, 1.24 - f, 2.1 - f, .9 - f, 2.1 - f, .1], [2.1 - f, -.84 + f, 1.7, -1.3 + f, 1.1, -1.24 + f], [.66, -1.2 + f, .4, -.96 + f, 0, -.96 + f], [-.4, -.96 + f, -.66, -1.2 + f, -1.1, -1.24 + f], [-1.7, -1.3 + f, -2.1 + f, -.84 + f, -2.1 + f, .1]);
+  k.laje(g, p(.07), .32, fundo, 0, 0, 0, null, .12, 4); k.laje(g, p(), .36, m, 0, .26, 0, null, .14, 5); const X = -1.02, Z = .04; volta(k, g, [[.8, 0], [.78, .03], [0, .03]], k.plastico("#54575c", .5, .08), X, T - .01, Z); const a = k.por(g, new TorusGeometry(.52, .155, 16, 48), preto, X, T + .09, Z); a.rotation.x = Math.PI / 2; volta(k, g, [[.3, 0], [.28, .06], [0, .07]], k.plastico("#6b6e74", .5, .06), X, T + .01, Z); for (let i = 0; i < 4; i++) { const u = i * Math.PI / 2; seta(k, g, k.liso("#e9eaec", .5), X + Math.cos(u) * .52, T + .248, Z + Math.sin(u) * .52, -u, .07); }
+  [[.72, .2, "1", "#c8463a"], [1.34, -.12, "2", "#3f6fb8"]].forEach(([x, z, n, c]) => { sai(k.laje(g, comFuros(circulo(.37, x, z), circulo(.31, x, z)), .02, fundo, 0, T, 0, null, .006)); volta(k, g, [[.29, 0], [.29, .12], [.25, .17], [.1, .15], [0, .145]], k.plastico(c, .34, .02), x, T - .01, z); sai(k.letreiro(g, n, .2, letra, x + .02, T + .01, z + .5, { peso: 800 })); });
+  const s = k.laje(g, redondo(.5, .2, .1), .08, preto, 1.02, T - .01, -.68, null, .03); s.rotation.y = .1; sai(k.letreiro(g, "1+2", .11, letra, 1.02, T + .006, -.9, { peso: 700 })); sai(k.letreiro(g, "CD-i", .24, letra, -.06, T + .006, .74, { peso: 900, espaco: 1 })); k.tubo(g, .13, .42, k.plastico("#2a2c30", .5), 0, .4, -.9).rotation.x = -Math.PI / 2; k.encostar(g, 4.4, 2.6, 0, 0);
+}
+
+/** Para o portátil não há controle solto. No lugar fica o que se levava na mala: a caixa do jogo, um CD e os fones. */
+export function viagem370(k, g) {
+  const vidro = k.liso("#dfe6ea", .08), capa = k.plastico("#1b1444", .4, .03), c = k.grupo(g, -1.1, 0, .2, .2); k.caixa(c, 3.9, .12, 3.45, k.liso("#232327", .3), 0, 0, 0, null, .03); k.caixa(c, 3.9, .15, 3.45, vidro, 0, .13, 0, null, .04); k.caixa(c, 3.4, .012, 3.3, capa, .2, .283, 0, null, .004); sai(k.letreiro(c, "HOTEL", .62, "#ffd24a", .2, .3, -.66, { peso: 900, espaco: 2 })); sai(k.letreiro(c, "MARIO", .62, "#ff8ab4", .2, .3, .12, { peso: 900, espaco: 2 })); sai(k.letreiro(c, "CD-i", .26, "#ffffff", .2, .3, 1.2, { peso: 800, espaco: 1 })); k.encostar(g, 4.2, 3.8, -1.1, .2, .2);
+  // Fones de espuma com o arco de metal
+  const f = k.grupo(g, 2.9, 0, .5, -.5), aco = k.metal("#c9cdd3", .25), espuma = k.plastico("#e0641e", .95, .6); [-1, 1].forEach((l) => { const q = k.grupo(f, l * 1.25, .36, .7); q.rotation.z = l * -1.25; k.tubo(q, .62, .22, k.plastico("#1b1c1f", .5), 0, .08, 0, null, .62, .06); volta(k, q, [[.66, 0], [.7, .14], [.6, .3], [.3, .36], [0, .37]], espuma, 0, -.3, 0).rotation.x = Math.PI; }); k.cabo(f, Array.from({ length: 15 }, (_, i) => { const a = Math.PI * i / 14; return [Math.cos(a) * 1.5, .44 + Math.sin(a) * .1, .6 - Math.sin(a) * 2.2]; }), .05, aco); k.cabo(f, [[-1.2, .3, 1.1], [-1, .08, 1.9], [0, .07, 2.5], [.9, .07, 2.2], [1.2, .08, 1.7], [1.2, .3, 1.1]], .045, k.plastico("#17181b", .6)); k.cabo(f, [[0, .07, 2.5], [-.9, .07, 3], [-2.4, .07, 2.7], [-3.2, .07, 2.9]], .045, k.plastico("#17181b", .6)); k.encostar(g, 3.6, 3.4, 2.9, .5);
+}

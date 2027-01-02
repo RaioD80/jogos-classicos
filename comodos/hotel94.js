@@ -1,0 +1,57 @@
+import { impressao, escrever, tabuas } from "../moveis-novos.js";
+import { antigos } from "../moveis-antigos.js";
+import { hotel, papelListrado } from "../moveis-hotel.js";
+import { cdi } from "../controles-cdi.js";
+import { sorteio } from "../pecas.js";
+
+// A janela: manhã na Baía de Guanabara, com o Pão de Açúcar, o bondinho e os barcos
+const baia = () => impressao(1200, 1240, (g, w, h) => {
+  const a = sorteio(304), d = g.createLinearGradient(0, 0, 0, 760); d.addColorStop(0, "#6fb6ea"); d.addColorStop(.6, "#cfe9f2"); d.addColorStop(1, "#ffe9bd"); g.fillStyle = d; g.fillRect(0, 0, w, 760); const bola = (c, x, y, r, s = r) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, r, s, 0, 0, 7); g.fill(); };
+  const s = g.createRadialGradient(330, 470, 10, 330, 470, 420); s.addColorStop(0, "rgba(255,250,214,.95)"); s.addColorStop(.18, "rgba(255,240,180,.55)"); s.addColorStop(1, "rgba(255,240,180,0)"); g.fillStyle = s; g.fillRect(0, 0, w, 900); bola("#fffbe6", 330, 470, 46);
+  [[170, 170, 1.1], [900, 120, 1.3], [620, 300, .7]].forEach(([x, y, t]) => [[-90, 14, 74, 22], [-10, -8, 86, 34], [84, 10, 70, 24]].forEach(([p, q, r, u]) => bola("rgba(255,255,255,.82)", x + p * t, y + q * t, r * t, u * t)));
+  // Serra ao longe e os dois morros
+  g.fillStyle = "#a9c6d4"; g.beginPath(); g.moveTo(0, 740); [[0, 640], [110, 600], [210, 640], [330, 580], [470, 650], [620, 610], [800, 660], [1200, 620], [1200, 740]].forEach(([x, y]) => g.lineTo(x, y)); g.fill();
+  const morro = (pts, c1, c2, mata) => { const m = g.createLinearGradient(pts[0][0], 0, pts.at(-1).at(-2), 0); m.addColorStop(0, c1); m.addColorStop(1, c2); g.fillStyle = m; g.beginPath(); g.moveTo(...pts[0]); pts.slice(1).forEach((p) => g.bezierCurveTo(...p)); g.fill(); g.save(); g.clip(); g.fillStyle = mata; for (let i = 0; i < 190; i++) { const x = pts[0][0] + a() * (pts.at(-1).at(-2) - pts[0][0]); g.globalAlpha = .55; g.beginPath(); g.ellipse(x, 752 - a() ** 2 * 190, 22 + a() * 26, 15 + a() * 12, 0, 0, 7); g.fill(); } g.globalAlpha = 1; g.restore(); };
+  morro([[600, 756], [640, 640, 650, 330, 770, 262], [850, 226, 920, 300, 950, 430], [975, 560, 1000, 690, 1050, 756]], "#a08f86", "#5d6a70", "#3f7a52"); g.strokeStyle = "rgba(70,60,60,.28)"; g.lineWidth = 7; [[720, 330, 700, 620], [780, 300, 790, 600], [846, 290, 880, 560]].forEach(([x, y, p, q]) => { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo((x + p) / 2 - 16, (y + q) / 2, p, q); g.stroke(); });
+  morro([[300, 756], [340, 640, 400, 560, 500, 566], [600, 572, 650, 650, 720, 756]], "#8f9a80", "#56705c", "#2f6a46"); g.strokeStyle = "#3a4650"; g.lineWidth = 3.5; g.beginPath(); g.moveTo(506, 562); g.quadraticCurveTo(650, 452, 782, 258); g.stroke(); g.fillStyle = "#3a4650"; g.fillRect(646, 436, 4, 22); g.fillStyle = "#e8b02e"; g.beginPath(); g.roundRect(618, 456, 62, 34, 10); g.fill(); g.fillStyle = "#34505e"; g.fillRect(626, 463, 46, 12);
+  // Mar, com o brilho do sol e os barcos
+  const m = g.createLinearGradient(0, 750, 0, 1060); m.addColorStop(0, "#7cc3d2"); m.addColorStop(1, "#2f86a8"); g.fillStyle = m; g.fillRect(0, 750, w, 330); for (let i = 0; i < 230; i++) { const y = 756 + a() * 290, k = (y - 750) / 290, x = a() < .5 ? 330 + (a() - .5) * (120 + k * 360) : a() * w; g.fillStyle = Math.abs(x - 330) < 60 + k * 180 ? "rgba(255,246,206,.75)" : "rgba(220,246,250,.34)"; g.fillRect(x, y, 16 + k * 54, 3 + k * 4); }
+  const barco = (x, y, t, vela) => { g.fillStyle = "rgba(20,60,80,.28)"; g.fillRect(x - 40 * t, y + 9 * t, 86 * t, 8 * t); g.fillStyle = "#fffdf4"; g.beginPath(); g.moveTo(x - 42 * t, y - 6 * t); g.lineTo(x + 44 * t, y - 6 * t); g.lineTo(x + 30 * t, y + 12 * t); g.lineTo(x - 30 * t, y + 12 * t); g.fill(); g.fillStyle = vela; g.beginPath(); g.moveTo(x, y - 104 * t); g.lineTo(x + 40 * t, y - 14 * t); g.lineTo(x, y - 14 * t); g.fill(); g.fillStyle = "#ffffff"; g.beginPath(); g.moveTo(x - 6 * t, y - 90 * t); g.lineTo(x - 34 * t, y - 14 * t); g.lineTo(x - 6 * t, y - 14 * t); g.fill(); }; barco(150, 830, .7, "#ffffff"); barco(560, 866, 1, "#e8503a"); barco(1010, 830, .8, "#ffd24a"); barco(860, 940, 1.3, "#ffffff");
+  // Copas das palmeiras e a sacada branca
+  const palma = (x, y, t) => { g.lineWidth = 11 * t; g.strokeStyle = "#6a4a30"; g.beginPath(); g.moveTo(x - 20 * t, y + 360 * t); g.quadraticCurveTo(x - 34 * t, y + 160 * t, x, y); g.stroke(); for (let i = 0; i < 9; i++) { const u = -2.9 + i * .68, L = 168 * t; g.strokeStyle = i % 2 ? "#2f8a4a" : "#1f6e3c"; g.lineWidth = 7 * t; const ex = x + Math.cos(u) * L, ey = y + Math.sin(u) * L * .62 + 50 * t; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(u) * L * .5, y + Math.sin(u) * L * .7 - 20 * t, ex, ey); g.stroke(); for (let j = 2; j < 9; j++) { const q = j / 9, px = x + Math.cos(u) * L * q, py = y + (Math.sin(u) * L * .62 + 50 * t) * q * q + (Math.sin(u) * L * .7 - 20 * t) * q * (1 - q); g.lineWidth = 6 * t; g.beginPath(); g.moveTo(px, py); g.lineTo(px + Math.cos(u) * 12 * t, py + 44 * t); g.stroke(); } } }; palma(110, 860, 1); palma(1100, 900, .9);
+  g.fillStyle = "#e9e2d2"; g.fillRect(0, 1180, w, 60); g.fillStyle = "#fbf7ec"; g.fillRect(0, 1030, w, 40); g.fillStyle = "rgba(90,80,60,.25)"; g.fillRect(0, 1070, w, 8); for (let x = 30; x < w; x += 76) { g.fillStyle = "#fbf7ec"; g.beginPath(); g.moveTo(x - 9, 1072); g.bezierCurveTo(x - 9, 1100, x - 24, 1110, x - 24, 1140); g.bezierCurveTo(x - 24, 1166, x - 10, 1170, x - 12, 1184); g.lineTo(x + 12, 1184); g.bezierCurveTo(x + 10, 1170, x + 24, 1166, x + 24, 1140); g.bezierCurveTo(x + 24, 1110, x + 9, 1100, x + 9, 1072); g.fill(); g.fillStyle = "rgba(120,104,80,.22)"; g.beginPath(); g.ellipse(x + 13, 1138, 7, 30, 0, 0, 7); g.fill(); }
+});
+// Cartaz do hotel: o prédio, o sol e a faixa do calçadão
+const cartaz = () => impressao(640, 860, (g, w, h) => {
+  const d = g.createLinearGradient(0, 0, 0, 560); d.addColorStop(0, "#f07a4a"); d.addColorStop(1, "#ffd98a"); g.fillStyle = d; g.fillRect(0, 0, w, h); g.fillStyle = "#fff2c0"; g.beginPath(); g.arc(450, 300, 92, 0, 7); g.fill(); g.fillStyle = "#3a8a9a"; g.fillRect(0, 540, w, 90); g.fillStyle = "#7fd0d0"; for (let i = 0; i < 9; i++) g.fillRect(40 + (i * 173) % 560, 556 + i * 8, 90, 5);
+  g.fillStyle = "#f8f0dc"; g.fillRect(90, 220, 270, 410); g.fillStyle = "#e0d2b2"; g.fillRect(310, 220, 50, 410); g.fillStyle = "#a8262e"; g.fillRect(74, 200, 302, 26); g.fillRect(150, 150, 150, 54); escrever(g, "HOTEL", 225, 178, 128, 40, "#fff2c0", 900); for (let l = 0; l < 6; l++) for (let i = 0; i < 4; i++) { g.fillStyle = (l * 3 + i) % 5 ? "#4a7a92" : "#ffcf5a"; g.beginPath(); g.roundRect(112 + i * 52, 246 + l * 56, 30, 38, [14, 14, 2, 2]); g.fill(); g.fillStyle = "#c9a24a"; g.fillRect(108 + i * 52, 284 + l * 56, 38, 5); } g.fillStyle = "#6a2a1a"; g.fillRect(200, 572, 50, 58); g.fillStyle = "#a8262e"; g.beginPath(); g.moveTo(176, 566); g.lineTo(274, 566); g.lineTo(290, 592); g.lineTo(160, 592); g.fill();
+  g.strokeStyle = "#5a3420"; g.lineWidth = 13; g.beginPath(); g.moveTo(520, 660); g.quadraticCurveTo(500, 520, 540, 400); g.stroke(); for (let i = 0; i < 8; i++) { const u = -3.3 + i * .55; g.strokeStyle = i % 2 ? "#1f6e4a" : "#2f8a5a"; g.lineWidth = 15; g.beginPath(); g.moveTo(540, 400); g.quadraticCurveTo(540 + Math.cos(u) * 70, 386 + Math.sin(u) * 74, 540 + Math.cos(u) * 124, 430 + Math.sin(u) * 62); g.stroke(); }
+  g.fillStyle = "#f4efe2"; g.fillRect(0, 630, w, 80); g.fillStyle = "#26262c"; for (let i = 0; i < 2; i++) { g.beginPath(); for (let x = 0; x <= w; x += 8) g.lineTo(x, 648 + i * 36 + Math.sin(x / 34) * 12); for (let x = w; x >= 0; x -= 8) g.lineTo(x, 664 + i * 36 + Math.sin(x / 34) * 12); g.fill(); } g.fillStyle = "#1b3a5a"; g.fillRect(0, 710, w, 150); escrever(g, "MIRANTE", w / 2, 766, 540, 120, "#ffd98a", 900); escrever(g, "RIO DE JANEIRO", w / 2, 830, 420, 44, "#f8f0dc", 800);
+});
+
+// Quarto 304 de um hotel antigo no Rio, numa manhã de 1994: papel listrado, mesa de mogno e café na bandeja.
+export default function hotel94(kit, tela) {
+  const k = hotel(antigos(kit)), c = k.camada(0, 0), { plastico, liso, caixa, metal } = k, branco = plastico("#f6f0e0", .5, .05), latao = metal("#d3a94e", .26);
+  k.parede(c, papelListrado(), { u: 13 }); caixa(c, 120, 7.4, .2, plastico("#dfe3c8", .6, .06), 0, -1, -22.95, null, .02); caixa(c, 120, .7, .5, branco, 0, 6.2, -22.8, null, .14); caixa(c, 120, .3, .36, branco, 0, 5.5, -22.84, null, .08);
+  // Janela alta que dá para a baía, com cortinas
+  k.janela(c, 15.6, 17.4, -15.4, 3.2, -22.8, baia(), { cor: "#fbf7ec", forca: .98, travessa: .74 }); const pano = plastico("#c9973e", .9, .3), voal = plastico("#fffaf0", .95, .2); k.cortina(c, 2.8, 22, -7.1, .6, -21.2, voal, { pregas: 4, fundo: .4 }); k.cortina(c, 4.4, 22, -5, .6, -20.6, pano, { pregas: 4, fundo: .6 }); k.tubo(c, .26, 30, latao, -3, 21.2, -20.9).rotation.z = Math.PI / 2; caixa(c, 4.9, .6, 1.6, plastico("#a8762a", .7, .2), -5, 8.6, -20.6, null, .24);
+  const mogno = tabuas({ cores: ["#6e2f1c", "#7a3520", "#662a19"], escuro: "#2a0f08", claro: "#b5643e", n: 3, semente: 21, fresta: .2 }); k.mesa(c, mogno, { u: 30, rough: .3, baixo: "#4a1c10", gavetas: [-13, 13], puxador: "#d9b04a" });
+  // Mata-borrão de couro verde com filete dourado
+  caixa(c, 13.4, .08, 9.2, plastico("#7a4a22", .5, .3), -12.6, 0, 6, null, .03); caixa(c, 11.2, .1, 9, plastico("#2f5f48", .7, .25), -12.6, .004, 6, null, .03); [-1, 1].forEach((l) => caixa(c, .09, .1, 9, latao, -12.6 + l * 5.9, .003, 6, null, .02));
+  const t = k.televisor(c, tela, { x: 4.5, z: -9.2, giro: -.08, w: 17.6, h: 14.2, d: 11, tela: [13, 9.75, 0, 7.8], corpo: plastico("#5a3320", .4, .12), aro: plastico("#1d1a1a", .36), canto: .6, quina: .28, abaulado: .42 }); k.grade(t, 20, -3.2, .9, .1, { passo: .3, w: .14, h: 1.1, m: liso("#140c08", .9) }); [3.7, 4.6, 5.5].forEach((x) => caixa(t, .62, .3, .14, latao, x, 1.2, .04, null, .05)); caixa(t, .2, .2, .1, k.luz("#ff4a3a", 1.4), 7, 1.28, .06, null, .04); k.letreiro(t, "MIRANTE", .42, "#e9c987", 0, 13.5, .04, { de: "frente", espaco: 4, peso: 800 }); const av = k.plugues(t, -7.6, 2.4, .1, ["#e8c22e", "#e8e4da", "#c8281e"], -1);
+  k.arandela(c, -1.4, 16.3, -22.7, { t: .94 }); k.arandela(c, 11.4, 16.3, -22.7, { t: .94 }); k.quadro(c, 5.6, 7.5, cartaz(), 18.6, 15.2, -22.5, { moldura: latao });
+  // Atrás: mala com chapéu de palha e o telefone do quarto
+  k.malaDeViagem(c, 18.2, -13.6, -.2, { t: .9 }); k.chapeuDePalha(c, 19, 7.6, -13.6, .4, { t: .88 }); k.telefone(c, -14.6, -7.4, .42, "#efe6cf");
+  // Na frente: o café, a sineta, a chave e os postais
+  k.bandejaDoQuarto(c, 15.2, -1.6, -.12, { t: .98 }); k.sineta(c, 11.4, 4.4, { t: 1 }); k.chaveDeHotel(c, 13.6, 7.6, .34, { t: 1 }); k.naoPerturbe(c, -14.6, 4.4, .42, { t: .78, y: .1 }); k.postais(c, [[-10.6, -1.7, .34, 1], [-9, -.5, -.06, 0]], { t: .94 });
+  const fio = k.controle(c, cdi, -8.9, 6.4, .12, .9, [.44, 1.2]);
+  return {
+    fundo: "#8f8a68", ceu: ["#f6faff", "#8a745c", .9], sol: { cor: "#fff0cf", forca: 2.5, de: [-13, 17, 12], suave: 4 },
+    pontos: [["#cfe8ff", 90, -15, 9, -12, 24], ["#ffd28a", 70, 5, 17, -16, 26], ["#ffe9c8", 110, 4, 18, 9, 40]],
+    reflexo: { parede: "#dcd8b4", mesa: "#7a3a24", teto: "#fff6e2", lado: "#e6f2ff", outro: "#ffd9a0", forca: .5 },
+    vista: { x: .2, y: 6.7, z: -3.4, alto: 26.6, largo: 28.4, elev: .27, nitido: 15 },
+    tv: { frente: [4.6, 7.6, -11], brilho: 70 },
+    cabo: { cor: "#1b1b1f", caminho: [[.5, .14, -6.9], [-1.8, .14, -7.5], [-3.8, .3, -8], ...av] },
+    controle: { cor: "#1b1b1f", raio: .11, caminho: [...fio.map(([x, y, z]) => [x, Math.max(.2, y), z])] },
+  };
+}
